@@ -98,23 +98,88 @@
     </div>
   </div>
 
-  <!-- Модал: Преглед как кандидатурите ще влизат в HR -->
+  <!-- Модал: HR Входяща кутия, разпределение по профили и MasterHub симулатор -->
   <div class="modal-backdrop" id="hrModal" hidden>
-    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="hrModalTitle">
+    <div class="modal-panel modal-panel-wide" role="dialog" aria-modal="true" aria-labelledby="hrModalTitle">
       <div class="modal-head">
-        <h2 class="modal-title" id="hrModalTitle">Как ще влизат кандидатурите в HR</h2>
+        <div>
+          <h2 class="modal-title" id="hrModalTitle">HR Входяща кутия · Разпределение по профили</h2>
+          <div style="font-size:12px;color:#655D55;margin-top:2px;">Симулира реалната логика на MasterHub (обекти → отговорен HR профил + защита от дубликати).</div>
+        </div>
         <button type="button" class="modal-close" id="closeHrBtn" aria-label="Затвори">✕</button>
       </div>
-      <p style="margin:0 0 12px;font-size:13px;color:#5E564E;">
-        Тук се пазят тестовите кандидатури, които изпратиш локално. Когато решим да го вградим в <code>hr.php</code> / <code>api.php</code>, всяка кандидатура ще влиза директно в „Хора за интервю“ с източник <strong>QR</strong>.
-      </p>
-      <div id="hrListWrap"></div>
-      <div class="modal-btn-row" id="hrClearRow" hidden>
-        <button type="button" class="modal-btn" id="clearHrBtn">Изчисти тестовите записи</button>
+
+      <div class="hr-modal-tabs" role="tablist">
+        <button type="button" class="hr-mtab is-active" data-hr-tab="inbox">Входяща кутия (<span id="hrInboxCount">0</span>)</button>
+        <button type="button" class="hr-mtab" data-hr-tab="moved">В „Хора за интервю“ (<span id="hrMovedCount">0</span>)</button>
+        <button type="button" class="hr-mtab" data-hr-tab="stores">Обекти от MasterHub (+ Нов)</button>
+      </div>
+
+      <div id="hrTabInbox">
+        <div class="hr-profile-bar">
+          <label for="hrProfileSelect" style="font-size:12px;font-weight:700;color:#4D463F;">Виж кутията като HR профил:</label>
+          <select id="hrProfileSelect" class="input" style="padding:8px 10px;font-size:13px;"></select>
+        </div>
+        <div class="hr-tip-strip">
+          Тест на дубликати/архив — пробвай да пуснеш форма с телефон:
+          <strong>0888 111 222</strong> (отхвърлен преди), <strong>0899 333 444</strong> (бивш служител) или <strong>0877 555 666</strong> (настоящ служител).
+        </div>
+        <div id="hrListWrap"></div>
+        <div class="modal-btn-row" id="hrClearRow" hidden>
+          <button type="button" class="modal-btn" id="clearHrBtn">Изчисти тестовите записи</button>
+        </div>
+      </div>
+
+      <div id="hrTabMoved" hidden>
+        <p style="margin:0 0 10px;font-size:12.5px;color:#5E564E;">Кандидати, прехвърлени с 1 клик във формата на колекция <code>candidates</code> („Хора за интервю“ в HR).</p>
+        <div id="hrMovedWrap"></div>
+      </div>
+
+      <div id="hrTabStores" hidden>
+        <p style="margin:0 0 12px;font-size:12.5px;color:#5E564E;">
+          Формата за кандидати взима обектите динамично от MasterHub (<code>oer_stores</code>). Добави нов бъдещ обект по-долу и виж как <strong>веднага се появява във формата</strong> и насочва кандидатурите към избрания HR профил.
+        </p>
+        <form id="simStoreForm" class="sim-store-form">
+          <div class="sim-store-grid">
+            <div class="field">
+              <label class="field-label" for="simCode">Номер (Lab)</label>
+              <input id="simCode" type="number" min="27" max="99" class="input" style="padding:8px 10px;font-size:13px;" value="28" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="simShortName">Име на обекта*</label>
+              <input id="simShortName" type="text" class="input" style="padding:8px 10px;font-size:13px;" placeholder="напр. Русе Мол" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="simCity">Град*</label>
+              <input id="simCity" type="text" class="input" style="padding:8px 10px;font-size:13px;" placeholder="напр. Русе" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="simAddr">Адрес</label>
+              <input id="simAddr" type="text" class="input" style="padding:8px 10px;font-size:13px;" placeholder="бул. Липник 121Д" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="simStatus">Статус</label>
+              <select id="simStatus" class="input" style="padding:8px 10px;font-size:13px;">
+                <option value="opening">Скоро отваря (набираме екип)</option>
+                <option value="active">Активен обект</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="simHr">Отговорен HR профил</label>
+              <select id="simHr" class="input" style="padding:8px 10px;font-size:13px;"></select>
+            </div>
+          </div>
+          <div class="modal-btn-row" style="margin-top:10px;">
+            <button type="submit" class="modal-btn is-primary">+ Добави нов обект в MasterHub</button>
+            <button type="button" class="modal-btn" id="resetSimStoresBtn">Върни стандартните 26</button>
+          </div>
+        </form>
+        <div id="simStoresList" style="margin-top:12px;"></div>
       </div>
     </div>
   </div>
 
+  <script src="routing.js"></script>
   <script src="data.js"></script>
   <script src="qr.js"></script>
   <script src="app.js"></script>

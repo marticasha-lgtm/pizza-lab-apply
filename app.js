@@ -2,7 +2,7 @@
   "use strict";
 
   const DATA = window.PL_APPLY_DATA;
-  const STORAGE_KEY = "pl_apply_demo_submissions_v1";
+  const ROUTING = window.PL_ROUTING;
 
   const state = {
     variant: "craft", // "craft" | "dark" | "dialog"
@@ -12,21 +12,27 @@
     craftStep: 1,     // 1..4
     dialogStep: 1,    // 1..6
     submittedRef: null,
-    submittedPayload: null,
+    submittedEntry: null,
     storeSearch: "",
     errors: {},
+    formOpenedAt: Date.now(),
+    honeypot: "",
+    hrTab: "inbox",   // "inbox" | "moved" | "stores"
+    hrProfile: "admin",
     form: createEmptyForm()
   };
 
   function createEmptyForm() {
+    const cities = DATA.getCities();
     return {
       name: "",
       phone: "",
       age: "",
       email: "",
-      city: "София",
+      city: cities.length ? cities[0].name : "София",
       anyStore: true,
       stores: [],
+      position: "insider",
       workload: "8h",
       shift: "any",
       startWhen: "now",
@@ -74,31 +80,29 @@
     return (n / (1024 * 1024)).toFixed(1) + " MB";
   }
 
+  function getCities() {
+    return DATA.getCities();
+  }
+
   function getCityObj(cityName) {
-    return DATA.cities.find(c => c.name === cityName) || DATA.cities[0];
+    const cities = getCities();
+    return cities.find(c => c.name === cityName) || cities[0] || { name: "София", stores: [] };
   }
 
-  function loadSubmissions() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      return Array.isArray(arr) ? arr : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function saveSubmission(payload, refCode) {
-    const list = loadSubmissions();
-    list.unshift({ ref: refCode, payload });
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
-    } catch (_) {}
-    updateHrBadge();
+  function getTotalStoreCount() {
+    return getCities().reduce((acc, c) => acc + c.stores.length, 0);
   }
 
   function updateHrBadge() {
+    const inbox = ROUTING.loadInbox();
+    const pending = inbox.filter(x => x.inboxStatus === "new").length;
+    const moved = ROUTING.loadMovedCandidates().length;
     const badge = document.getElementById("hrCountBadge");
-    if (badge) badge.textContent = String(loadSubmissions().length);
+    if (badge) badge.textContent = String(pending);
+    const ic = document.getElementById("hrInboxCount");
+    if (ic) ic.textContent = String(inbox.length);
+    const mc = document.getElementById("hrMovedCount");
+    if (mc) mc.textContent = String(moved);
   }
 
   function computeCompletionPct() {
@@ -147,6 +151,7 @@
 
   function summaryRowsHtml() {
     const f = state.form;
+    const pos = (DATA.positions.find(x => x.id === f.position) || DATA.positions[0]).label;
     const wl = (DATA.workloads.find(x => x.id === f.workload) || {}).label || "—";
     const sh = (DATA.shifts.find(x => x.id === f.shift) || {}).label || "—";
     const ex = (DATA.experiences.find(x => x.id === f.experience) || {}).label || "—";
@@ -167,6 +172,7 @@
     const rows = [
       ["Кандидат", (f.name.trim() || "—") + (f.age ? ", " + f.age + " г." : "")],
       ["Телефон", f.phone.trim() || "—"],
+      ["Позиция", pos],
       ["Локация", loc],
       ["График", wl + " · " + sh],
       ["Старт", st],
@@ -187,6 +193,7 @@
     const isMinor = f.age && Number.isFinite(ageNum) && ageNum >= 14 && ageNum < 18;
     return '' +
       '<div class="field-stack">' +
+        '<input type="text" class="hp-field" tabindex="-1" autocomplete="off" name="website" data-hp="1" value="' + esc(state.honeypot) + '" aria-hidden="true" />' +
         '<div class="field">' +
           '<label class="field-label" for="inpName"><span>Име и фамилия<span class="req-star">*</span></span></label>' +
           '<input id="inpName" data-bind="name" type="text" class="input" autocomplete="name" placeholder="напр. Мария Георгиева" value="' + esc(f.name) + '" />' +
@@ -217,13 +224,15 @@
   function renderLocationFields() {
     const f = state.form;
     const e = state.errors;
+    const cities = getCities();
     const cityObj = getCityObj(f.city);
+    if (f.city !== cityObj.name) f.city = cityObj.name;
     const q = state.storeSearch.trim().toLowerCase();
     const filteredStores = cityObj.stores.filter(s =>
       !q || s.label.toLowerCase().includes(q) || s.addr.toLowerCase().includes(q)
     );
 
-    const cityChips = DATA.cities.map(c =>
+    const cityChips = cities.map(c =>
       '<button type="button" class="chip' + (f.city === c.name ? ' is-selected' : '') + '" data-city="' + esc(c.name) + '">' +
         esc(c.name) + ' (' + c.stores.length + ')' +
       '</button>'
@@ -231,8 +240,9 @@
 
     const storeItems = filteredStores.map(s => {
       const sel = !f.anyStore && f.stores.includes(s.id);
+      const openingTag = s.status === "opening" ? '<span class="store-opening-tag">Скоро отваря</span>' : '';
       return '<button type="button" class="store-item' + (sel ? ' is-selected' : '') + '" data-store="' + esc(s.id) + '">' +
-        '<div><div class="store-item-name">' + esc(s.label) + '</div><div class="store-item-addr">' + esc(s.addr) + '</div></div>' +
+        '<div><div class="store-item-name">' + esc(s.label) + openingTag + '</div><div class="store-item-addr">' + esc(s.addr) + '</div></div>' +
         '<span class="store-check" aria-hidden="true">' + (sel ? '✓' : '') + '</span>' +
       '</button>';
     }).join("");
@@ -267,6 +277,17 @@
     const e = state.errors;
     return '' +
       '<div class="field-stack">' +
+        '<div class="field">' +
+          '<span class="field-label"><span>За коя позиция кандидатстваш?</span></span>' +
+          '<div class="choice-grid is-single-col">' +
+            DATA.positions.map(p =>
+              '<button type="button" class="choice-card' + (f.position === p.id ? ' is-selected' : '') + '" data-pick="position" data-val="' + esc(p.id) + '">' +
+                '<span class="choice-card-title">' + esc(p.label) + '</span>' +
+                '<span class="choice-card-sub">' + esc(p.sub) + '</span>' +
+              '</button>'
+            ).join("") +
+          '</div>' +
+        '</div>' +
         '<div class="field">' +
           '<span class="field-label"><span>Желан договор / заетост<span class="req-star">*</span></span></span>' +
           '<div class="choice-grid">' +
@@ -405,7 +426,7 @@
           '<div class="success-ref">Номер на заявка: ' + esc(state.submittedRef) + '</div>' +
           summaryRowsHtml() +
           '<div class="success-actions">' +
-            '<button type="button" class="btn-primary" data-action="open-hr-preview">Виж как влиза в HR</button>' +
+            (!state.cleanFromUrl ? '<button type="button" class="btn-primary" data-action="open-hr-preview">Виж в HR кутията (разпределение)</button>' : '') +
             '<button type="button" class="btn-secondary" data-action="reset-form">Пусни нова тестова кандидатура</button>' +
           '</div>' +
         '</div>' +
@@ -418,6 +439,8 @@
   function renderCraftVariant() {
     const step = state.craftStep;
     const labels = ["1. За теб", "2. Къде и кога", "3. Опит и CV", "4. Изпрати"];
+    const totalStores = getTotalStoreCount();
+    const totalCities = getCities().length;
 
     let bodyHtml = "";
     if (step === 1) {
@@ -490,7 +513,7 @@
         '<img src="assets/hero-pizza.jpg" alt="Прясна пица Pizza Lab" class="craft-hero-img" />' +
         '<div class="craft-hero-overlay">' +
           '<h1 class="craft-hero-title">Стани част от екипа на Pizza Lab</h1>' +
-          '<p class="craft-hero-sub">26 обекта в 5 града · Платено обучение · Гъвкав график за студенти и работещи.</p>' +
+          '<p class="craft-hero-sub">' + totalStores + ' обекта в ' + totalCities + ' града · Платено обучение · Гъвкав график за студенти и работещи.</p>' +
         '</div>' +
       '</div>' +
       '<div class="pl-container">' +
@@ -654,7 +677,7 @@
       cardHtml = '' +
         '<div class="dialog-card">' +
           '<div class="dialog-q-num">Въпрос 3 от 6</div>' +
-          '<h2 class="dialog-title">Какъв график и старт ти пасват?</h2>' +
+          '<h2 class="dialog-title">Каква позиция, график и старт ти пасват?</h2>' +
           '<p class="dialog-hint">Съобразяваме смените с лекции, училище и свободно време.</p>' +
           renderScheduleFields() +
           '<div class="action-bar">' +
@@ -791,6 +814,10 @@
   }
 
   function bindShellEvents(shell) {
+    shell.querySelectorAll("[data-hp]").forEach(el => {
+      el.addEventListener("input", () => { state.honeypot = el.value; });
+    });
+
     shell.querySelectorAll("[data-bind]").forEach(el => {
       const key = el.getAttribute("data-bind");
       el.addEventListener("input", () => {
@@ -914,7 +941,6 @@
       });
     });
 
-    // Craft wizard navigation
     shell.querySelectorAll("[data-craft-next]").forEach(btn => {
       btn.addEventListener("click", () => {
         const next = Number(btn.getAttribute("data-craft-next"));
@@ -948,7 +974,6 @@
       });
     });
 
-    // Dialog navigation
     shell.querySelectorAll("[data-dialog-next]").forEach(btn => {
       btn.addEventListener("click", () => {
         const next = Number(btn.getAttribute("data-dialog-next"));
@@ -974,7 +999,6 @@
       });
     });
 
-    // Submit & Success actions
     shell.querySelectorAll('[data-action="submit"]').forEach(btn => {
       btn.addEventListener("click", handleSubmit);
     });
@@ -983,9 +1007,11 @@
         state.form = createEmptyForm();
         state.errors = {};
         state.submittedRef = null;
-        state.submittedPayload = null;
+        state.submittedEntry = null;
         state.craftStep = 1;
         state.dialogStep = 1;
+        state.formOpenedAt = Date.now();
+        state.honeypot = "";
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -996,6 +1022,13 @@
   }
 
   function handleSubmit() {
+    // Анти-бот honeypot: ако бот е попълнил скритото поле, симулираме успех без запис
+    if (state.honeypot.trim() !== "") {
+      state.submittedRef = "PL-0000";
+      render();
+      return;
+    }
+
     const errs = validateFields(null);
     state.errors = errs;
     if (Object.keys(errs).length) {
@@ -1015,14 +1048,15 @@
 
     const refCode = "PL-" + Math.floor(1000 + Math.random() * 9000);
     const payload = DATA.toHrCandidatePayload(state.form, state.variant);
-    saveSubmission(payload, refCode);
+    const entry = ROUTING.submitToInbox(payload, refCode);
+    updateHrBadge();
     state.submittedRef = refCode;
-    state.submittedPayload = payload;
+    state.submittedEntry = entry;
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* ---------- Studio Bar, QR Modal & HR Modal ---------- */
+  /* ---------- Studio Bar & Universal QR Modal ---------- */
 
   function syncStudioBar() {
     document.querySelectorAll("[data-variant-btn]").forEach(btn => {
@@ -1067,34 +1101,191 @@
     document.getElementById("qrModal").hidden = true;
   }
 
-  function openHrModal() {
-    const list = loadSubmissions();
+  /* ---------- HR Inbox & MasterHub Dynamic Store Simulator ---------- */
+
+  function populateHrSelects() {
+    const profSel = document.getElementById("hrProfileSelect");
+    if (profSel) {
+      profSel.innerHTML = ROUTING.HR_PROFILES.map(u =>
+        '<option value="' + esc(u.username) + '"' + (u.username === state.hrProfile ? ' selected' : '') + '>' + esc(u.fullName) + '</option>'
+      ).join("");
+    }
+    const simHr = document.getElementById("simHr");
+    if (simHr) {
+      simHr.innerHTML = '<option value="">Неназначен (насочва към Админ)</option>' +
+        ROUTING.HR_PROFILES.filter(u => u.role === "hr").map(u =>
+          '<option value="' + esc(u.username) + '">' + esc(u.fullName) + '</option>'
+        ).join("");
+    }
+  }
+
+  function switchHrTab(tab) {
+    state.hrTab = tab;
+    document.querySelectorAll("[data-hr-tab]").forEach(b => {
+      b.classList.toggle("is-active", b.getAttribute("data-hr-tab") === tab);
+    });
+    document.getElementById("hrTabInbox").hidden = tab !== "inbox";
+    document.getElementById("hrTabMoved").hidden = tab !== "moved";
+    document.getElementById("hrTabStores").hidden = tab !== "stores";
+    renderHrModalContent();
+  }
+
+  function renderHrModalContent() {
+    updateHrBadge();
+    if (state.hrTab === "inbox") renderHrInboxTab();
+    else if (state.hrTab === "moved") renderHrMovedTab();
+    else renderSimStoresTab();
+  }
+
+  function renderHrInboxTab() {
+    const all = ROUTING.loadInbox();
+    const visible = all.filter(it => ROUTING.isVisibleToProfile(it, state.hrProfile));
     const wrap = document.getElementById("hrListWrap");
     const clearRow = document.getElementById("hrClearRow");
-    if (!list.length) {
-      wrap.innerHTML = '<div style="padding:18px;border-radius:14px;background:#FAF6F0;border:1px solid #E5DDD2;text-align:center;font-size:13px;color:#5E564E;">Още няма пуснати тестови кандидатури. Попълни формата в който и да е вариант и натисни „Изпрати“, за да видиш точно какво ще влезе в HR.</div>';
-      clearRow.hidden = true;
-    } else {
-      clearRow.hidden = false;
-      wrap.innerHTML = list.map((item, idx) => {
-        const c = item.payload;
-        const qr = c.qrApplication || {};
-        return '<div class="hr-cand-card">' +
-          '<div class="hr-cand-top">' +
-            '<span class="hr-cand-name">' + esc(c.name) + (c.age ? ' (' + c.age + ' г.)' : '') + '</span>' +
-            '<span class="hr-cand-pill">' + esc(c.source) + '</span>' +
-          '</div>' +
-          '<div class="hr-cand-meta">' +
-            '<strong>Тел:</strong> ' + esc(c.phone) + (c.email ? ' · ' + esc(c.email) : '') + '<br>' +
-            '<strong>Обект:</strong> ' + esc(c.site) + '<br>' +
-            '<strong>График:</strong> ' + esc(qr.workloadLabel || "") + ' · ' + esc(qr.shiftLabel || "") + ' · Старт: ' + esc(qr.startLabel || "") + '<br>' +
-            '<strong>Опит:</strong> ' + esc(qr.experienceLabel || "") + (qr.hasPhoto ? ' · Снимка ✓' : '') + (qr.hasCv ? ' · CV ✓' : '') +
-          '</div>' +
-          (idx === 0 ? '<details style="margin-top:8px;"><summary style="font-size:12px;font-weight:700;cursor:pointer;color:#D62326;">Виж JSON за api.php / hr.php</summary><pre class="hr-json">' + esc(JSON.stringify(c, null, 2)) + '</pre></details>' : '') +
-        '</div>';
-      }).join("");
+    clearRow.hidden = all.length === 0;
+
+    if (!visible.length) {
+      wrap.innerHTML = '<div style="padding:18px;border-radius:14px;background:#FAF6F0;border:1px solid #E5DDD2;text-align:center;font-size:13px;color:#5E564E;">' +
+        (all.length
+          ? 'Няма кандидатури за профил <strong>' + esc(ROUTING.getHrDisplayName(state.hrProfile)) + '</strong>. Смени профила горе или избери „Админ (всички обекти)“.'
+          : 'Още няма пуснати тестови кандидатури. Попълни формата в който и да е вариант и натисни „Изпрати“.') +
+      '</div>';
+      return;
     }
+
+    wrap.innerHTML = visible.map((item, idx) => {
+      const c = item.payload;
+      const qr = c.qrApplication || {};
+      const r = item.routing || {};
+      const warns = Array.isArray(item.warnings) ? item.warnings : [];
+      const normPhone = ROUTING.normalizePhoneDigits(c.phone);
+      const viberPhone = normPhone.startsWith("0") ? ("359" + normPhone.slice(1)) : normPhone;
+
+      const statusPill = item.inboxStatus === "moved"
+        ? '<span class="hr-status-tag is-moved">В „Хора за интервю“ ✓</span>'
+        : (item.inboxStatus === "rejected"
+          ? '<span class="hr-status-tag is-rejected">Отхвърлена</span>'
+          : '<span class="hr-cand-pill">' + esc(c.source) + '</span>');
+
+      const ownerLine = r.claimedBy
+        ? ('<strong>Поет от:</strong> ' + esc(ROUTING.getHrDisplayName(r.claimedBy)))
+        : (r.mode === "unassigned_admin"
+          ? '<strong>Насочена към:</strong> ' + esc(ROUTING.getHrDisplayName("admin")) + ' (избери HR от „Пренасочи…“)'
+          : '<strong>Споделена между:</strong> ' + (r.visibleToHrs || []).map(u => esc(ROUTING.getHrDisplayName(u))).join(", ") + ' (чака поемане)');
+
+      const warnsHtml = warns.length
+        ? '<div class="hr-warn-list">' + warns.map(w =>
+            '<div class="hr-warn is-' + esc(w.level) + '"><strong>' + esc(w.label) + ':</strong> ' + esc(w.detail) + '</div>'
+          ).join("") + '</div>'
+        : '';
+
+      const canClaim = item.inboxStatus === "new" && r.needsClaim && state.hrProfile !== "admin";
+      const isClaimedByOther = r.claimedBy && state.hrProfile !== "admin" && r.claimedBy !== state.hrProfile;
+
+      const actionsHtml = item.inboxStatus === "new"
+        ? (isClaimedByOther
+          ? '<div class="hr-card-actions"><span style="font-size:12px;font-weight:700;color:#655D55;">Заключена — обработва се от ' + esc(ROUTING.getHrDisplayName(r.claimedBy)) + '</span></div>'
+          : '<div class="hr-card-actions">' +
+              (canClaim ? '<button type="button" class="hr-act-btn is-claim" data-hr-claim="' + esc(item.id) + '">Поеми кандидата</button>' : '') +
+              '<button type="button" class="hr-act-btn is-ok" data-hr-move="' + esc(item.id) + '">→ В „Хора за интервю“</button>' +
+              '<a class="hr-act-btn" href="tel:' + esc(normPhone) + '">Обади се</a>' +
+              '<a class="hr-act-btn" href="viber://chat?number=%2B' + esc(viberPhone) + '">Viber</a>' +
+              '<select class="hr-act-btn" data-hr-reassign="' + esc(item.id) + '" aria-label="Пренасочи към друг HR">' +
+                '<option value="">Пренасочи…</option>' +
+                ROUTING.HR_PROFILES.filter(u => u.role === "hr").map(u =>
+                  '<option value="' + esc(u.username) + '">' + esc(u.fullName) + '</option>'
+                ).join("") +
+              '</select>' +
+              '<button type="button" class="hr-act-btn is-danger" data-hr-reject="' + esc(item.id) + '">Отхвърли</button>' +
+            '</div>')
+        : '';
+
+      return '<div class="hr-cand-card">' +
+        '<div class="hr-cand-top">' +
+          '<span class="hr-cand-name">' + esc(c.name) + (c.age ? ' (' + c.age + ' г.)' : '') + (qr.under18 ? ' · <span style="color:#D62326;font-size:11.5px;">под 18 г.</span>' : '') + '</span>' +
+          statusPill +
+        '</div>' +
+        '<div class="hr-cand-meta">' +
+          '<strong>Позиция:</strong> ' + esc(qr.positionLabel || "Инсайдър") + ' · <strong>Тел:</strong> ' + esc(c.phone) + (c.email ? ' · ' + esc(c.email) : '') + '<br>' +
+          '<strong>Обект:</strong> ' + esc(c.site) + (c.preferredSites && c.preferredSites.length > 1 ? ' (+' + (c.preferredSites.length - 1) + ' още)' : '') + '<br>' +
+          '<strong>График:</strong> ' + esc(qr.workloadLabel || "") + ' · ' + esc(qr.shiftLabel || "") + ' · Старт: ' + esc(qr.startLabel || "") + '<br>' +
+          '<strong>Опит:</strong> ' + esc(qr.experienceLabel || "") + (qr.hasPhoto ? ' · Снимка ✓' : '') + (qr.hasCv ? ' · CV ✓' : '') +
+        '</div>' +
+        warnsHtml +
+        '<div class="hr-route-box">' + ownerLine + '<br><span style="color:#655D55;">' + esc(r.reason || "") + '</span></div>' +
+        actionsHtml +
+        (idx === 0 ? '<details style="margin-top:8px;"><summary style="font-size:12px;font-weight:700;cursor:pointer;color:#D62326;">Виж JSON за api.php / hr.php</summary><pre class="hr-json">' + esc(JSON.stringify({ ref: item.ref, routing: r, warnings: warns, candidate: c }, null, 2)) + '</pre></details>' : '') +
+      '</div>';
+    }).join("");
+
+    wrap.querySelectorAll("[data-hr-claim]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        ROUTING.claimEntry(btn.getAttribute("data-hr-claim"), state.hrProfile);
+        renderHrModalContent();
+      });
+    });
+    wrap.querySelectorAll("[data-hr-move]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        ROUTING.moveEntryToHrCandidates(btn.getAttribute("data-hr-move"), state.hrProfile);
+        renderHrModalContent();
+      });
+    });
+    wrap.querySelectorAll("[data-hr-reject]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        ROUTING.rejectEntry(btn.getAttribute("data-hr-reject"), "Отхвърлен от преглед", state.hrProfile);
+        renderHrModalContent();
+      });
+    });
+    wrap.querySelectorAll("[data-hr-reassign]").forEach(sel => {
+      sel.addEventListener("change", () => {
+        if (!sel.value) return;
+        ROUTING.reassignEntry(sel.getAttribute("data-hr-reassign"), sel.value);
+        renderHrModalContent();
+      });
+    });
+  }
+
+  function renderHrMovedTab() {
+    const moved = ROUTING.loadMovedCandidates();
+    const wrap = document.getElementById("hrMovedWrap");
+    if (!moved.length) {
+      wrap.innerHTML = '<div style="padding:18px;border-radius:14px;background:#FAF6F0;border:1px solid #E5DDD2;text-align:center;font-size:13px;color:#5E564E;">Все още няма прехвърлени кандидати. Натисни „→ В Хора за интервю“ върху някоя заявка във входящата кутия.</div>';
+      return;
+    }
+    wrap.innerHTML = moved.map(c =>
+      '<div class="hr-cand-card">' +
+        '<div class="hr-cand-top">' +
+          '<span class="hr-cand-name">' + esc(c.name) + (c.age ? ' (' + c.age + ' г.)' : '') + '</span>' +
+          '<span class="hr-status-tag is-moved">' + esc(c.status) + '</span>' +
+        '</div>' +
+        '<div class="hr-cand-meta">' +
+          '<strong>Обект:</strong> ' + esc(c.site) + ' · <strong>Отговорен HR:</strong> ' + esc(ROUTING.getHrDisplayName(c.assignedHr)) + '<br>' +
+          '<strong>Тел:</strong> ' + esc(c.phone) + ' · <strong>Източник:</strong> ' + esc(c.source) + '<br>' +
+          '<strong>Бележка:</strong> ' + esc(c.notes) +
+        '</div>' +
+      '</div>'
+    ).join("");
+  }
+
+  function renderSimStoresTab() {
+    const stores = ROUTING.loadMasterHubStores();
+    const list = document.getElementById("simStoresList");
+    const sorted = stores.slice().sort((a, b) => Number(b.id) - Number(a.id));
+    list.innerHTML = '<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:#4D463F;">Активни и предстоящи обекти в MasterHub (' + stores.length + '):</div>' +
+      '<div style="max-height:220px;overflow-y:auto;border:1px solid #E5DDD2;border-radius:12px;background:#FFFFFF;">' +
+      sorted.map(s =>
+        '<div class="sim-store-row">' +
+          '<div><strong>' + esc(s.name) + '</strong> · ' + esc(s.city) + (s.status === "opening" ? '<span class="store-opening-tag">Скоро отваря</span>' : '') + '</div>' +
+          '<div style="color:#655D55;text-align:right;">' + esc(ROUTING.getHrDisplayName(s.hr || "admin")) + '</div>' +
+        '</div>'
+      ).join("") +
+      '</div>';
+  }
+
+  function openHrModal() {
+    populateHrSelects();
     document.getElementById("hrModal").hidden = false;
+    renderHrModalContent();
   }
 
   function closeHrModal() {
@@ -1181,12 +1372,45 @@
     document.getElementById("hrModal").addEventListener("click", e => {
       if (e.target.id === "hrModal") closeHrModal();
     });
+    document.querySelectorAll("[data-hr-tab]").forEach(b => {
+      b.addEventListener("click", () => switchHrTab(b.getAttribute("data-hr-tab")));
+    });
+    document.getElementById("hrProfileSelect").addEventListener("change", e => {
+      state.hrProfile = e.target.value;
+      renderHrInboxTab();
+    });
     document.getElementById("clearHrBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      updateHrBadge();
-      openHrModal();
+      ROUTING.clearAllDemoData();
+      renderHrModalContent();
+    });
+    document.getElementById("simStoreForm").addEventListener("submit", e => {
+      e.preventDefault();
+      try {
+        const added = ROUTING.addSimulatedMasterHubStore({
+          code: document.getElementById("simCode").value,
+          shortName: document.getElementById("simShortName").value,
+          city: document.getElementById("simCity").value,
+          address: document.getElementById("simAddr").value,
+          status: document.getElementById("simStatus").value,
+          hrUsername: document.getElementById("simHr").value
+        });
+        document.getElementById("simCode").value = String(Number(added.id) + 1);
+        document.getElementById("simShortName").value = "";
+        document.getElementById("simCity").value = "";
+        document.getElementById("simAddr").value = "";
+        renderSimStoresTab();
+        render();
+      } catch (err) {
+        alert(err.message || "Грешка при добавяне на обект.");
+      }
+    });
+    document.getElementById("resetSimStoresBtn").addEventListener("click", () => {
+      ROUTING.resetSimulatedStores();
+      renderSimStoresTab();
+      render();
     });
 
+    populateHrSelects();
     updateHrBadge();
     render();
   }

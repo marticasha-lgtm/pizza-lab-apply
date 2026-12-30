@@ -1,4 +1,4 @@
-// Pizza Lab — Данни за обекти, опции и структура за бъдещо вграждане в HR (hr.php / api.php)
+// Pizza Lab — Данни, позиции и мапер за бъдещо вграждане към HR (динамични обекти от MasterHub)
 window.PL_APPLY_DATA = {
   brand: {
     name: "Pizza Lab",
@@ -14,59 +14,18 @@ window.PL_APPLY_DATA = {
     { icon: "trend", title: "Бонуси и развитие", desc: "Инсайдър → Старши → ОТЗ → Зам. управител → Управител." }
   ],
 
-  cities: [
-    {
-      name: "София",
-      stores: [
-        { id: "Lab01-Мол София", label: "Мол София", addr: "бул. Ал. Стамболийски 101" },
-        { id: "Lab02-Дъ Мол", label: "The Mall", addr: "бул. Цариградско шосе 115з" },
-        { id: "Lab03-Ринг Мол", label: "Ринг Мол", addr: "Околовръстен път 214" },
-        { id: "Lab05-Графа", label: "Графа", addr: "ул. Граф Игнатиев" },
-        { id: "Lab06-Мол България", label: "Мол България", addr: "бул. България 69" },
-        { id: "Lab11-Парадайс", label: "Парадайс Център", addr: "бул. Черни връх 100" },
-        { id: "Lab12-Бизнес Парк", label: "Бизнес Парк", addr: "ж.к. Младост 4" },
-        { id: "Lab13-Парк Център", label: "Парк Център", addr: "бул. Арсеналски 2" },
-        { id: "Lab14-Кауфланд Бъкстон", label: "Кауфланд Бъкстон", addr: "ул. Тодор Каблешков 3" },
-        { id: "Lab15-Кауфланд Люлин 3", label: "Кауфланд Люлин 3", addr: "бул. Царица Йоанна 97" },
-        { id: "Lab16-Студентски Град", label: "Студентски град", addr: "Студентски град" },
-        { id: "Lab17-Централни Хали", label: "Централни хали", addr: "бул. Мария Луиза 25" },
-        { id: "Lab18-Уест Мол", label: "Уест Мол", addr: "бул. Царица Йоанна 15" },
-        { id: "Lab21-Кауфланд Изгрев", label: "Кауфланд Изгрев", addr: "ул. Д-р Любен Русев 2" },
-        { id: "Lab23-Витошка", label: "Витошка", addr: "бул. Витоша 14" },
-        { id: "Lab24-Холидей Парк", label: "Холидей Парк", addr: "бул. Никола Мушанов 149" },
-        { id: "Lab25-Хаджи Димитър", label: "Хаджи Димитър", addr: "ж.к. Хаджи Димитър" },
-        { id: "Lab26-Овча купел", label: "Овча купел", addr: "ул. Любляна 46" }
-      ]
-    },
-    {
-      name: "Пловдив",
-      stores: [
-        { id: "Lab04-Пловдив 1", label: "Център Пловдив", addr: "Център, Пловдив" },
-        { id: "Lab07-Мол Пловдив", label: "Мол Пловдив", addr: "ул. Перущица 8" },
-        { id: "Lab08-Пловдив Плаза Мол", label: "Пловдив Плаза Мол", addr: "Пловдив Плаза" },
-        { id: "Lab20-Еко Царацово", label: "Еко Царацово", addr: "Еко Царацово" }
-      ]
-    },
-    {
-      name: "Варна",
-      stores: [
-        { id: "Lab09-Делта Планет Варна", label: "Делта Планет Мол", addr: "бул. Сливница 185" },
-        { id: "Lab10-Гранд Мол Варна", label: "Гранд Мол Варна", addr: "ул. Акад. А. Сахаров 2" }
-      ]
-    },
-    {
-      name: "Бургас",
-      stores: [
-        { id: "Lab19-Мол Галерия Бургас", label: "Мол Галерия Бургас", addr: "ул. Янко Комитов 6" }
-      ]
-    },
-    {
-      name: "Стара Загора",
-      stores: [
-        { id: "Lab22-Галерия Стара Загора", label: "Мол Галерия", addr: "бул. Патриарх Евтимий 30" }
-      ]
-    }
+  positions: [
+    { id: "insider", label: "Инсайдър (пицар / каса)", sub: "Приготвяне на пици, обслужване и работа в екип" },
+    { id: "manager", label: "Отговорник / Управител", sub: "За кандидати с опит в управление на екип или смяна" }
   ],
+
+  // Динамично зареждане на активните и предстоящи обекти (в продукция идва от MasterHub през сървърен мост)
+  getCities() {
+    if (window.PL_ROUTING && typeof window.PL_ROUTING.getPublicCitiesFromMasterHub === "function") {
+      return window.PL_ROUTING.getPublicCitiesFromMasterHub();
+    }
+    return [];
+  },
 
   workloads: [
     { id: "8h", label: "8 часа", sub: "Пълен работен ден" },
@@ -105,11 +64,12 @@ window.PL_APPLY_DATA = {
     { id: "flyer_ad", label: "Флаер / реклама" }
   ],
 
-  // Преобразуване към формата на HR модула (candidates в hr.php / api.php)
+  // Преобразуване към точния формат на HR модула (candidates в hr.php / api.php)
   toHrCandidatePayload(form, variantKey) {
     const primarySite = form.anyStore || !form.stores.length
       ? (form.city ? "Всеки обект (" + form.city + ")" : "")
       : form.stores[0];
+    const pos = (this.positions.find(x => x.id === form.position) || this.positions[0]).label;
     const wl = (this.workloads.find(x => x.id === form.workload) || {}).label || form.workload;
     const sh = (this.shifts.find(x => x.id === form.shift) || {}).label || form.shift;
     const ex = (this.experiences.find(x => x.id === form.experience) || {}).label || form.experience;
@@ -119,6 +79,7 @@ window.PL_APPLY_DATA = {
     const src = (this.hearAbout.find(x => x.id === form.source) || {}).label || "Универсален QR";
 
     const noteParts = [
+      "Позиция: " + pos,
       "Договор: " + wl,
       "Смяна: " + sh,
       "Старт: " + st,
@@ -129,7 +90,6 @@ window.PL_APPLY_DATA = {
     if (form.referral) noteParts.push("Препоръка: " + form.referral.trim());
 
     return {
-      // Основни полета, съвместими с hr.php -> candidates
       name: form.name.trim(),
       phone: form.phone.trim(),
       age: form.age ? Number(form.age) : null,
@@ -140,8 +100,9 @@ window.PL_APPLY_DATA = {
       anyStoreInCity: !!form.anyStore,
       source: "QR · " + src,
       status: "За интервю",
-      // Разширени полета от QR формата
       qrApplication: {
+        position: form.position || "insider",
+        positionLabel: pos,
         workload: form.workload,
         workloadLabel: wl,
         shift: form.shift,
