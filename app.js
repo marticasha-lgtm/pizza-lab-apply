@@ -400,6 +400,47 @@
       '</div>';
   }
 
+  function renderPlHeader(pillText) {
+    return '' +
+      '<header class="pl-header">' +
+        '<div class="pl-header-inner">' +
+          '<img src="assets/logo-dark.png" alt="PizzaLab" class="pl-header-logo" />' +
+          '<div class="pl-header-right">' +
+            '<span class="pl-nav-accent">КАРИЕРИ</span>' +
+            '<span class="pl-header-pill">' + esc(pillText || "2 МИН.") + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</header>';
+  }
+
+  function renderPlFooter() {
+    return '' +
+      '<footer class="pl-footer-yellow">' +
+        '<div class="pl-footer-inner">' +
+          '<a class="pl-footer-phone-pill" href="tel:070042888">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>' +
+            '<span>0700 42 888</span>' +
+          '</a>' +
+          '<div class="pl-footer-mail">Свържи се с нас на <strong>help@pizzalab.bg</strong></div>' +
+          '<div class="pl-footer-legal">PizzaLab · ' + esc(DATA.brand.company) + ' · Защита на личните данни</div>' +
+        '</div>' +
+      '</footer>';
+  }
+
+  function renderPlPhotoMosaic() {
+    return '' +
+      '<div class="pl-photo-showcase">' +
+        '<div class="pl-photo-main">' +
+          '<img src="assets/pl-team-counter.jpg" alt="Екипът на PizzaLab зад витрината" />' +
+        '</div>' +
+        '<div class="pl-photo-trio">' +
+          '<div class="pl-photo-tile"><img src="assets/pl-dough-toss.jpg" alt="Разточване на прясно тесто в PizzaLab" style="object-position:center 22%;" /></div>' +
+          '<div class="pl-photo-tile"><img src="assets/pl-oven-pizza.jpg" alt="Прясно изпечена пица от пещта на PizzaLab" /></div>' +
+          '<div class="pl-photo-tile"><img src="assets/pl-store-interior.jpg" alt="Интериор на обект PizzaLab" /></div>' +
+        '</div>' +
+      '</div>';
+  }
+
   function renderPerksStrip() {
     return '<div class="perks-strip">' +
       DATA.perks.map(p =>
@@ -411,18 +452,38 @@
     '</div>';
   }
 
+  function renderPlStepper(step) {
+    const items = [
+      { n: 1, lbl: "За теб", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>' },
+      { n: 2, lbl: "Обект", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.4-6-10a6 6 0 1112 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>' },
+      { n: 3, lbl: "Опит и CV", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M4 12h16"/></svg>' },
+      { n: 4, lbl: "Изпрати", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>' }
+    ];
+    return '<div class="pl-stepper" aria-label="Стъпки на кандидатстване">' +
+      items.map((it, idx) => {
+        const cls = it.n < step ? " is-done" : (it.n === step ? " is-active" : "");
+        const iconHtml = it.n < step
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>'
+          : it.svg;
+        return '' +
+          '<button type="button" class="pl-step-node' + cls + '" data-craft-jump="' + it.n + '">' +
+            '<span class="pl-step-circle">' + iconHtml + '</span>' +
+            '<span class="pl-step-lbl">' + esc(it.lbl) + '</span>' +
+          '</button>' +
+          (idx < items.length - 1 ? '<span class="pl-step-line' + (it.n < step ? ' is-done' : '') + '" aria-hidden="true"></span>' : '');
+      }).join("") +
+    '</div>';
+  }
+
   function renderSuccessView() {
     const f = state.form;
     return '' +
-      '<div class="pl-header">' +
-        '<img src="' + (state.variant === "dark" ? 'assets/logo-light.png' : 'assets/logo-dark.png') + '" alt="Pizza Lab" class="pl-header-logo" />' +
-        '<span class="pl-header-tag">Кандидатура</span>' +
-      '</div>' +
+      renderPlHeader("ИЗПРАТЕНА") +
       '<div class="pl-container">' +
         '<div class="success-card">' +
           '<div class="success-ring" aria-hidden="true">✓</div>' +
           '<h1 class="success-title">Кандидатурата е изпратена!</h1>' +
-          '<p class="success-sub">Благодарим ти, <strong>' + esc(f.name.trim()) + '</strong>! Екипът Човешки ресурси на Pizza Lab ще прегледа кандидатурата ти и ще ти се обади до 24–48 часа.</p>' +
+          '<p class="success-sub">Благодарим ти, <strong>' + esc(f.name.trim()) + '</strong>! Екипът Човешки ресурси на PizzaLab ще прегледа кандидатурата ти и ще ти се обади до 24–48 часа.</p>' +
           '<div class="success-ref">Номер на заявка: ' + esc(state.submittedRef) + '</div>' +
           summaryRowsHtml() +
           '<div class="success-actions">' +
@@ -430,15 +491,15 @@
             '<button type="button" class="btn-secondary" data-action="reset-form">Пусни нова тестова кандидатура</button>' +
           '</div>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      renderPlFooter();
   }
 
   /* ========================================================================
-     VARIANT 1 — Топъл крафт (4 стъпки)
+     VARIANT 1 — PizzaLab Официален (стил pizzalab.bg · 4 стъпки)
      ======================================================================== */
   function renderCraftVariant() {
     const step = state.craftStep;
-    const labels = ["1. За теб", "2. Къде и кога", "3. Опит и CV", "4. Изпрати"];
     const totalStores = getTotalStoreCount();
     const totalCities = getCities().length;
 
@@ -448,7 +509,8 @@
         '<div class="form-card">' +
           '<div class="section-head">' +
             '<div class="section-kicker">Стъпка 1 от 4</div>' +
-            '<h2 class="section-title">Кой си ти?</h2>' +
+            '<h2 class="section-title">Попълнете данните</h2>' +
+            '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
             '<p class="section-sub">Остави контакт, за да ти звъннем за кратко интервю.</p>' +
           '</div>' +
           renderPersonalFields() +
@@ -461,8 +523,9 @@
         '<div class="form-card">' +
           '<div class="section-head">' +
             '<div class="section-kicker">Стъпка 2 от 4</div>' +
-            '<h2 class="section-title">Къде и кога ти е удобно?</h2>' +
-            '<p class="section-sub">Избери град, обект и какви смени търсиш.</p>' +
+            '<h2 class="section-title">Град, обект и смени</h2>' +
+            '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
+            '<p class="section-sub">Избери удобен обект, позиция и какъв график търсиш.</p>' +
           '</div>' +
           renderLocationFields() +
           '<div style="height:16px;"></div>' +
@@ -477,8 +540,9 @@
         '<div class="form-card">' +
           '<div class="section-head">' +
             '<div class="section-kicker">Стъпка 3 от 4</div>' +
-            '<h2 class="section-title">Твоят опит, снимка и CV</h2>' +
-            '<p class="section-sub">Без опит си добре дошъл — обучението ни е платено.</p>' +
+            '<h2 class="section-title">Опит, снимка и CV</h2>' +
+            '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
+            '<p class="section-sub">Не е нужен предишен опит — фирменото обучение се заплаща.</p>' +
           '</div>' +
           renderExperienceAndUploads() +
           '<div class="action-bar">' +
@@ -492,6 +556,7 @@
           '<div class="section-head">' +
             '<div class="section-kicker">Стъпка 4 от 4</div>' +
             '<h2 class="section-title">Провери и изпрати</h2>' +
+            '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
             '<p class="section-sub">Готово е — само потвърди данните си.</p>' +
           '</div>' +
           summaryRowsHtml() +
@@ -499,75 +564,57 @@
           renderSourceAndConsent() +
           '<div class="action-bar">' +
             '<button type="button" class="btn-secondary" data-craft-go="3">← Назад</button>' +
-            '<button type="button" class="btn-primary" data-action="submit">Изпрати кандидатурата</button>' +
+            '<button type="button" class="btn-primary" data-action="submit">Изпрати кандидатура</button>' +
           '</div>' +
         '</div>';
     }
 
     return '' +
-      '<div class="pl-header">' +
-        '<img src="assets/logo-dark.png" alt="Pizza Lab" class="pl-header-logo" />' +
-        '<span class="pl-header-tag">Кариери · 2 мин.</span>' +
-      '</div>' +
-      '<div class="craft-hero">' +
-        '<img src="assets/hero-pizza.jpg" alt="Прясна пица Pizza Lab" class="craft-hero-img" />' +
-        '<div class="craft-hero-overlay">' +
-          '<h1 class="craft-hero-title">Стани част от екипа на Pizza Lab</h1>' +
-          '<p class="craft-hero-sub">' + totalStores + ' обекта в ' + totalCities + ' града · Платено обучение · Гъвкав график за студенти и работещи.</p>' +
-        '</div>' +
-      '</div>' +
-      '<div class="pl-container">' +
-        (step === 1 ? renderPerksStrip() : '') +
-        '<div class="wizard-steps">' +
-          labels.map((lbl, idx) => {
-            const n = idx + 1;
-            const cls = n < step ? " is-done" : (n === step ? " is-active" : "");
-            return '<button type="button" class="wizard-step' + cls + '" data-craft-jump="' + n + '">' +
-              '<span class="wizard-step-bar"></span>' +
-              '<span class="wizard-step-lbl">' + esc(lbl) + '</span>' +
-            '</button>';
-          }).join("") +
-        '</div>' +
+      renderPlHeader("2 МИН.") +
+      '<div class="pl-container pl-main-pad">' +
+        '<section class="pl-editorial-hero">' +
+          '<h1 class="pl-hero-h1">Кандидатстване за работа</h1>' +
+          '<span class="pl-title-bar" aria-hidden="true"></span>' +
+          '<p class="craft-hero-sub">Стани част от екипа на PizzaLab · ' + totalStores + ' обекта в ' + totalCities + ' града · 76,69 € ваучери за храна · Платено обучение.</p>' +
+        '</section>' +
+        (step === 1 ? renderPlPhotoMosaic() + renderPerksStrip() : '') +
+        renderPlStepper(step) +
         bodyHtml +
       '</div>' +
-      '<footer class="pl-footer">Pizza Lab · ' + esc(DATA.brand.company) + '</footer>';
+      renderPlFooter();
   }
 
   /* ========================================================================
-     VARIANT 2 — Енергичен графит (тъмна тема · 1 страница със скрол)
+     VARIANT 2 — PizzaLab 1 страница (директно като pizzalab.bg/bg/career + снимки)
      ======================================================================== */
   function renderDarkVariant() {
     const pct = computeCompletionPct();
+    const totalStores = getTotalStoreCount();
+    const totalCities = getCities().length;
     return '' +
-      '<div class="dark-hero">' +
-        '<div class="dark-hero-top">' +
-          '<img src="assets/hero-team.jpg" alt="Екипът на Pizza Lab" class="dark-hero-img" />' +
-          '<div class="dark-hero-scrim"></div>' +
-          '<div class="dark-hero-nav">' +
-            '<img src="assets/logo-light.png" alt="Pizza Lab" class="dark-hero-logo" />' +
-            '<span class="pl-header-tag" style="color:#F7C625;">Кариери</span>' +
-          '</div>' +
-        '</div>' +
-        '<div class="pl-container dark-hero-body">' +
-          '<h1 class="dark-hero-title">Твоята следваща смяна <em>започва тук</em></h1>' +
-          '<p class="dark-hero-sub">Попълни формата директно от телефона — без нужда от предишен опит.</p>' +
-        '</div>' +
-      '</div>' +
+      renderPlHeader("КАНДИДАТСТВАЙ") +
       '<div class="dark-progress-sticky">' +
         '<div class="dark-progress-row">' +
-          '<span>Попълнена кандидатура</span>' +
-          '<span id="darkPctText" style="color:#F7C625;">' + pct + '%</span>' +
+          '<span>ПОПЪЛНЕНА КАНДИДАТУРА</span>' +
+          '<span id="darkPctText" style="color:#CC1C22;">' + pct + '%</span>' +
         '</div>' +
         '<div class="dark-progress-track">' +
           '<div class="dark-progress-fill" id="darkPctFill" style="width:' + pct + '%;"></div>' +
         '</div>' +
       '</div>' +
       '<div class="pl-container">' +
+        '<section class="pl-editorial-hero">' +
+          '<h1 class="pl-hero-h1">Кандидатстване за работа</h1>' +
+          '<span class="pl-title-bar" aria-hidden="true"></span>' +
+          '<p class="craft-hero-sub">Искате ли да станете част от отбора на PizzaLab? ' + totalStores + ' обекта в ' + totalCities + ' града — без нужда от предишен опит.</p>' +
+        '</section>' +
+        renderPlPhotoMosaic() +
         renderPerksStrip() +
         '<div class="form-card">' +
           '<div class="section-head">' +
             '<div class="section-kicker">01 · Лични данни</div>' +
-            '<h2 class="section-title">За връзка с теб</h2>' +
+            '<h2 class="section-title">Попълнете данните</h2>' +
+            '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '</div>' +
           renderPersonalFields() +
         '</div>' +
@@ -575,6 +622,7 @@
           '<div class="section-head">' +
             '<div class="section-kicker">02 · Локация и график</div>' +
             '<h2 class="section-title">Град, обект и смени</h2>' +
+            '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '</div>' +
           renderLocationFields() +
           '<div style="height:16px;"></div>' +
@@ -584,6 +632,7 @@
           '<div class="section-head">' +
             '<div class="section-kicker">03 · Опит и файлове</div>' +
             '<h2 class="section-title">Опит, снимка и CV</h2>' +
+            '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '</div>' +
           renderExperienceAndUploads() +
         '</div>' +
@@ -591,20 +640,21 @@
           '<div class="section-head">' +
             '<div class="section-kicker">04 · Финал</div>' +
             '<h2 class="section-title">Източник и съгласие</h2>' +
+            '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '</div>' +
           renderSourceAndConsent() +
         '</div>' +
       '</div>' +
       '<div class="dark-sticky-cta">' +
         '<div class="dark-sticky-cta-inner">' +
-          '<button type="button" class="btn-primary" style="width:100%;" data-action="submit">Изпрати кандидатурата в Pizza Lab</button>' +
+          '<button type="button" class="btn-primary" style="width:100%;" data-action="submit">Изпрати кандидатура</button>' +
         '</div>' +
       '</div>' +
-      '<footer class="pl-footer">Pizza Lab · ' + esc(DATA.brand.company) + '</footer>';
+      renderPlFooter();
   }
 
   /* ========================================================================
-     VARIANT 3 — Бърз диалог (разговорен картов поток с редактируеми отговори)
+     VARIANT 3 — PizzaLab Бърз диалог (светъл pizzalab.bg стил · чат карти)
      ======================================================================== */
   function renderDialogVariant() {
     const f = state.form;
@@ -649,12 +699,13 @@
     if (step === 1) {
       cardHtml = '' +
         '<div class="dialog-intro-banner">' +
-          '<img src="assets/hero-team.jpg" alt="Екип Pizza Lab" />' +
-          '<div class="dialog-intro-caption">Търсим готини хора за екипа ни · Платено обучение · Гъвкав график</div>' +
+          '<img src="assets/pl-team-kitchen.jpg" alt="Екипът на PizzaLab в кухнята" />' +
+          '<div class="dialog-intro-bar">Екип PizzaLab · 76,69 € ваучери · Платено обучение · 4/6/8 ч.</div>' +
         '</div>' +
         '<div class="dialog-card">' +
           '<div class="dialog-q-num">Въпрос 1 от 6</div>' +
           '<h1 class="dialog-title">Здрасти! Как се казваш и къде да ти звъннем?</h1>' +
+          '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '<p class="dialog-hint">Ще ти отнеме под 2 минути — отговаряй стъпка по стъпка.</p>' +
           renderPersonalFields() +
           '<div class="action-bar">' +
@@ -666,6 +717,7 @@
         '<div class="dialog-card">' +
           '<div class="dialog-q-num">Въпрос 2 от 6</div>' +
           '<h2 class="dialog-title">В кой град и обект искаш да работиш?</h2>' +
+          '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '<p class="dialog-hint">Можеш да избереш един, няколко или „Няма значение“.</p>' +
           renderLocationFields() +
           '<div class="action-bar">' +
@@ -678,6 +730,7 @@
         '<div class="dialog-card">' +
           '<div class="dialog-q-num">Въпрос 3 от 6</div>' +
           '<h2 class="dialog-title">Каква позиция, график и старт ти пасват?</h2>' +
+          '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '<p class="dialog-hint">Съобразяваме смените с лекции, училище и свободно време.</p>' +
           renderScheduleFields() +
           '<div class="action-bar">' +
@@ -690,6 +743,7 @@
         '<div class="dialog-card">' +
           '<div class="dialog-q-num">Въпрос 4 от 6</div>' +
           '<h2 class="dialog-title">Имаш ли предишен опит?</h2>' +
+          '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '<p class="dialog-hint">Никакъв проблем, ако нямаш — обучаваме те от нулата и обучението е платено.</p>' +
           '<div class="field-stack">' +
             '<div class="choice-grid is-single-col">' +
@@ -715,6 +769,7 @@
         '<div class="dialog-card">' +
           '<div class="dialog-q-num">Въпрос 5 от 6</div>' +
           '<h2 class="dialog-title">Искаш ли да прикачиш снимка или CV?</h2>' +
+          '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '<p class="dialog-hint">По избор е — ако нямаш CV под ръка на телефона, просто продължи.</p>' +
           '<div class="field-stack">' +
             '<div class="upload-grid">' +
@@ -739,7 +794,7 @@
               '</div>' +
             '</div>' +
             '<div class="field">' +
-              '<label class="field-label" for="inpReferral"><span>Препоръчан от приятел в Pizza Lab?</span><span class="field-opt">по избор</span></label>' +
+              '<label class="field-label" for="inpReferral"><span>Препоръчан от приятел в PizzaLab?</span><span class="field-opt">по избор</span></label>' +
               '<input id="inpReferral" data-bind="referral" type="text" class="input" placeholder="Име на колегата" value="' + esc(f.referral) + '" />' +
             '</div>' +
           '</div>' +
@@ -753,27 +808,25 @@
         '<div class="dialog-card">' +
           '<div class="dialog-q-num">Последна стъпка · 6 от 6</div>' +
           '<h2 class="dialog-title">Супер! Провери и изпрати</h2>' +
+          '<span class="pl-title-bar is-sm" aria-hidden="true"></span>' +
           '<p class="dialog-hint">Натисни върху някое от балончетата горе, ако искаш да поправиш отговор.</p>' +
           summaryRowsHtml() +
           '<div style="height:14px;"></div>' +
           renderSourceAndConsent() +
           '<div class="action-bar">' +
             '<button type="button" class="btn-secondary" data-dialog-go="5">←</button>' +
-            '<button type="button" class="btn-primary" data-action="submit">Изпрати кандидатурата</button>' +
+            '<button type="button" class="btn-primary" data-action="submit">Изпрати кандидатура</button>' +
           '</div>' +
         '</div>';
     }
 
     return '' +
-      '<div class="dialog-top">' +
-        '<img src="assets/logo-dark.png" alt="Pizza Lab" class="pl-header-logo" />' +
-        '<div class="dialog-hr-pill"><span class="dialog-hr-avatar">HR</span><span>Екип Pizza Lab</span></div>' +
-      '</div>' +
+      renderPlHeader("ДИАЛОГ · 2 МИН.") +
       '<div class="pl-container dialog-wrap">' +
         historyHtml +
         cardHtml +
       '</div>' +
-      '<footer class="pl-footer">Pizza Lab · ' + esc(DATA.brand.company) + '</footer>';
+      renderPlFooter();
   }
 
   /* ---------- Render & Live Event Binding ---------- */
@@ -1053,7 +1106,7 @@
     state.submittedRef = refCode;
     state.submittedEntry = entry;
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0);
   }
 
   /* ---------- Studio Bar & Universal QR Modal ---------- */

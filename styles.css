@@ -17,11 +17,11 @@ html {
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.5;
-  background: #ECE7DF;
-  color: #181411;
+  background: #F2F3F5;
+  color: #333333;
   min-height: 100dvh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -49,7 +49,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid #D62326;
+  outline: 2px solid #FBCB31;
   outline-offset: 2px;
 }
 
@@ -238,7 +238,7 @@ body.is-clean .app-shell {
 @media (min-width: 780px) {
   body.frame-phone:not(.is-clean) .stage {
     padding: 26px 16px 40px;
-    background: #E5DFD5;
+    background: #ECEEF2;
   }
 
   body.frame-phone:not(.is-clean) .app-shell {
@@ -246,7 +246,7 @@ body.is-clean .app-shell {
     min-height: 820px;
     border-radius: 34px;
     overflow: hidden;
-    box-shadow: 0 28px 70px rgba(24, 20, 17, 0.24), 0 0 0 8px #1D1B19;
+    box-shadow: 0 28px 70px rgba(24, 20, 17, 0.2), 0 0 0 8px #1F1F1F;
   }
 
   body.frame-wide .app-shell {
@@ -255,237 +255,192 @@ body.is-clean .app-shell {
 }
 
 /* ==========================================================================
-   THEME TOKENS — 3 Distinct Pizza Lab Visual Identities
+   THEME TOKENS — Authentic pizzalab.bg Visual System (#FFFFFF / #FBCB31 / #CC1C22)
    ========================================================================== */
 
-/* Вариант 1: Топъл крафт (светла тема · 4 стъпки) */
-.app-shell[data-variant="craft"] {
-  --bg: #FAF6F0;
-  --surface: #FFFFFF;
-  --surface-alt: #F4EFE7;
-  --ink: #191614;
-  --muted: #655D55;
-  --border: #E7DFD3;
-  --border-strong: #D4C8B8;
-  --cta-bg: #D62326;
-  --cta-hover: #B81C1F;
-  --cta-ink: #FFFFFF;
-  --accent: #F7C625;
-  --accent-ink: #191614;
-  --accent-soft: #FEF6D8;
-  --danger: #C81E22;
-  --danger-soft: #FDECEE;
-  --ok: #1A7F4B;
-  --ok-soft: #E8F7EE;
-  --shadow: 0 10px 30px rgba(28, 22, 17, 0.06);
-  --input-bg: #FFFFFF;
-  --chip-bg: #FFFFFF;
-  --chip-selected-bg: #FFF7D6;
-  --chip-selected-border: #D62326;
-  --chip-selected-ink: #191614;
-}
-
-/* Вариант 2: Енергичен графит (тъмна тема · 1 страница) — нула лилаво */
-.app-shell[data-variant="dark"] {
-  --bg: #131110;
-  --surface: #1D1A17;
-  --surface-alt: #26221E;
-  --ink: #F8F5F0;
-  --muted: #B0A89D;
-  --border: #312C26;
-  --border-strong: #4A423A;
-  --cta-bg: #F7C625;
-  --cta-hover: #E5B418;
-  --cta-ink: #161411;
-  --accent: #E22D30;
-  --accent-ink: #FFFFFF;
-  --accent-soft: rgba(247, 198, 37, 0.14);
-  --danger: #FF6B6E;
-  --danger-soft: rgba(226, 45, 48, 0.18);
-  --ok: #4ADE80;
-  --ok-soft: rgba(34, 197, 94, 0.16);
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-  --input-bg: #161412;
-  --chip-bg: #23201C;
-  --chip-selected-bg: rgba(247, 198, 37, 0.18);
-  --chip-selected-border: #F7C625;
-  --chip-selected-ink: #FFF7D6;
-}
-
-/* Вариант 3: Бърз диалог (светъл разговорен картов поток) */
+.app-shell[data-variant="craft"],
+.app-shell[data-variant="dark"],
 .app-shell[data-variant="dialog"] {
-  --bg: #F3EFE9;
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-alt: #F9F7F3;
-  --ink: #161412;
-  --muted: #655E57;
-  --border: #E6DFD6;
-  --border-strong: #CFC5B8;
-  --cta-bg: #181614;
-  --cta-hover: #2C2926;
-  --cta-ink: #FFFFFF;
-  --accent: #D62326;
-  --accent-ink: #FFFFFF;
-  --accent-soft: #FDEEEF;
-  --danger: #C81E22;
+  --surface-alt: #F9FAFB;
+  --ink: #333333;
+  --muted: #777777;
+  --border: #E5E7EB;
+  --border-strong: #9CA3AF;
+  --cta-bg: #FBCB31;
+  --cta-hover-bg: #FFFFFF;
+  --cta-hover-border: #CC1C22;
+  --cta-ink: #333333;
+  --accent: #FBCB31;
+  --accent-ink: #333333;
+  --accent-soft: #FEF6D8;
+  --red: #CC1C22;
+  --red-bright: #FF2121;
+  --danger: #CC1C22;
   --danger-soft: #FDECEE;
-  --ok: #1A7F4B;
-  --ok-soft: #E8F7EE;
-  --shadow: 0 12px 32px rgba(22, 18, 14, 0.08);
+  --ok: #19B314;
+  --ok-soft: #EAF9E9;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
   --input-bg: #FFFFFF;
   --chip-bg: #FFFFFF;
-  --chip-selected-bg: #181614;
-  --chip-selected-border: #181614;
-  --chip-selected-ink: #FFFFFF;
+  --chip-selected-bg: #FEF6D8;
+  --chip-selected-border: #CC1C22;
+  --chip-selected-ink: #333333;
 }
 
-/* ---------- Shared Structural Containers ---------- */
+/* ---------- Shared Structural Containers & pizzalab.bg Header ---------- */
 
 .pl-container {
   width: 100%;
-  max-width: 560px;
+  max-width: 600px;
   margin: 0 auto;
-  padding: 0 16px 32px;
+  padding: 0 18px 28px;
+}
+
+.pl-main-pad {
+  padding-top: 18px;
 }
 
 .pl-header {
+  background: #FFFFFF;
+  border-bottom: 1px solid #EFEFEF;
+  padding: 12px 18px;
+}
+
+.pl-header-inner {
+  max-width: 960px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
 }
 
 .pl-header-logo {
-  height: 34px;
+  height: 40px;
   width: auto;
   object-fit: contain;
 }
 
-.pl-header-tag {
+.pl-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pl-nav-accent {
   font-family: 'Montserrat', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #FF2121;
 }
 
-/* ---------- Hero Sections ---------- */
-
-.craft-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 0 0 24px 24px;
-  background: #1A1614;
-  margin-bottom: 18px;
-}
-
-.craft-hero-img {
-  width: 100%;
-  height: 200px;
-  object-fit: cover;
-  opacity: 0.9;
-}
-
-.craft-hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(22, 18, 14, 0.12) 0%, rgba(22, 18, 14, 0.84) 100%);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 18px 18px 20px;
-  color: #FFFFFF;
-}
-
-.craft-hero-title,
-.dark-hero-title,
-.dialog-title {
-  margin: 0;
+.pl-header-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #FBCB31;
+  color: #333333;
   font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.craft-hero-title {
-  font-size: 22px;
-  color: #FFFFFF;
+/* ---------- Editorial Hero & Signature Black Accent Bar (pizzalab.bg) ---------- */
+
+.pl-editorial-hero {
+  margin-bottom: 14px;
+}
+
+.pl-hero-h1 {
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 500;
+  font-size: 27px;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #333333;
+}
+
+.pl-title-bar {
+  display: block;
+  width: 52px;
+  height: 3px;
+  background: #000000;
+  margin: 9px 0 10px;
+}
+
+.pl-title-bar.is-sm {
+  width: 38px;
+  height: 2.5px;
+  margin: 6px 0 8px;
 }
 
 .craft-hero-sub {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.88);
-  line-height: 1.4;
+  margin: 0;
+  font-size: 13.5px;
+  color: #666666;
+  line-height: 1.45;
 }
 
-.dark-hero {
-  position: relative;
+/* ---------- Real PizzaLab Official Photo Mosaic (pizzalab.bg gallery style) ---------- */
+
+.pl-photo-showcase {
+  margin-bottom: 16px;
+}
+
+.pl-photo-main {
+  width: 100%;
+  height: 152px;
   overflow: hidden;
-  background: #131110;
+  border-radius: 6px 6px 0 0;
+  border-bottom: 3px solid #FBCB31;
+  background: #F3F4F6;
 }
 
-.dark-hero-top {
-  position: relative;
-  height: 230px;
-}
-
-.dark-hero-img {
+.pl-photo-main img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center center;
 }
 
-.dark-hero-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(19, 17, 16, 0.55) 0%, rgba(19, 17, 16, 0.25) 42%, #131110 100%);
+.pl-photo-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 5px;
 }
 
-.dark-hero-nav {
-  position: absolute;
-  top: 14px;
-  left: 16px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.dark-hero-logo {
-  height: 30px;
-  width: auto;
-}
-
-.dark-hero-body {
-  padding: 0 16px 14px;
-  margin-top: -36px;
+.pl-photo-tile {
+  height: 78px;
+  overflow: hidden;
+  background: #F3F4F6;
   position: relative;
-  z-index: 2;
 }
 
-.dark-hero-title {
-  font-size: 24px;
-  color: #F8F5F0;
+.pl-photo-tile:first-child {
+  border-bottom-left-radius: 6px;
 }
 
-.dark-hero-title em {
-  font-style: normal;
-  color: #F7C625;
+.pl-photo-tile:last-child {
+  border-bottom-right-radius: 6px;
 }
 
-.dark-hero-sub {
-  margin: 8px 0 0;
-  font-size: 13.5px;
-  color: #C7C0B6;
+.pl-photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-/* ---------- Perks Strip ---------- */
+/* ---------- Perks Strip (official pizzalab.bg/bg/career benefits) ---------- */
 
 .perks-strip {
   display: grid;
@@ -495,140 +450,176 @@ body.is-clean .app-shell {
 }
 
 .perk-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 10px 12px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-left: 3px solid #FBCB31;
+  border-radius: 8px;
+  padding: 9px 11px;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .perk-title {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink);
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: #333333;
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .perk-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #D62326;
+  background: #CC1C22;
   flex-shrink: 0;
   margin-top: 5px;
 }
 
-.app-shell[data-variant="dark"] .perk-dot {
-  background: #F7C625;
-}
-
 .perk-desc {
   font-size: 11.5px;
-  color: var(--muted);
+  color: #777777;
   line-height: 1.35;
 }
 
-/* ---------- Step Bar (Variant 1: Craft Wizard) ---------- */
+/* ---------- Iconic pizzalab.bg 4-Step Red-Circle Horizontal Stepper ---------- */
 
-.wizard-steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 16px;
+.pl-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 4px 0 18px;
+  padding: 4px 0;
 }
 
-.wizard-step {
+.pl-step-node {
   border: 0;
   background: transparent;
   padding: 0;
-  text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
+  width: 68px;
+  flex-shrink: 0;
 }
 
-.wizard-step-bar {
-  height: 5px;
-  border-radius: 999px;
-  background: var(--border);
-  overflow: hidden;
-  transition: background 0.2s;
+.pl-step-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid #CC1C22;
+  background: #FFFFFF;
+  color: #CC1C22;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.12s;
 }
 
-.wizard-step.is-done .wizard-step-bar {
-  background: #F7C625;
+.pl-step-circle svg {
+  width: 18px;
+  height: 18px;
 }
 
-.wizard-step.is-active .wizard-step-bar {
-  background: #D62326;
+.pl-step-node.is-active .pl-step-circle {
+  background: #FBCB31;
+  border-color: #CC1C22;
+  color: #333333;
+  box-shadow: 0 0 0 4px rgba(251, 203, 49, 0.35);
 }
 
-.wizard-step-lbl {
-  font-size: 11px;
+.pl-step-node.is-done .pl-step-circle {
+  background: #CC1C22;
+  border-color: #CC1C22;
+  color: #FFFFFF;
+}
+
+.pl-step-lbl {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9.5px;
   font-weight: 700;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #777777;
+  text-align: center;
+  line-height: 1.2;
 }
 
-.wizard-step.is-active .wizard-step-lbl {
-  color: var(--ink);
+.pl-step-node.is-active .pl-step-lbl,
+.pl-step-node.is-done .pl-step-lbl {
+  color: #333333;
+  font-weight: 800;
 }
 
-/* ---------- Sticky Progress (Variant 2: Dark Single Page) ---------- */
+.pl-step-line {
+  flex: 1;
+  height: 1.5px;
+  background: #CC1C22;
+  opacity: 0.35;
+  margin-top: 19px;
+  min-width: 8px;
+}
+
+.pl-step-line.is-done {
+  opacity: 1;
+}
+
+/* ---------- Sticky Progress (Variant 2: pizzalab.bg Single Page) ---------- */
 
 .dark-progress-sticky {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(19, 17, 16, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border);
-  padding: 10px 16px;
+  border-bottom: 1px solid #EFEFEF;
+  padding: 9px 18px;
   margin-bottom: 16px;
 }
 
 .dark-progress-row {
-  max-width: 560px;
+  max-width: 564px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #777777;
   margin-bottom: 6px;
 }
 
 .dark-progress-track {
-  max-width: 560px;
+  max-width: 564px;
   margin: 0 auto;
   height: 5px;
   border-radius: 999px;
-  background: #2B2723;
+  background: #EFEFEF;
   overflow: hidden;
 }
 
 .dark-progress-fill {
   height: 100%;
-  background: #F7C625;
+  background: #FBCB31;
   border-radius: 999px;
   transition: width 0.25s ease;
 }
 
-/* ---------- Form Cards & Fields ---------- */
+/* ---------- Form Cards & pizzalab.bg/bg/career Fields ---------- */
 
 .form-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
   padding: 18px 16px;
   box-shadow: var(--shadow);
   margin-bottom: 14px;
@@ -640,31 +631,28 @@ body.is-clean .app-shell {
 
 .section-kicker {
   font-family: 'Montserrat', sans-serif;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #D62326;
+  color: #CC1C22;
   margin-bottom: 3px;
-}
-
-.app-shell[data-variant="dark"] .section-kicker {
-  color: #F7C625;
 }
 
 .section-title {
   margin: 0;
   font-family: 'Montserrat', sans-serif;
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #333333;
 }
 
 .section-sub {
-  margin: 3px 0 0;
-  font-size: 12.5px;
-  color: var(--muted);
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #777777;
 }
 
 .field-stack {
@@ -682,14 +670,14 @@ body.is-clean .app-shell {
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .field-label {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  color: var(--ink);
+  color: #333333;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -699,48 +687,37 @@ body.is-clean .app-shell {
 .field-opt {
   font-size: 11.5px;
   font-weight: 500;
-  color: var(--muted);
+  color: #777777;
 }
 
 .req-star {
-  color: #D62326;
+  color: #FF2121;
   margin-left: 2px;
-}
-
-.app-shell[data-variant="dark"] .req-star {
-  color: #F7C625;
 }
 
 .input,
 .textarea {
   width: 100%;
   min-width: 0;
-  border: 1.5px solid var(--border-strong);
-  background: var(--input-bg);
-  color: var(--ink);
-  border-radius: 12px;
-  padding: 12px 13px;
+  border: 1px solid #9CA3AF;
+  background: #FFFFFF;
+  color: #333333;
+  border-radius: 7px;
+  padding: 11px 13px;
   font-size: 15px;
   transition: border-color 0.16s, box-shadow 0.16s;
 }
 
 .input::placeholder,
 .textarea::placeholder {
-  color: var(--muted);
-  opacity: 0.72;
+  color: #999999;
 }
 
 .input:focus,
 .textarea:focus {
   outline: none;
-  border-color: #D62326;
-  box-shadow: 0 0 0 3px rgba(214, 35, 38, 0.14);
-}
-
-.app-shell[data-variant="dark"] .input:focus,
-.app-shell[data-variant="dark"] .textarea:focus {
-  border-color: #F7C625;
-  box-shadow: 0 0 0 3px rgba(247, 198, 37, 0.18);
+  border-color: #FBCB31;
+  box-shadow: 0 0 0 3px rgba(251, 203, 49, 0.35);
 }
 
 .textarea {
@@ -750,18 +727,18 @@ body.is-clean .app-shell {
 
 .field-err {
   font-size: 12px;
-  font-weight: 600;
-  color: var(--danger);
+  font-weight: 700;
+  color: #CC1C22;
 }
 
 .minor-banner {
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 10px 12px;
-  background: var(--accent-soft);
-  border: 1px solid var(--border-strong);
+  background: #FEF6D8;
+  border: 1px solid #FBCB31;
   font-size: 12.5px;
   line-height: 1.4;
-  color: var(--ink);
+  color: #333333;
 }
 
 /* ---------- Tap Chips & Selection Cards ---------- */
@@ -773,14 +750,18 @@ body.is-clean .app-shell {
 }
 
 .chip {
-  border: 1.5px solid var(--border-strong);
-  background: var(--chip-bg);
-  color: var(--ink);
-  border-radius: 11px;
-  padding: 9px 13px;
-  font-size: 13px;
+  border: 1px solid #C8CDD5;
+  background: #FFFFFF;
+  color: #333333;
+  border-radius: 10px;
+  padding: 8px 13px;
+  font-size: 13.5px;
   font-weight: 700;
   transition: transform 0.1s, border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  border-color: #CC1C22;
 }
 
 .chip:active {
@@ -788,9 +769,9 @@ body.is-clean .app-shell {
 }
 
 .chip.is-selected {
-  background: var(--chip-selected-bg);
-  border-color: var(--chip-selected-border);
-  color: var(--chip-selected-ink);
+  background: #FBCB31;
+  border-color: #FBCB31;
+  color: #333333;
 }
 
 .choice-grid {
@@ -804,11 +785,11 @@ body.is-clean .app-shell {
 }
 
 .choice-card {
-  border: 1.5px solid var(--border-strong);
-  background: var(--chip-bg);
-  color: var(--ink);
-  border-radius: 13px;
-  padding: 11px 12px;
+  border: 1px solid #C8CDD5;
+  background: #FFFFFF;
+  color: #333333;
+  border-radius: 10px;
+  padding: 10px 12px;
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -816,31 +797,34 @@ body.is-clean .app-shell {
   transition: border-color 0.15s, background 0.15s, transform 0.1s;
 }
 
+.choice-card:hover {
+  border-color: #CC1C22;
+}
+
 .choice-card:active {
   transform: scale(0.985);
 }
 
 .choice-card.is-selected {
-  background: var(--chip-selected-bg);
-  border-color: var(--chip-selected-border);
-  color: var(--chip-selected-ink);
+  background: #FEF6D8;
+  border-color: #CC1C22;
+  color: #333333;
 }
 
 .choice-card-title {
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
 }
 
 .choice-card-sub {
   font-size: 11.5px;
-  color: var(--muted);
+  color: #777777;
   line-height: 1.3;
 }
 
 .choice-card.is-selected .choice-card-sub {
-  color: inherit;
-  opacity: 0.8;
+  color: #555555;
 }
 
 /* ---------- Store Picker ---------- */
@@ -861,10 +845,10 @@ body.is-clean .app-shell {
 }
 
 .store-item {
-  border: 1.5px solid var(--border);
-  background: var(--chip-bg);
-  color: var(--ink);
-  border-radius: 11px;
+  border: 1px solid #D8DCE2;
+  background: #FFFFFF;
+  color: #333333;
+  border-radius: 9px;
   padding: 9px 12px;
   text-align: left;
   display: flex;
@@ -874,32 +858,35 @@ body.is-clean .app-shell {
   transition: border-color 0.15s, background 0.15s;
 }
 
+.store-item:hover {
+  border-color: #CC1C22;
+}
+
 .store-item.is-selected {
-  background: var(--chip-selected-bg);
-  border-color: var(--chip-selected-border);
-  color: var(--chip-selected-ink);
+  background: #FEF6D8;
+  border-color: #CC1C22;
+  color: #333333;
 }
 
 .store-item-name {
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .store-item-addr {
   font-size: 11.5px;
-  color: var(--muted);
+  color: #777777;
 }
 
 .store-item.is-selected .store-item-addr {
-  color: inherit;
-  opacity: 0.78;
+  color: #555555;
 }
 
 .store-check {
   width: 20px;
   height: 20px;
-  border-radius: 6px;
-  border: 1.5px solid var(--border-strong);
+  border-radius: 5px;
+  border: 1.5px solid #9CA3AF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -909,15 +896,9 @@ body.is-clean .app-shell {
 }
 
 .store-item.is-selected .store-check {
-  background: #D62326;
-  border-color: #D62326;
+  background: #CC1C22;
+  border-color: #CC1C22;
   color: #FFFFFF;
-}
-
-.app-shell[data-variant="dark"] .store-item.is-selected .store-check {
-  background: #F7C625;
-  border-color: #F7C625;
-  color: #161411;
 }
 
 /* ---------- Photo & CV Upload ---------- */
@@ -930,9 +911,9 @@ body.is-clean .app-shell {
 
 .upload-zone {
   position: relative;
-  border: 1.5px dashed var(--border-strong);
-  background: var(--surface-alt);
-  border-radius: 14px;
+  border: 1.5px dashed #9CA3AF;
+  background: #FAFAFA;
+  border-radius: 10px;
   padding: 14px 10px;
   text-align: center;
   display: flex;
@@ -940,16 +921,13 @@ body.is-clean .app-shell {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 118px;
+  min-height: 116px;
   transition: border-color 0.16s, background 0.16s;
 }
 
 .upload-zone:hover {
-  border-color: #D62326;
-}
-
-.app-shell[data-variant="dark"] .upload-zone:hover {
-  border-color: #F7C625;
+  border-color: #CC1C22;
+  background: #FEF6D8;
 }
 
 .upload-zone input[type="file"] {
@@ -960,14 +938,14 @@ body.is-clean .app-shell {
 }
 
 .upload-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #333333;
 }
 
 .upload-sub {
-  font-size: 11px;
-  color: var(--muted);
+  font-size: 11.5px;
+  color: #777777;
   line-height: 1.3;
 }
 
@@ -976,13 +954,13 @@ body.is-clean .app-shell {
   height: 54px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #F7C625;
+  border: 2px solid #FBCB31;
 }
 
 .upload-file-badge {
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--ok);
+  color: #19B314;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -993,8 +971,8 @@ body.is-clean .app-shell {
   position: relative;
   z-index: 3;
   border: 0;
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: #FDECEE;
+  color: #CC1C22;
   padding: 3px 9px;
   border-radius: 999px;
   font-size: 11px;
@@ -1008,11 +986,12 @@ body.is-clean .app-shell {
   align-items: flex-start;
   gap: 10px;
   padding: 12px;
-  border-radius: 13px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
   font-size: 12.5px;
   line-height: 1.45;
+  color: #333333;
   cursor: pointer;
 }
 
@@ -1020,7 +999,7 @@ body.is-clean .app-shell {
   width: 19px;
   height: 19px;
   margin-top: 1px;
-  accent-color: #D62326;
+  accent-color: #CC1C22;
   flex-shrink: 0;
 }
 
@@ -1029,9 +1008,9 @@ body.is-clean .app-shell {
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  border-radius: 13px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
   font-size: 13px;
 }
 
@@ -1039,7 +1018,7 @@ body.is-clean .app-shell {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid #E5E7EB;
   padding-bottom: 6px;
 }
 
@@ -1049,42 +1028,46 @@ body.is-clean .app-shell {
 }
 
 .summary-k {
-  color: var(--muted);
+  color: #777777;
   font-weight: 600;
   flex-shrink: 0;
 }
 
 .summary-v {
   font-weight: 700;
+  color: #333333;
   text-align: right;
   word-break: break-word;
 }
 
-/* ---------- Action Buttons ---------- */
+/* ---------- Action Buttons (Exact pizzalab.bg Yellow CTA + Red Hover Border) ---------- */
 
 .action-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .btn-primary {
   flex: 1;
-  border: 0;
-  border-radius: 14px;
-  padding: 14px 18px;
-  background: var(--cta-bg);
-  color: var(--cta-ink);
+  border: 1.5px solid #FBCB31;
+  border-radius: 12px;
+  padding: 13px 18px;
+  background: #FBCB31;
+  color: #333333;
   font-family: 'Montserrat', sans-serif;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 800;
-  letter-spacing: -0.01em;
-  transition: background 0.16s, transform 0.1s;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.1s;
 }
 
 .btn-primary:hover {
-  background: var(--cta-hover);
+  background: #FFFFFF;
+  border-color: #CC1C22;
+  color: #333333;
 }
 
 .btn-primary:active {
@@ -1092,68 +1075,35 @@ body.is-clean .app-shell {
 }
 
 .btn-secondary {
-  border: 1.5px solid var(--border-strong);
-  background: transparent;
-  color: var(--ink);
-  border-radius: 14px;
-  padding: 13px 16px;
-  font-size: 14px;
+  border: 1.5px solid #D1D5DB;
+  background: #FFFFFF;
+  color: #333333;
+  border-radius: 12px;
+  padding: 12px 15px;
+  font-size: 13.5px;
   font-weight: 700;
-  transition: background 0.16s;
+  transition: background 0.16s, border-color 0.16s;
 }
 
 .btn-secondary:hover {
-  background: var(--surface-alt);
+  border-color: #333333;
+  background: #F9FAFB;
 }
 
 .dark-sticky-cta {
   position: sticky;
   bottom: 0;
   z-index: 20;
-  background: linear-gradient(180deg, rgba(19, 17, 16, 0) 0%, #131110 26%);
-  padding: 18px 16px 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #FFFFFF 28%);
+  padding: 16px 18px 16px;
 }
 
 .dark-sticky-cta-inner {
-  max-width: 560px;
+  max-width: 564px;
   margin: 0 auto;
 }
 
-/* ---------- Variant 3: Dialog Flow ---------- */
-
-.dialog-top {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.dialog-hr-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.dialog-hr-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #F7C625;
-  color: #161412;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 900;
-  font-size: 11px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #D62326;
-}
+/* ---------- Variant 3: Dialog Flow (pizzalab.bg Bright Edition) ---------- */
 
 .dialog-wrap {
   padding-top: 16px;
@@ -1167,32 +1117,32 @@ body.is-clean .app-shell {
 }
 
 .dialog-crumb {
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
+  border: 1px solid #D1D5DB;
+  background: #FFFFFF;
+  color: #333333;
   border-radius: 999px;
   padding: 6px 11px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
 .dialog-crumb:hover {
-  border-color: #D62326;
+  border-color: #CC1C22;
 }
 
 .dialog-crumb-edit {
-  color: #D62326;
+  color: #CC1C22;
   font-weight: 800;
 }
 
 .dialog-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 20px 18px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 18px 16px;
   box-shadow: var(--shadow);
   animation: dialogIn 0.22s ease;
 }
@@ -1210,60 +1160,60 @@ body.is-clean .app-shell {
 
 .dialog-q-num {
   font-family: 'Montserrat', sans-serif;
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 800;
-  color: #D62326;
+  color: #CC1C22;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .dialog-title {
-  font-size: 20px;
-  color: var(--ink);
-  margin-bottom: 6px;
+  margin: 0;
+  font-family: 'Nunito', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #333333;
 }
 
 .dialog-hint {
   font-size: 13px;
-  color: var(--muted);
-  margin: 0 0 16px;
+  color: #777777;
+  margin: 2px 0 14px;
 }
 
 .dialog-intro-banner {
-  border-radius: 16px;
+  border-radius: 8px;
   overflow: hidden;
   margin-bottom: 14px;
-  position: relative;
-  height: 128px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
 }
 
 .dialog-intro-banner img {
   width: 100%;
-  height: 100%;
+  height: 128px;
   object-fit: cover;
-  object-position: center 25%;
+  object-position: center center;
 }
 
-.dialog-intro-caption {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(22, 18, 14, 0.82) 0%, rgba(22, 18, 14, 0.15) 100%);
-  color: #FFFFFF;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  font-size: 12.5px;
-  font-weight: 600;
+.dialog-intro-bar {
+  background: #FBCB31;
+  color: #333333;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
 }
 
 /* ---------- Success Screen ---------- */
 
 .success-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 22px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-top: 4px solid #FBCB31;
+  border-radius: 12px;
   padding: 26px 18px;
   text-align: center;
   box-shadow: var(--shadow);
@@ -1271,44 +1221,46 @@ body.is-clean .app-shell {
 }
 
 .success-ring {
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   margin: 0 auto 14px;
-  background: var(--ok-soft);
-  border: 3px solid var(--ok);
-  color: var(--ok);
+  background: #EAF9E9;
+  border: 3px solid #19B314;
+  color: #19B314;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 900;
 }
 
 .success-title {
   margin: 0 0 6px;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 21px;
-  font-weight: 800;
+  font-family: 'Nunito', sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  color: #333333;
 }
 
 .success-sub {
-  margin: 0 auto 18px;
+  margin: 0 auto 16px;
   max-width: 380px;
   font-size: 13.5px;
-  color: var(--muted);
+  color: #666666;
 }
 
 .success-ref {
   display: inline-block;
   padding: 6px 14px;
   border-radius: 999px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border-strong);
+  background: #FEF6D8;
+  border: 1px solid #FBCB31;
+  color: #333333;
   font-family: 'Montserrat', sans-serif;
   font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 18px;
+  font-weight: 800;
+  margin-bottom: 16px;
 }
 
 .success-actions {
@@ -1316,6 +1268,57 @@ body.is-clean .app-shell {
   flex-direction: column;
   gap: 8px;
   margin-top: 16px;
+}
+
+/* ---------- Signature pizzalab.bg Full-Width Yellow Footer ---------- */
+
+.pl-footer-yellow {
+  background: #FBCB31;
+  color: #000000;
+  padding: 24px 18px 26px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.pl-footer-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pl-footer-phone-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #000000;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.14s, color 0.14s;
+}
+
+.pl-footer-phone-pill:hover {
+  transform: translateY(-1px);
+  color: #CC1C22;
+}
+
+.pl-footer-mail {
+  font-size: 13px;
+  color: #1F1F1F;
+}
+
+.pl-footer-legal {
+  font-size: 11.5px;
+  color: rgba(0, 0, 0, 0.72);
 }
 
 /* ---------- Modals (QR Code & HR Preview) ---------- */
@@ -1499,12 +1502,13 @@ body.is-clean .app-shell {
     grid-template-columns: 1fr 88px;
   }
 
-  .perks-strip {
-    grid-template-columns: 1fr;
+  .pl-step-node {
+    width: 60px;
   }
 }
 
 @media (max-width: 340px) {
+  .perks-strip,
   .upload-grid,
   .choice-grid {
     grid-template-columns: 1fr;
