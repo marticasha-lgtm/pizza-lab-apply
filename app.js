@@ -1053,7 +1053,8 @@
 
   function refreshQrCanvas() {
     const url = getActiveQrUrl();
-    document.getElementById("qrUrlText").textContent = url;
+    const urlEl = document.getElementById("qrUrlText");
+    if (urlEl) urlEl.textContent = url;
     window.PL_QR.drawToCanvas(document.getElementById("qrCanvas"), url, { sizePx: 240, quiet: 4 });
   }
 
