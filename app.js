@@ -1,0 +1,1194 @@
+(function () {
+  "use strict";
+
+  const DATA = window.PL_APPLY_DATA;
+  const STORAGE_KEY = "pl_apply_demo_submissions_v1";
+
+  const state = {
+    variant: "craft", // "craft" | "dark" | "dialog"
+    clean: false,
+    cleanFromUrl: false,
+    frame: "phone",   // "phone" | "wide"
+    craftStep: 1,     // 1..4
+    dialogStep: 1,    // 1..6
+    submittedRef: null,
+    submittedPayload: null,
+    storeSearch: "",
+    errors: {},
+    form: createEmptyForm()
+  };
+
+  function createEmptyForm() {
+    return {
+      name: "",
+      phone: "",
+      age: "",
+      email: "",
+      city: "София",
+      anyStore: true,
+      stores: [],
+      workload: "8h",
+      shift: "any",
+      startWhen: "now",
+      startDate: "",
+      experience: "none",
+      experienceNote: "",
+      referral: "",
+      photoMeta: null, // { name, size, dataUrl }
+      cvMeta: null,    // { name, size }
+      source: "poster_store",
+      gdpr: false
+    };
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatPhone(raw) {
+    const clean = String(raw || "").replace(/[^\d+]/g, "");
+    if (clean.startsWith("+359")) {
+      const rest = clean.slice(4).slice(0, 9);
+      return "+359 " + rest.replace(/(\d{3})(\d{3})(\d{0,3})/, (_, a, b, c) => [a, b, c].filter(Boolean).join(" "));
+    }
+    const digits = clean.replace(/\D/g, "").slice(0, 10);
+    if (digits.length <= 4) return digits;
+    if (digits.length <= 7) return digits.slice(0, 4) + " " + digits.slice(4);
+    return digits.slice(0, 4) + " " + digits.slice(4, 7) + " " + digits.slice(7);
+  }
+
+  function isValidPhone(val) {
+    const digits = String(val || "").replace(/\D/g, "");
+    return digits.length >= 9 && digits.length <= 13;
+  }
+
+  function formatBytes(n) {
+    if (!n) return "";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return Math.round(n / 1024) + " KB";
+    return (n / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function getCityObj(cityName) {
+    return DATA.cities.find(c => c.name === cityName) || DATA.cities[0];
+  }
+
+  function loadSubmissions() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveSubmission(payload, refCode) {
+    const list = loadSubmissions();
+    list.unshift({ ref: refCode, payload });
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+    } catch (_) {}
+    updateHrBadge();
+  }
+
+  function updateHrBadge() {
+    const badge = document.getElementById("hrCountBadge");
+    if (badge) badge.textContent = String(loadSubmissions().length);
+  }
+
+  function computeCompletionPct() {
+    const f = state.form;
+    const checks = [
+      f.name.trim().length >= 3,
+      isValidPhone(f.phone),
+      Number(f.age) >= 14 && Number(f.age) <= 80,
+      Boolean(f.gdpr)
+    ];
+    const done = checks.filter(Boolean).length;
+    return Math.round((done / checks.length) * 100);
+  }
+
+  function validateFields(keys) {
+    const f = state.form;
+    const errs = {};
+    const check = k => !keys || keys.includes(k);
+
+    if (check("name") && f.name.trim().length < 3) {
+      errs.name = "Въведи име и фамилия.";
+    }
+    if (check("phone") && !isValidPhone(f.phone)) {
+      errs.phone = "Въведи валиден мобилен телефон (напр. 0888 123 456).";
+    }
+    if (check("age")) {
+      const a = Number(f.age);
+      if (!f.age || !Number.isFinite(a) || a < 14 || a > 80) {
+        errs.age = "Възраст (14–80).";
+      }
+    }
+    if (check("city") && !f.city) {
+      errs.city = "Избери град.";
+    }
+    if (check("stores") && !f.anyStore && f.stores.length === 0) {
+      errs.stores = "Избери поне един обект или отбележи „Няма значение“.";
+    }
+    if (check("startDate") && f.startWhen === "date" && !f.startDate) {
+      errs.startDate = "Избери ориентировъчна дата за старт.";
+    }
+    if (check("gdpr") && !f.gdpr) {
+      errs.gdpr = "Необходимо е съгласие за обработка на данните, за да изпратиш кандидатурата.";
+    }
+    return errs;
+  }
+
+  function summaryRowsHtml() {
+    const f = state.form;
+    const wl = (DATA.workloads.find(x => x.id === f.workload) || {}).label || "—";
+    const sh = (DATA.shifts.find(x => x.id === f.shift) || {}).label || "—";
+    const ex = (DATA.experiences.find(x => x.id === f.experience) || {}).label || "—";
+    const st = f.startWhen === "date"
+      ? (f.startDate || "Конкретна дата")
+      : ((DATA.startOptions.find(x => x.id === f.startWhen) || {}).label || "—");
+    const loc = f.anyStore || !f.stores.length
+      ? (f.city + " (всеки удобен обект)")
+      : (f.city + " · " + f.stores.map(id => {
+          const s = getCityObj(f.city).stores.find(x => x.id === id);
+          return s ? s.label : id;
+        }).join(", "));
+    const files = [
+      f.photoMeta ? "Снимка (" + f.photoMeta.name + ")" : "",
+      f.cvMeta ? "CV (" + f.cvMeta.name + ")" : ""
+    ].filter(Boolean).join(" · ") || "Не са прикачени";
+
+    const rows = [
+      ["Кандидат", (f.name.trim() || "—") + (f.age ? ", " + f.age + " г." : "")],
+      ["Телефон", f.phone.trim() || "—"],
+      ["Локация", loc],
+      ["График", wl + " · " + sh],
+      ["Старт", st],
+      ["Опит", ex],
+      ["Файлове", files]
+    ];
+    return '<div class="summary-list">' + rows.map(([k, v]) =>
+      '<div class="summary-row"><span class="summary-k">' + esc(k) + '</span><span class="summary-v">' + esc(v) + '</span></div>'
+    ).join("") + '</div>';
+  }
+
+  /* ---------- Reusable Field Blocks ---------- */
+
+  function renderPersonalFields() {
+    const f = state.form;
+    const e = state.errors;
+    const ageNum = Number(f.age);
+    const isMinor = f.age && Number.isFinite(ageNum) && ageNum >= 14 && ageNum < 18;
+    return '' +
+      '<div class="field-stack">' +
+        '<div class="field">' +
+          '<label class="field-label" for="inpName"><span>Име и фамилия<span class="req-star">*</span></span></label>' +
+          '<input id="inpName" data-bind="name" type="text" class="input" autocomplete="name" placeholder="напр. Мария Георгиева" value="' + esc(f.name) + '" />' +
+          (e.name ? '<div class="field-err">' + esc(e.name) + '</div>' : '') +
+        '</div>' +
+        '<div class="field-row-2">' +
+          '<div class="field">' +
+            '<label class="field-label" for="inpPhone"><span>Телефон<span class="req-star">*</span></span></label>' +
+            '<input id="inpPhone" data-bind="phone" type="tel" inputmode="tel" class="input" autocomplete="tel" placeholder="0888 123 456" value="' + esc(f.phone) + '" />' +
+            (e.phone ? '<div class="field-err">' + esc(e.phone) + '</div>' : '') +
+          '</div>' +
+          '<div class="field">' +
+            '<label class="field-label" for="inpAge"><span>Възраст<span class="req-star">*</span></span></label>' +
+            '<input id="inpAge" data-bind="age" type="number" inputmode="numeric" min="14" max="80" class="input" placeholder="21" value="' + esc(f.age) + '" />' +
+            (e.age ? '<div class="field-err">' + esc(e.age) + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div id="minorNoticeSlot">' +
+          (isMinor ? '<div class="minor-banner"><strong>За кандидати под 18 г.:</strong> Приемаме ученици на 4/6 ч. с писмено съгласие от родител и без смени след 22:00 ч.</div>' : '') +
+        '</div>' +
+        '<div class="field">' +
+          '<label class="field-label" for="inpEmail"><span>Имейл</span><span class="field-opt">по избор</span></label>' +
+          '<input id="inpEmail" data-bind="email" type="email" autocomplete="email" class="input" placeholder="maria@example.com" value="' + esc(f.email) + '" />' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderLocationFields() {
+    const f = state.form;
+    const e = state.errors;
+    const cityObj = getCityObj(f.city);
+    const q = state.storeSearch.trim().toLowerCase();
+    const filteredStores = cityObj.stores.filter(s =>
+      !q || s.label.toLowerCase().includes(q) || s.addr.toLowerCase().includes(q)
+    );
+
+    const cityChips = DATA.cities.map(c =>
+      '<button type="button" class="chip' + (f.city === c.name ? ' is-selected' : '') + '" data-city="' + esc(c.name) + '">' +
+        esc(c.name) + ' (' + c.stores.length + ')' +
+      '</button>'
+    ).join("");
+
+    const storeItems = filteredStores.map(s => {
+      const sel = !f.anyStore && f.stores.includes(s.id);
+      return '<button type="button" class="store-item' + (sel ? ' is-selected' : '') + '" data-store="' + esc(s.id) + '">' +
+        '<div><div class="store-item-name">' + esc(s.label) + '</div><div class="store-item-addr">' + esc(s.addr) + '</div></div>' +
+        '<span class="store-check" aria-hidden="true">' + (sel ? '✓' : '') + '</span>' +
+      '</button>';
+    }).join("");
+
+    return '' +
+      '<div class="field-stack">' +
+        '<div class="field">' +
+          '<span class="field-label"><span>Град<span class="req-star">*</span></span></span>' +
+          '<div class="chip-grid">' + cityChips + '</div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<span class="field-label"><span>Предпочитан обект в ' + esc(f.city) + '</span><span class="field-opt">може и повече от 1</span></span>' +
+          '<div class="store-box">' +
+            '<button type="button" class="store-item' + (f.anyStore ? ' is-selected' : '') + '" data-any-store="1">' +
+              '<div><div class="store-item-name">Няма значение — най-удобният свободен обект</div><div class="store-item-addr">HR ще ти предложи най-близкия до теб в ' + esc(f.city) + '</div></div>' +
+              '<span class="store-check" aria-hidden="true">' + (f.anyStore ? '✓' : '') + '</span>' +
+            '</button>' +
+            (cityObj.stores.length > 5
+              ? '<input type="search" class="input" id="storeSearchInp" data-store-search="1" placeholder="Търси квартал или мол (напр. Парадайс, Люлин)…" value="' + esc(state.storeSearch) + '" style="padding:9px 12px;font-size:13.5px;" />'
+              : '') +
+            '<div class="store-list">' +
+              (storeItems || '<div class="field-opt" style="padding:8px 4px;">Няма намерен обект за „' + esc(state.storeSearch) + '“.</div>') +
+            '</div>' +
+          '</div>' +
+          (e.stores ? '<div class="field-err">' + esc(e.stores) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderScheduleFields() {
+    const f = state.form;
+    const e = state.errors;
+    return '' +
+      '<div class="field-stack">' +
+        '<div class="field">' +
+          '<span class="field-label"><span>Желан договор / заетост<span class="req-star">*</span></span></span>' +
+          '<div class="choice-grid">' +
+            DATA.workloads.map(w =>
+              '<button type="button" class="choice-card' + (f.workload === w.id ? ' is-selected' : '') + '" data-pick="workload" data-val="' + esc(w.id) + '">' +
+                '<span class="choice-card-title">' + esc(w.label) + '</span>' +
+                '<span class="choice-card-sub">' + esc(w.sub) + '</span>' +
+              '</button>'
+            ).join("") +
+          '</div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<span class="field-label"><span>Предпочитана смяна<span class="req-star">*</span></span></span>' +
+          '<div class="choice-grid">' +
+            DATA.shifts.map(s =>
+              '<button type="button" class="choice-card' + (f.shift === s.id ? ' is-selected' : '') + '" data-pick="shift" data-val="' + esc(s.id) + '">' +
+                '<span class="choice-card-title">' + esc(s.label) + '</span>' +
+                '<span class="choice-card-sub">' + esc(s.sub) + '</span>' +
+              '</button>'
+            ).join("") +
+          '</div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<span class="field-label"><span>Кога можеш да започнеш?<span class="req-star">*</span></span></span>' +
+          '<div class="chip-grid">' +
+            DATA.startOptions.map(o =>
+              '<button type="button" class="chip' + (f.startWhen === o.id ? ' is-selected' : '') + '" data-pick="startWhen" data-val="' + esc(o.id) + '">' +
+                esc(o.label) +
+              '</button>'
+            ).join("") +
+          '</div>' +
+          (f.startWhen === "date"
+            ? '<div style="margin-top:6px;"><input type="date" id="inpStartDate" data-bind="startDate" class="input" value="' + esc(f.startDate) + '" /></div>'
+            : '') +
+          (e.startDate ? '<div class="field-err">' + esc(e.startDate) + '</div>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderExperienceAndUploads() {
+    const f = state.form;
+    return '' +
+      '<div class="field-stack">' +
+        '<div class="field">' +
+          '<span class="field-label"><span>Предишен опит</span></span>' +
+          '<div class="choice-grid is-single-col">' +
+            DATA.experiences.map(ex =>
+              '<button type="button" class="choice-card' + (f.experience === ex.id ? ' is-selected' : '') + '" data-pick="experience" data-val="' + esc(ex.id) + '">' +
+                '<span class="choice-card-title">' + esc(ex.label) + '</span>' +
+                '<span class="choice-card-sub">' + esc(ex.sub) + '</span>' +
+              '</button>'
+            ).join("") +
+          '</div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<span class="field-label"><span>Снимка и/или CV</span><span class="field-opt">по избор</span></span>' +
+          '<div class="upload-grid">' +
+            '<div class="upload-zone">' +
+              (f.photoMeta
+                ? '<img class="upload-preview-thumb" src="' + esc(f.photoMeta.dataUrl) + '" alt="Снимка" />' +
+                  '<div class="upload-file-badge">' + esc(f.photoMeta.name) + '</div>' +
+                  '<button type="button" class="upload-remove" data-clear-file="photo">Премахни</button>'
+                : '<input type="file" accept="image/*" id="inpPhoto" data-file="photo" aria-label="Качи снимка" />' +
+                  '<div class="upload-title">Качи снимка</div>' +
+                  '<div class="upload-sub">Селфи или портрет от телефона (JPG / PNG)</div>') +
+            '</div>' +
+            '<div class="upload-zone">' +
+              (f.cvMeta
+                ? '<div class="upload-title">CV прикачено</div>' +
+                  '<div class="upload-file-badge">' + esc(f.cvMeta.name) + '</div>' +
+                  '<div class="upload-sub">' + esc(formatBytes(f.cvMeta.size)) + '</div>' +
+                  '<button type="button" class="upload-remove" data-clear-file="cv">Премахни</button>'
+                : '<input type="file" accept=".pdf,.doc,.docx,image/*" id="inpCv" data-file="cv" aria-label="Качи CV" />' +
+                  '<div class="upload-title">Качи CV</div>' +
+                  '<div class="upload-sub">PDF, Word или снимка на автобиография</div>') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label class="field-label" for="inpExpNote"><span>Разкажи ни накратко за теб</span><span class="field-opt">по избор</span></label>' +
+          '<textarea id="inpExpNote" data-bind="experienceNote" class="textarea" placeholder="Напр. уча редовно, свободен съм следобед и уикендите, работил съм на каса…">' + esc(f.experienceNote) + '</textarea>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label class="field-label" for="inpReferral"><span>Имаш ли приятел в Pizza Lab?</span><span class="field-opt">по избор</span></label>' +
+          '<input id="inpReferral" data-bind="referral" type="text" class="input" placeholder="Име на колегата, който те препоръча" value="' + esc(f.referral) + '" />' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderSourceAndConsent() {
+    const f = state.form;
+    const e = state.errors;
+    return '' +
+      '<div class="field-stack">' +
+        '<div class="field">' +
+          '<span class="field-label"><span>Откъде разбра за нас?</span><span class="field-opt">помага на екипа ни</span></span>' +
+          '<div class="chip-grid">' +
+            DATA.hearAbout.map(h =>
+              '<button type="button" class="chip' + (f.source === h.id ? ' is-selected' : '') + '" data-pick="source" data-val="' + esc(h.id) + '">' +
+                esc(h.label) +
+              '</button>'
+            ).join("") +
+          '</div>' +
+        '</div>' +
+        '<label class="consent-box">' +
+          '<input type="checkbox" id="inpGdpr" data-check="gdpr"' + (f.gdpr ? ' checked' : '') + ' />' +
+          '<span>Съгласен(а) съм ' + esc(DATA.brand.company) + ' (Pizza Lab) да обработва предоставените от мен данни за целите на подбора и да се свърже с мен по телефон или Viber/имейл.</span>' +
+        '</label>' +
+        (e.gdpr ? '<div class="field-err">' + esc(e.gdpr) + '</div>' : '') +
+      '</div>';
+  }
+
+  function renderPerksStrip() {
+    return '<div class="perks-strip">' +
+      DATA.perks.map(p =>
+        '<div class="perk-item">' +
+          '<div class="perk-title"><span class="perk-dot" aria-hidden="true"></span>' + esc(p.title) + '</div>' +
+          '<div class="perk-desc">' + esc(p.desc) + '</div>' +
+        '</div>'
+      ).join("") +
+    '</div>';
+  }
+
+  function renderSuccessView() {
+    const f = state.form;
+    return '' +
+      '<div class="pl-header">' +
+        '<img src="' + (state.variant === "dark" ? 'assets/logo-light.png' : 'assets/logo-dark.png') + '" alt="Pizza Lab" class="pl-header-logo" />' +
+        '<span class="pl-header-tag">Кандидатура</span>' +
+      '</div>' +
+      '<div class="pl-container">' +
+        '<div class="success-card">' +
+          '<div class="success-ring" aria-hidden="true">✓</div>' +
+          '<h1 class="success-title">Кандидатурата е изпратена!</h1>' +
+          '<p class="success-sub">Благодарим ти, <strong>' + esc(f.name.trim()) + '</strong>! Екипът Човешки ресурси на Pizza Lab ще прегледа кандидатурата ти и ще ти се обади до 24–48 часа.</p>' +
+          '<div class="success-ref">Номер на заявка: ' + esc(state.submittedRef) + '</div>' +
+          summaryRowsHtml() +
+          '<div class="success-actions">' +
+            '<button type="button" class="btn-primary" data-action="open-hr-preview">Виж как влиза в HR</button>' +
+            '<button type="button" class="btn-secondary" data-action="reset-form">Пусни нова тестова кандидатура</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ========================================================================
+     VARIANT 1 — Топъл крафт (4 стъпки)
+     ======================================================================== */
+  function renderCraftVariant() {
+    const step = state.craftStep;
+    const labels = ["1. За теб", "2. Къде и кога", "3. Опит и CV", "4. Изпрати"];
+
+    let bodyHtml = "";
+    if (step === 1) {
+      bodyHtml = '' +
+        '<div class="form-card">' +
+          '<div class="section-head">' +
+            '<div class="section-kicker">Стъпка 1 от 4</div>' +
+            '<h2 class="section-title">Кой си ти?</h2>' +
+            '<p class="section-sub">Остави контакт, за да ти звъннем за кратко интервю.</p>' +
+          '</div>' +
+          renderPersonalFields() +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-primary" data-craft-next="2">Продължи към локация →</button>' +
+          '</div>' +
+        '</div>';
+    } else if (step === 2) {
+      bodyHtml = '' +
+        '<div class="form-card">' +
+          '<div class="section-head">' +
+            '<div class="section-kicker">Стъпка 2 от 4</div>' +
+            '<h2 class="section-title">Къде и кога ти е удобно?</h2>' +
+            '<p class="section-sub">Избери град, обект и какви смени търсиш.</p>' +
+          '</div>' +
+          renderLocationFields() +
+          '<div style="height:16px;"></div>' +
+          renderScheduleFields() +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-secondary" data-craft-go="1">← Назад</button>' +
+            '<button type="button" class="btn-primary" data-craft-next="3">Опит и CV →</button>' +
+          '</div>' +
+        '</div>';
+    } else if (step === 3) {
+      bodyHtml = '' +
+        '<div class="form-card">' +
+          '<div class="section-head">' +
+            '<div class="section-kicker">Стъпка 3 от 4</div>' +
+            '<h2 class="section-title">Твоят опит, снимка и CV</h2>' +
+            '<p class="section-sub">Без опит си добре дошъл — обучението ни е платено.</p>' +
+          '</div>' +
+          renderExperienceAndUploads() +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-secondary" data-craft-go="2">← Назад</button>' +
+            '<button type="button" class="btn-primary" data-craft-next="4">Преглед и изпращане →</button>' +
+          '</div>' +
+        '</div>';
+    } else {
+      bodyHtml = '' +
+        '<div class="form-card">' +
+          '<div class="section-head">' +
+            '<div class="section-kicker">Стъпка 4 от 4</div>' +
+            '<h2 class="section-title">Провери и изпрати</h2>' +
+            '<p class="section-sub">Готово е — само потвърди данните си.</p>' +
+          '</div>' +
+          summaryRowsHtml() +
+          '<div style="height:14px;"></div>' +
+          renderSourceAndConsent() +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-secondary" data-craft-go="3">← Назад</button>' +
+            '<button type="button" class="btn-primary" data-action="submit">Изпрати кандидатурата</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    return '' +
+      '<div class="pl-header">' +
+        '<img src="assets/logo-dark.png" alt="Pizza Lab" class="pl-header-logo" />' +
+        '<span class="pl-header-tag">Кариери · 2 мин.</span>' +
+      '</div>' +
+      '<div class="craft-hero">' +
+        '<img src="assets/hero-pizza.jpg" alt="Прясна пица Pizza Lab" class="craft-hero-img" />' +
+        '<div class="craft-hero-overlay">' +
+          '<h1 class="craft-hero-title">Стани част от екипа на Pizza Lab</h1>' +
+          '<p class="craft-hero-sub">26 обекта в 5 града · Платено обучение · Гъвкав график за студенти и работещи.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pl-container">' +
+        (step === 1 ? renderPerksStrip() : '') +
+        '<div class="wizard-steps">' +
+          labels.map((lbl, idx) => {
+            const n = idx + 1;
+            const cls = n < step ? " is-done" : (n === step ? " is-active" : "");
+            return '<button type="button" class="wizard-step' + cls + '" data-craft-jump="' + n + '">' +
+              '<span class="wizard-step-bar"></span>' +
+              '<span class="wizard-step-lbl">' + esc(lbl) + '</span>' +
+            '</button>';
+          }).join("") +
+        '</div>' +
+        bodyHtml +
+      '</div>' +
+      '<footer class="pl-footer">Pizza Lab · ' + esc(DATA.brand.company) + '</footer>';
+  }
+
+  /* ========================================================================
+     VARIANT 2 — Енергичен графит (тъмна тема · 1 страница със скрол)
+     ======================================================================== */
+  function renderDarkVariant() {
+    const pct = computeCompletionPct();
+    return '' +
+      '<div class="dark-hero">' +
+        '<div class="dark-hero-top">' +
+          '<img src="assets/hero-team.jpg" alt="Екипът на Pizza Lab" class="dark-hero-img" />' +
+          '<div class="dark-hero-scrim"></div>' +
+          '<div class="dark-hero-nav">' +
+            '<img src="assets/logo-light.png" alt="Pizza Lab" class="dark-hero-logo" />' +
+            '<span class="pl-header-tag" style="color:#F7C625;">Кариери</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pl-container dark-hero-body">' +
+          '<h1 class="dark-hero-title">Твоята следваща смяна <em>започва тук</em></h1>' +
+          '<p class="dark-hero-sub">Попълни формата директно от телефона — без нужда от предишен опит.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dark-progress-sticky">' +
+        '<div class="dark-progress-row">' +
+          '<span>Попълнена кандидатура</span>' +
+          '<span id="darkPctText" style="color:#F7C625;">' + pct + '%</span>' +
+        '</div>' +
+        '<div class="dark-progress-track">' +
+          '<div class="dark-progress-fill" id="darkPctFill" style="width:' + pct + '%;"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pl-container">' +
+        renderPerksStrip() +
+        '<div class="form-card">' +
+          '<div class="section-head">' +
+            '<div class="section-kicker">01 · Лични данни</div>' +
+            '<h2 class="section-title">За връзка с теб</h2>' +
+          '</div>' +
+          renderPersonalFields() +
+        '</div>' +
+        '<div class="form-card">' +
+          '<div class="section-head">' +
+            '<div class="section-kicker">02 · Локация и график</div>' +
+            '<h2 class="section-title">Град, обект и смени</h2>' +
+          '</div>' +
+          renderLocationFields() +
+          '<div style="height:16px;"></div>' +
+          renderScheduleFields() +
+        '</div>' +
+        '<div class="form-card">' +
+          '<div class="section-head">' +
+            '<div class="section-kicker">03 · Опит и файлове</div>' +
+            '<h2 class="section-title">Опит, снимка и CV</h2>' +
+          '</div>' +
+          renderExperienceAndUploads() +
+        '</div>' +
+        '<div class="form-card">' +
+          '<div class="section-head">' +
+            '<div class="section-kicker">04 · Финал</div>' +
+            '<h2 class="section-title">Източник и съгласие</h2>' +
+          '</div>' +
+          renderSourceAndConsent() +
+        '</div>' +
+      '</div>' +
+      '<div class="dark-sticky-cta">' +
+        '<div class="dark-sticky-cta-inner">' +
+          '<button type="button" class="btn-primary" style="width:100%;" data-action="submit">Изпрати кандидатурата в Pizza Lab</button>' +
+        '</div>' +
+      '</div>' +
+      '<footer class="pl-footer">Pizza Lab · ' + esc(DATA.brand.company) + '</footer>';
+  }
+
+  /* ========================================================================
+     VARIANT 3 — Бърз диалог (разговорен картов поток с редактируеми отговори)
+     ======================================================================== */
+  function renderDialogVariant() {
+    const f = state.form;
+    const step = state.dialogStep;
+
+    const crumbs = [];
+    if (step > 1 && f.name.trim()) {
+      crumbs.push({ s: 1, txt: f.name.trim() + (f.age ? ", " + f.age + " г." : "") });
+    }
+    if (step > 2 && f.city) {
+      const storeLabel = f.anyStore || !f.stores.length
+        ? "всеки обект"
+        : (f.stores.length === 1 ? (getCityObj(f.city).stores.find(x => x.id === f.stores[0]) || {}).label || f.stores[0] : f.stores.length + " обекта");
+      crumbs.push({ s: 2, txt: f.city + " · " + storeLabel });
+    }
+    if (step > 3) {
+      const wl = (DATA.workloads.find(x => x.id === f.workload) || {}).label || "";
+      const sh = (DATA.shifts.find(x => x.id === f.shift) || {}).label || "";
+      crumbs.push({ s: 3, txt: wl + " · " + sh });
+    }
+    if (step > 4) {
+      const ex = (DATA.experiences.find(x => x.id === f.experience) || {}).label || "";
+      crumbs.push({ s: 4, txt: ex });
+    }
+    if (step > 5) {
+      const files = [f.photoMeta ? "Снимка ✓" : "", f.cvMeta ? "CV ✓" : ""].filter(Boolean).join(", ") || "Без файлове";
+      crumbs.push({ s: 5, txt: files });
+    }
+
+    const historyHtml = crumbs.length
+      ? '<div class="dialog-history">' +
+          crumbs.map(c =>
+            '<button type="button" class="dialog-crumb" data-dialog-go="' + c.s + '">' +
+              '<span>' + esc(c.txt) + '</span>' +
+              '<span class="dialog-crumb-edit" aria-hidden="true">✎</span>' +
+            '</button>'
+          ).join("") +
+        '</div>'
+      : '';
+
+    let cardHtml = "";
+    if (step === 1) {
+      cardHtml = '' +
+        '<div class="dialog-intro-banner">' +
+          '<img src="assets/hero-team.jpg" alt="Екип Pizza Lab" />' +
+          '<div class="dialog-intro-caption">Търсим готини хора за екипа ни · Платено обучение · Гъвкав график</div>' +
+        '</div>' +
+        '<div class="dialog-card">' +
+          '<div class="dialog-q-num">Въпрос 1 от 6</div>' +
+          '<h1 class="dialog-title">Здрасти! Как се казваш и къде да ти звъннем?</h1>' +
+          '<p class="dialog-hint">Ще ти отнеме под 2 минути — отговаряй стъпка по стъпка.</p>' +
+          renderPersonalFields() +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-primary" data-dialog-next="2">Продължи →</button>' +
+          '</div>' +
+        '</div>';
+    } else if (step === 2) {
+      cardHtml = '' +
+        '<div class="dialog-card">' +
+          '<div class="dialog-q-num">Въпрос 2 от 6</div>' +
+          '<h2 class="dialog-title">В кой град и обект искаш да работиш?</h2>' +
+          '<p class="dialog-hint">Можеш да избереш един, няколко или „Няма значение“.</p>' +
+          renderLocationFields() +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-secondary" data-dialog-go="1">←</button>' +
+            '<button type="button" class="btn-primary" data-dialog-next="3">Напред към смените →</button>' +
+          '</div>' +
+        '</div>';
+    } else if (step === 3) {
+      cardHtml = '' +
+        '<div class="dialog-card">' +
+          '<div class="dialog-q-num">Въпрос 3 от 6</div>' +
+          '<h2 class="dialog-title">Какъв график и старт ти пасват?</h2>' +
+          '<p class="dialog-hint">Съобразяваме смените с лекции, училище и свободно време.</p>' +
+          renderScheduleFields() +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-secondary" data-dialog-go="2">←</button>' +
+            '<button type="button" class="btn-primary" data-dialog-next="4">Напред към опита →</button>' +
+          '</div>' +
+        '</div>';
+    } else if (step === 4) {
+      cardHtml = '' +
+        '<div class="dialog-card">' +
+          '<div class="dialog-q-num">Въпрос 4 от 6</div>' +
+          '<h2 class="dialog-title">Имаш ли предишен опит?</h2>' +
+          '<p class="dialog-hint">Никакъв проблем, ако нямаш — обучаваме те от нулата и обучението е платено.</p>' +
+          '<div class="field-stack">' +
+            '<div class="choice-grid is-single-col">' +
+              DATA.experiences.map(ex =>
+                '<button type="button" class="choice-card' + (f.experience === ex.id ? ' is-selected' : '') + '" data-pick="experience" data-val="' + esc(ex.id) + '">' +
+                  '<span class="choice-card-title">' + esc(ex.label) + '</span>' +
+                  '<span class="choice-card-sub">' + esc(ex.sub) + '</span>' +
+                '</button>'
+              ).join("") +
+            '</div>' +
+            '<div class="field">' +
+              '<label class="field-label" for="inpExpNote"><span>Няколко думи за теб</span><span class="field-opt">по избор</span></label>' +
+              '<textarea id="inpExpNote" data-bind="experienceNote" class="textarea" placeholder="Къде си работил или какво търсиш?">' + esc(f.experienceNote) + '</textarea>' +
+            '</div>' +
+          '</div>' +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-secondary" data-dialog-go="3">←</button>' +
+            '<button type="button" class="btn-primary" data-dialog-next="5">Снимка и CV →</button>' +
+          '</div>' +
+        '</div>';
+    } else if (step === 5) {
+      cardHtml = '' +
+        '<div class="dialog-card">' +
+          '<div class="dialog-q-num">Въпрос 5 от 6</div>' +
+          '<h2 class="dialog-title">Искаш ли да прикачиш снимка или CV?</h2>' +
+          '<p class="dialog-hint">По избор е — ако нямаш CV под ръка на телефона, просто продължи.</p>' +
+          '<div class="field-stack">' +
+            '<div class="upload-grid">' +
+              '<div class="upload-zone">' +
+                (f.photoMeta
+                  ? '<img class="upload-preview-thumb" src="' + esc(f.photoMeta.dataUrl) + '" alt="Снимка" />' +
+                    '<div class="upload-file-badge">' + esc(f.photoMeta.name) + '</div>' +
+                    '<button type="button" class="upload-remove" data-clear-file="photo">Премахни</button>'
+                  : '<input type="file" accept="image/*" id="inpPhoto" data-file="photo" aria-label="Качи снимка" />' +
+                    '<div class="upload-title">Снимка</div>' +
+                    '<div class="upload-sub">Камера или галерия</div>') +
+              '</div>' +
+              '<div class="upload-zone">' +
+                (f.cvMeta
+                  ? '<div class="upload-title">CV прикачено</div>' +
+                    '<div class="upload-file-badge">' + esc(f.cvMeta.name) + '</div>' +
+                    '<div class="upload-sub">' + esc(formatBytes(f.cvMeta.size)) + '</div>' +
+                    '<button type="button" class="upload-remove" data-clear-file="cv">Премахни</button>'
+                  : '<input type="file" accept=".pdf,.doc,.docx,image/*" id="inpCv" data-file="cv" aria-label="Качи CV" />' +
+                    '<div class="upload-title">CV файл</div>' +
+                    '<div class="upload-sub">PDF, Word или снимка</div>') +
+              '</div>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label class="field-label" for="inpReferral"><span>Препоръчан от приятел в Pizza Lab?</span><span class="field-opt">по избор</span></label>' +
+              '<input id="inpReferral" data-bind="referral" type="text" class="input" placeholder="Име на колегата" value="' + esc(f.referral) + '" />' +
+            '</div>' +
+          '</div>' +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-secondary" data-dialog-go="4">←</button>' +
+            '<button type="button" class="btn-primary" data-dialog-next="6">Финална стъпка →</button>' +
+          '</div>' +
+        '</div>';
+    } else {
+      cardHtml = '' +
+        '<div class="dialog-card">' +
+          '<div class="dialog-q-num">Последна стъпка · 6 от 6</div>' +
+          '<h2 class="dialog-title">Супер! Провери и изпрати</h2>' +
+          '<p class="dialog-hint">Натисни върху някое от балончетата горе, ако искаш да поправиш отговор.</p>' +
+          summaryRowsHtml() +
+          '<div style="height:14px;"></div>' +
+          renderSourceAndConsent() +
+          '<div class="action-bar">' +
+            '<button type="button" class="btn-secondary" data-dialog-go="5">←</button>' +
+            '<button type="button" class="btn-primary" data-action="submit">Изпрати кандидатурата</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    return '' +
+      '<div class="dialog-top">' +
+        '<img src="assets/logo-dark.png" alt="Pizza Lab" class="pl-header-logo" />' +
+        '<div class="dialog-hr-pill"><span class="dialog-hr-avatar">HR</span><span>Екип Pizza Lab</span></div>' +
+      '</div>' +
+      '<div class="pl-container dialog-wrap">' +
+        historyHtml +
+        cardHtml +
+      '</div>' +
+      '<footer class="pl-footer">Pizza Lab · ' + esc(DATA.brand.company) + '</footer>';
+  }
+
+  /* ---------- Render & Live Event Binding ---------- */
+
+  function render() {
+    const shell = document.getElementById("appShell");
+    shell.setAttribute("data-variant", state.variant);
+
+    if (state.submittedRef) {
+      shell.innerHTML = renderSuccessView();
+    } else if (state.variant === "dark") {
+      shell.innerHTML = renderDarkVariant();
+    } else if (state.variant === "dialog") {
+      shell.innerHTML = renderDialogVariant();
+    } else {
+      shell.innerHTML = renderCraftVariant();
+    }
+
+    bindShellEvents(shell);
+    syncStudioBar();
+  }
+
+  function updateLiveIndicators() {
+    const pct = computeCompletionPct();
+    const t = document.getElementById("darkPctText");
+    const f = document.getElementById("darkPctFill");
+    if (t) t.textContent = pct + "%";
+    if (f) f.style.width = pct + "%";
+
+    const slot = document.getElementById("minorNoticeSlot");
+    if (slot) {
+      const a = Number(state.form.age);
+      const isMinor = state.form.age && Number.isFinite(a) && a >= 14 && a < 18;
+      slot.innerHTML = isMinor
+        ? '<div class="minor-banner"><strong>За кандидати под 18 г.:</strong> Приемаме ученици на 4/6 ч. с писмено съгласие от родител и без смени след 22:00 ч.</div>'
+        : '';
+    }
+  }
+
+  function bindShellEvents(shell) {
+    shell.querySelectorAll("[data-bind]").forEach(el => {
+      const key = el.getAttribute("data-bind");
+      el.addEventListener("input", () => {
+        let v = el.value;
+        if (key === "phone") {
+          v = formatPhone(v);
+          el.value = v;
+        }
+        state.form[key] = v;
+        if (state.errors[key]) {
+          delete state.errors[key];
+          const errEl = el.parentElement.querySelector(".field-err");
+          if (errEl) errEl.remove();
+        }
+        updateLiveIndicators();
+      });
+    });
+
+    shell.querySelectorAll("[data-check]").forEach(el => {
+      const key = el.getAttribute("data-check");
+      el.addEventListener("change", () => {
+        state.form[key] = el.checked;
+        if (state.errors[key]) {
+          delete state.errors[key];
+          render();
+          return;
+        }
+        updateLiveIndicators();
+      });
+    });
+
+    shell.querySelectorAll("[data-city]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const nextCity = btn.getAttribute("data-city");
+        if (state.form.city !== nextCity) {
+          state.form.city = nextCity;
+          state.form.anyStore = true;
+          state.form.stores = [];
+          state.storeSearch = "";
+          delete state.errors.stores;
+          render();
+        }
+      });
+    });
+
+    shell.querySelectorAll("[data-any-store]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.form.anyStore = true;
+        state.form.stores = [];
+        delete state.errors.stores;
+        render();
+      });
+    });
+
+    shell.querySelectorAll("[data-store]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-store");
+        state.form.anyStore = false;
+        const idx = state.form.stores.indexOf(id);
+        if (idx === -1) state.form.stores.push(id);
+        else state.form.stores.splice(idx, 1);
+        if (!state.form.stores.length) state.form.anyStore = true;
+        delete state.errors.stores;
+        render();
+      });
+    });
+
+    const searchInp = shell.querySelector("[data-store-search]");
+    if (searchInp) {
+      searchInp.addEventListener("input", () => {
+        const pos = searchInp.selectionStart;
+        state.storeSearch = searchInp.value;
+        render();
+        const fresh = document.getElementById("storeSearchInp");
+        if (fresh) {
+          fresh.focus();
+          try { fresh.setSelectionRange(pos, pos); } catch (_) {}
+        }
+      });
+    }
+
+    shell.querySelectorAll("[data-pick]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const field = btn.getAttribute("data-pick");
+        const val = btn.getAttribute("data-val");
+        state.form[field] = val;
+        if (field === "startWhen" && val !== "date") {
+          state.form.startDate = "";
+          delete state.errors.startDate;
+        }
+        render();
+      });
+    });
+
+    shell.querySelectorAll("[data-file]").forEach(inp => {
+      const kind = inp.getAttribute("data-file");
+      inp.addEventListener("change", () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        if (kind === "photo") {
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.form.photoMeta = { name: file.name, size: file.size, dataUrl: String(reader.result || "") };
+            render();
+          };
+          reader.readAsDataURL(file);
+        } else {
+          state.form.cvMeta = { name: file.name, size: file.size };
+          render();
+        }
+      });
+    });
+
+    shell.querySelectorAll("[data-clear-file]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const kind = btn.getAttribute("data-clear-file");
+        if (kind === "photo") state.form.photoMeta = null;
+        else state.form.cvMeta = null;
+        render();
+      });
+    });
+
+    // Craft wizard navigation
+    shell.querySelectorAll("[data-craft-next]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = Number(btn.getAttribute("data-craft-next"));
+        const keys = state.craftStep === 1 ? ["name", "phone", "age"] : (state.craftStep === 2 ? ["city", "stores", "startDate"] : []);
+        const errs = validateFields(keys);
+        state.errors = errs;
+        if (Object.keys(errs).length) { render(); return; }
+        state.craftStep = next;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    shell.querySelectorAll("[data-craft-go]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.errors = {};
+        state.craftStep = Number(btn.getAttribute("data-craft-go"));
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    shell.querySelectorAll("[data-craft-jump]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = Number(btn.getAttribute("data-craft-jump"));
+        if (target < state.craftStep) {
+          state.errors = {};
+          state.craftStep = target;
+          render();
+        }
+      });
+    });
+
+    // Dialog navigation
+    shell.querySelectorAll("[data-dialog-next]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const next = Number(btn.getAttribute("data-dialog-next"));
+        const keys = state.dialogStep === 1 ? ["name", "phone", "age"]
+          : state.dialogStep === 2 ? ["city", "stores"]
+          : state.dialogStep === 3 ? ["startDate"]
+          : [];
+        const errs = validateFields(keys);
+        state.errors = errs;
+        if (Object.keys(errs).length) { render(); return; }
+        state.dialogStep = next;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    shell.querySelectorAll("[data-dialog-go]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.errors = {};
+        state.dialogStep = Number(btn.getAttribute("data-dialog-go"));
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    // Submit & Success actions
+    shell.querySelectorAll('[data-action="submit"]').forEach(btn => {
+      btn.addEventListener("click", handleSubmit);
+    });
+    shell.querySelectorAll('[data-action="reset-form"]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.form = createEmptyForm();
+        state.errors = {};
+        state.submittedRef = null;
+        state.submittedPayload = null;
+        state.craftStep = 1;
+        state.dialogStep = 1;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+    shell.querySelectorAll('[data-action="open-hr-preview"]').forEach(btn => {
+      btn.addEventListener("click", openHrModal);
+    });
+  }
+
+  function handleSubmit() {
+    const errs = validateFields(null);
+    state.errors = errs;
+    if (Object.keys(errs).length) {
+      if (state.variant === "craft") {
+        if (errs.name || errs.phone || errs.age) state.craftStep = 1;
+        else if (errs.city || errs.stores || errs.startDate) state.craftStep = 2;
+      } else if (state.variant === "dialog") {
+        if (errs.name || errs.phone || errs.age) state.dialogStep = 1;
+        else if (errs.city || errs.stores) state.dialogStep = 2;
+        else if (errs.startDate) state.dialogStep = 3;
+      }
+      render();
+      const firstErr = document.querySelector(".field-err");
+      if (firstErr) firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    const refCode = "PL-" + Math.floor(1000 + Math.random() * 9000);
+    const payload = DATA.toHrCandidatePayload(state.form, state.variant);
+    saveSubmission(payload, refCode);
+    state.submittedRef = refCode;
+    state.submittedPayload = payload;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ---------- Studio Bar, QR Modal & HR Modal ---------- */
+
+  function syncStudioBar() {
+    document.querySelectorAll("[data-variant-btn]").forEach(btn => {
+      const active = btn.getAttribute("data-variant-btn") === state.variant;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.body.classList.toggle("is-clean", state.clean);
+    document.body.classList.toggle("frame-phone", state.frame === "phone");
+    document.body.classList.toggle("frame-wide", state.frame === "wide");
+    document.getElementById("studioBar").hidden = state.clean;
+    document.getElementById("restoreBarBtn").hidden = !state.clean || state.cleanFromUrl;
+    const fBtn = document.getElementById("frameToggleBtn");
+    if (fBtn) fBtn.textContent = state.frame === "phone" ? "Цял екран" : "Рамка телефон";
+  }
+
+  function getActiveQrUrl() {
+    const preset = document.getElementById("qrPresetSelect").value;
+    const base = window.location.protocol.startsWith("http")
+      ? (window.location.origin + window.location.pathname)
+      : DATA.brand.defaultLiveUrl;
+    if (preset === "current_clean") return base + "?v=" + state.variant + "&clean=1";
+    if (preset === "hub") return base;
+    if (preset === "future") return DATA.brand.futureHrUrl;
+    const custom = (document.getElementById("qrCustomUrl").value || "").trim();
+    return custom || DATA.brand.futureHrUrl;
+  }
+
+  function refreshQrCanvas() {
+    const url = getActiveQrUrl();
+    document.getElementById("qrUrlText").textContent = url;
+    window.PL_QR.drawToCanvas(document.getElementById("qrCanvas"), url, { sizePx: 240, quiet: 4 });
+  }
+
+  function openQrModal() {
+    document.getElementById("qrModal").hidden = false;
+    refreshQrCanvas();
+  }
+
+  function closeQrModal() {
+    document.getElementById("qrModal").hidden = true;
+  }
+
+  function openHrModal() {
+    const list = loadSubmissions();
+    const wrap = document.getElementById("hrListWrap");
+    const clearRow = document.getElementById("hrClearRow");
+    if (!list.length) {
+      wrap.innerHTML = '<div style="padding:18px;border-radius:14px;background:#FAF6F0;border:1px solid #E5DDD2;text-align:center;font-size:13px;color:#5E564E;">Още няма пуснати тестови кандидатури. Попълни формата в който и да е вариант и натисни „Изпрати“, за да видиш точно какво ще влезе в HR.</div>';
+      clearRow.hidden = true;
+    } else {
+      clearRow.hidden = false;
+      wrap.innerHTML = list.map((item, idx) => {
+        const c = item.payload;
+        const qr = c.qrApplication || {};
+        return '<div class="hr-cand-card">' +
+          '<div class="hr-cand-top">' +
+            '<span class="hr-cand-name">' + esc(c.name) + (c.age ? ' (' + c.age + ' г.)' : '') + '</span>' +
+            '<span class="hr-cand-pill">' + esc(c.source) + '</span>' +
+          '</div>' +
+          '<div class="hr-cand-meta">' +
+            '<strong>Тел:</strong> ' + esc(c.phone) + (c.email ? ' · ' + esc(c.email) : '') + '<br>' +
+            '<strong>Обект:</strong> ' + esc(c.site) + '<br>' +
+            '<strong>График:</strong> ' + esc(qr.workloadLabel || "") + ' · ' + esc(qr.shiftLabel || "") + ' · Старт: ' + esc(qr.startLabel || "") + '<br>' +
+            '<strong>Опит:</strong> ' + esc(qr.experienceLabel || "") + (qr.hasPhoto ? ' · Снимка ✓' : '') + (qr.hasCv ? ' · CV ✓' : '') +
+          '</div>' +
+          (idx === 0 ? '<details style="margin-top:8px;"><summary style="font-size:12px;font-weight:700;cursor:pointer;color:#D62326;">Виж JSON за api.php / hr.php</summary><pre class="hr-json">' + esc(JSON.stringify(c, null, 2)) + '</pre></details>' : '') +
+        '</div>';
+      }).join("");
+    }
+    document.getElementById("hrModal").hidden = false;
+  }
+
+  function closeHrModal() {
+    document.getElementById("hrModal").hidden = true;
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function init() {
+    const params = new URLSearchParams(window.location.search);
+    const v = (params.get("v") || "").toLowerCase();
+    if (v === "2" || v === "dark") state.variant = "dark";
+    else if (v === "3" || v === "dialog") state.variant = "dialog";
+    else if (v === "1" || v === "craft") state.variant = "craft";
+    if (params.get("clean") === "1") {
+      state.clean = true;
+      state.cleanFromUrl = true;
+    }
+
+    document.querySelectorAll("[data-variant-btn]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.variant = btn.getAttribute("data-variant-btn");
+        state.errors = {};
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("frameToggleBtn").addEventListener("click", () => {
+      state.frame = state.frame === "phone" ? "wide" : "phone";
+      syncStudioBar();
+    });
+    document.getElementById("hideBarBtn").addEventListener("click", () => {
+      state.clean = true;
+      syncStudioBar();
+    });
+    document.getElementById("restoreBarBtn").addEventListener("click", () => {
+      state.clean = false;
+      syncStudioBar();
+    });
+
+    document.getElementById("openQrBtn").addEventListener("click", openQrModal);
+    document.getElementById("closeQrBtn").addEventListener("click", closeQrModal);
+    document.getElementById("qrModal").addEventListener("click", e => {
+      if (e.target.id === "qrModal") closeQrModal();
+    });
+    document.getElementById("qrPresetSelect").addEventListener("change", () => {
+      const isCustom = document.getElementById("qrPresetSelect").value === "custom";
+      document.getElementById("qrCustomWrap").hidden = !isCustom;
+      refreshQrCanvas();
+    });
+    document.getElementById("qrCustomUrl").addEventListener("input", refreshQrCanvas);
+
+    document.getElementById("downloadQrPngBtn").addEventListener("click", () => {
+      const url = getActiveQrUrl();
+      const hi = document.createElement("canvas");
+      window.PL_QR.drawToCanvas(hi, url, { sizePx: 1200, quiet: 4 });
+      hi.toBlob(blob => { if (blob) downloadBlob(blob, "pizza-lab-apply-qr.png"); }, "image/png");
+    });
+    document.getElementById("downloadQrSvgBtn").addEventListener("click", () => {
+      const svg = window.PL_QR.toSvg(getActiveQrUrl(), { quiet: 4 });
+      downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "pizza-lab-apply-qr.svg");
+    });
+    document.getElementById("copyQrUrlBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("copyQrUrlBtn");
+      try {
+        await navigator.clipboard.writeText(getActiveQrUrl());
+        btn.textContent = "Копирано ✓";
+        setTimeout(() => { btn.textContent = "Копирай линка"; }, 1800);
+      } catch (_) {}
+    });
+
+    document.getElementById("openHrBtn").addEventListener("click", openHrModal);
+    document.getElementById("closeHrBtn").addEventListener("click", closeHrModal);
+    document.getElementById("hrModal").addEventListener("click", e => {
+      if (e.target.id === "hrModal") closeHrModal();
+    });
+    document.getElementById("clearHrBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      updateHrBadge();
+      openHrModal();
+    });
+
+    updateHrBadge();
+    render();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

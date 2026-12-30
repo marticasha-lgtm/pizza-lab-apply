@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кандидатствай в Pizza Lab — Стани част от екипа</title>
+  <meta name="description" content="Сканирай и кандидатствай за работа в Pizza Lab за по-малко от 2 минути. Гъвкав график 4/6/8 часа, платено обучение и безплатна пица на смяна." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="frame-phone">
+  <!-- Studio Bar за избор на дизайн вариант и тестване на универсалния QR код -->
+  <div class="studio-bar" id="studioBar">
+    <div class="studio-bar-inner">
+      <div class="studio-brand">
+        <span class="studio-brand-dot" aria-hidden="true"></span>
+        <span>Pizza Lab · Дизайн прототип</span>
+      </div>
+
+      <div class="studio-tabs" role="tablist" aria-label="Визуални варианти">
+        <button type="button" class="studio-tab is-active" data-variant-btn="craft" role="tab" aria-selected="true">
+          1 · Крафт (4 стъпки)
+        </button>
+        <button type="button" class="studio-tab" data-variant-btn="dark" role="tab" aria-selected="false">
+          2 · Графит (1 страница)
+        </button>
+        <button type="button" class="studio-tab" data-variant-btn="dialog" role="tab" aria-selected="false">
+          3 · Диалог (Чат поток)
+        </button>
+      </div>
+
+      <div class="studio-tools">
+        <button type="button" class="studio-btn desktop-only" id="frameToggleBtn" title="Превключи между мобилна рамка и цял екран">
+          Рамка телефон
+        </button>
+        <button type="button" class="studio-btn is-accent" id="openQrBtn">
+          Универсален QR
+        </button>
+        <button type="button" class="studio-btn" id="openHrBtn">
+          HR преглед <span class="studio-badge" id="hrCountBadge">0</span>
+        </button>
+        <button type="button" class="studio-btn" id="hideBarBtn" title="Покажи само екрана на кандидата">
+          Изглед кандидат
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="studio-restore" id="restoreBarBtn" hidden>
+    Дизайн варианти
+  </button>
+
+  <!-- Сцена на кандидата -->
+  <main class="stage">
+    <div class="app-shell" id="appShell" data-variant="craft"></div>
+  </main>
+
+  <!-- Модал: Универсален QR код за плакати и реклами -->
+  <div class="modal-backdrop" id="qrModal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="qrModalTitle">Универсален QR код за плакати и реклами</h2>
+        <button type="button" class="modal-close" id="closeQrBtn" aria-label="Затвори">✕</button>
+      </div>
+
+      <div class="qr-card-preview">
+        <img src="assets/logo-dark.png" alt="Pizza Lab" style="height:32px;margin:0 auto 4px;" />
+        <div class="qr-canvas-frame">
+          <canvas id="qrCanvas" width="220" height="220"></canvas>
+        </div>
+        <div style="font-weight:800;font-size:14px;font-family:'Montserrat',sans-serif;">Сканирай и кандидатствай за 2 мин.</div>
+        <div class="qr-url-display" id="qrUrlText"></div>
+      </div>
+
+      <div class="field-stack">
+        <div class="field">
+          <label class="field-label" for="qrPresetSelect">Какво да отваря QR кодът при тест</label>
+          <select id="qrPresetSelect" class="input" style="padding:10px 12px;font-size:13.5px;">
+            <option value="current_clean">Текущия избран дизайн (чист изглед за кандидат)</option>
+            <option value="hub">Страницата с 3-те варианта за избор</option>
+            <option value="future">Бъдещия адрес в HR (https://pl-masterhub.eu/apply)</option>
+            <option value="custom">Собствен адрес…</option>
+          </select>
+        </div>
+        <div class="field" id="qrCustomWrap" hidden>
+          <label class="field-label" for="qrCustomUrl">Адрес (URL)</label>
+          <input id="qrCustomUrl" type="url" class="input" placeholder="https://pl-masterhub.eu/apply" />
+        </div>
+      </div>
+
+      <div class="modal-btn-row">
+        <button type="button" class="modal-btn is-primary" id="downloadQrPngBtn">Свали PNG (1200px)</button>
+        <button type="button" class="modal-btn" id="downloadQrSvgBtn">Свали SVG (за печат)</button>
+        <button type="button" class="modal-btn" id="copyQrUrlBtn">Копирай линка</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модал: Преглед как кандидатурите ще влизат в HR -->
+  <div class="modal-backdrop" id="hrModal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="hrModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="hrModalTitle">Как ще влизат кандидатурите в HR</h2>
+        <button type="button" class="modal-close" id="closeHrBtn" aria-label="Затвори">✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:13px;color:#5E564E;">
+        Тук се пазят тестовите кандидатури, които изпратиш локално. Когато решим да го вградим в <code>hr.php</code> / <code>api.php</code>, всяка кандидатура ще влиза директно в „Хора за интервю“ с източник <strong>QR</strong>.
+      </p>
+      <div id="hrListWrap"></div>
+      <div class="modal-btn-row" id="hrClearRow" hidden>
+        <button type="button" class="modal-btn" id="clearHrBtn">Изчисти тестовите записи</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="qr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
