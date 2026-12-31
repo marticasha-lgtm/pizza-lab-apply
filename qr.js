@@ -210,5 +210,212 @@
       '</svg>';
   }
 
-  window.PL_QR = { encode: qrEncodeMatrix, drawToCanvas: drawQrToCanvas, toSvg: qrToSvg };
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawPosterCanvas(text, opts) {
+    const cfg = Object.assign({
+      logoSrc: "assets/logo-dark.png",
+      eyebrow: "18 ОБЕКТА В СОФИЯ · ПОД 2 МИН.",
+      titleLine1: "Стани част от екипа",
+      titleLine2: "на PizzaLab!",
+      scanCta: "Сканирай с камерата на телефона",
+      scanSub: "4 бързи стъпки · без нужно CV",
+      footerContact: "0700 42 888  ·  help@pizzalab.bg"
+    }, opts || {});
+
+    return new Promise((resolve) => {
+      const W = 1240;
+      const H = 1754;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const finishDraw = (logoImg) => {
+        // Warm PizzaLab background + subtle yellow/red aura
+        ctx.fillStyle = "#F7F7F5";
+        ctx.fillRect(0, 0, W, H);
+
+        const g1 = ctx.createRadialGradient(140, 120, 20, 140, 120, 620);
+        g1.addColorStop(0, "rgba(251, 203, 49, 0.34)");
+        g1.addColorStop(1, "rgba(251, 203, 49, 0)");
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(W - 120, 260, 20, W - 120, 260, 560);
+        g2.addColorStop(0, "rgba(204, 28, 34, 0.14)");
+        g2.addColorStop(1, "rgba(204, 28, 34, 0)");
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Top yellow -> red brand stripe
+        const bar = ctx.createLinearGradient(0, 0, W, 0);
+        bar.addColorStop(0, "#FBCB31");
+        bar.addColorStop(0.55, "#F59E0B");
+        bar.addColorStop(1, "#CC1C22");
+        ctx.fillStyle = bar;
+        ctx.fillRect(0, 0, W, 22);
+
+        // Logo centered at top
+        let cursorY = 92;
+        if (logoImg && logoImg.naturalWidth > 0) {
+          const lh = 92;
+          const lw = Math.round((logoImg.naturalWidth / logoImg.naturalHeight) * lh);
+          ctx.drawImage(logoImg, (W - lw) / 2, cursorY, lw, lh);
+          cursorY += lh + 38;
+        } else {
+          ctx.fillStyle = "#1A1A1A";
+          ctx.font = "900 54px Montserrat, Manrope, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("PIZZALAB", W / 2, cursorY + 54);
+          cursorY += 108;
+        }
+
+        // Eyebrow pill
+        ctx.font = "800 24px Manrope, sans-serif";
+        ctx.textAlign = "center";
+        const pillW = Math.min(W - 160, ctx.measureText(cfg.eyebrow).width + 64);
+        roundRectPath(ctx, (W - pillW) / 2, cursorY, pillW, 50, 25);
+        ctx.fillStyle = "rgba(204, 28, 34, 0.1)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(204, 28, 34, 0.25)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#CC1C22";
+        ctx.fillText(cfg.eyebrow, W / 2, cursorY + 33);
+        cursorY += 86;
+
+        // Main headline with yellow highlight under PizzaLab!
+        ctx.fillStyle = "#161614";
+        ctx.font = "900 78px Montserrat, Manrope, sans-serif";
+        ctx.fillText(cfg.titleLine1, W / 2, cursorY + 62);
+        cursorY += 94;
+
+        const hlW = 424;
+        ctx.fillStyle = "#FBCB31";
+        roundRectPath(ctx, (W - hlW) / 2 + 82, cursorY + 34, hlW, 38, 10);
+        ctx.fill();
+        ctx.fillStyle = "#161614";
+        ctx.fillText(cfg.titleLine2, W / 2, cursorY + 62);
+        cursorY += 116;
+
+        // White floating QR card (NO raw URL printed underneath!)
+        const cardW = 790;
+        const cardH = 815;
+        const cardX = (W - cardW) / 2;
+        const cardY = cursorY;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(24, 24, 22, 0.12)";
+        ctx.shadowBlur = 42;
+        ctx.shadowOffsetY = 16;
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 42);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.restore();
+
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 42);
+        ctx.strokeStyle = "rgba(24, 24, 22, 0.08)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Draw crisp QR matrix inside card
+        const qrCanvas = document.createElement("canvas");
+        drawQrToCanvas(qrCanvas, text, { sizePx: 590, quiet: 3, fg: "#161412", bg: "#FFFFFF" });
+        const qrBox = 590;
+        const qrX = (W - qrBox) / 2;
+        const qrY = cardY + 46;
+
+        roundRectPath(ctx, qrX - 16, qrY - 16, qrBox + 32, qrBox + 32, 26);
+        ctx.strokeStyle = "#FBCB31";
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(qrCanvas, qrX, qrY, qrBox, qrBox);
+        ctx.imageSmoothingEnabled = true;
+
+        // Scan instruction inside card
+        ctx.fillStyle = "#CC1C22";
+        ctx.font = "800 34px Montserrat, Manrope, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(cfg.scanCta, W / 2, qrY + qrBox + 74);
+
+        ctx.fillStyle = "#5C5C5A";
+        ctx.font = "700 25px Manrope, sans-serif";
+        ctx.fillText(cfg.scanSub, W / 2, qrY + qrBox + 116);
+
+        // 4 Perks grid (NO food vouchers!)
+        const perks = [
+          "Безплатна консумация",
+          "График 4 / 6 / 8 ч.",
+          "Платено обучение",
+          "Бонуси и развитие"
+        ];
+        const pY0 = cardY + cardH + 54;
+        const pW = 480;
+        const pH = 74;
+        const gapX = 36;
+        const gapY = 22;
+        const startX = (W - (pW * 2 + gapX)) / 2;
+
+        perks.forEach((lbl, idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const x = startX + col * (pW + gapX);
+          const y = pY0 + row * (pH + gapY);
+
+          roundRectPath(ctx, x, y, pW, pH, 20);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(24, 24, 22, 0.1)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(x + 38, y + pH / 2, 14, 0, Math.PI * 2);
+          ctx.fillStyle = "#FBCB31";
+          ctx.fill();
+          ctx.strokeStyle = "#CC1C22";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = "#1A1A1A";
+          ctx.font = "800 27px Manrope, sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(lbl, x + 70, y + 46);
+        });
+
+        // Bottom contact footer
+        ctx.fillStyle = bar;
+        ctx.fillRect(0, H - 14, W, 14);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#5C5C5A";
+        ctx.font = "700 26px Manrope, sans-serif";
+        ctx.fillText("PizzaLab  ·  " + cfg.footerContact, W / 2, H - 46);
+
+        resolve(canvas);
+      };
+
+      if (cfg.logoSrc) {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => finishDraw(img);
+        img.onerror = () => finishDraw(null);
+        img.src = cfg.logoSrc;
+      } else {
+        finishDraw(null);
+      }
+    });
+  }
+
+  window.PL_QR = { encode: qrEncodeMatrix, drawToCanvas: drawQrToCanvas, toSvg: qrToSvg, drawPoster: drawPosterCanvas };
 })();

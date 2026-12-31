@@ -1624,6 +1624,11 @@
     });
     document.getElementById("qrCustomUrl").addEventListener("input", refreshQrCanvas);
 
+    document.getElementById("downloadQrPosterBtn").addEventListener("click", async () => {
+      const url = getActiveQrUrl();
+      const canvas = await window.PL_QR.drawPoster(url, { logoSrc: "assets/logo-dark.png" });
+      canvas.toBlob(blob => { if (blob) downloadBlob(blob, "pizza-lab-karieri-plakat-A4.png"); }, "image/png");
+    });
     document.getElementById("downloadQrPngBtn").addEventListener("click", () => {
       const url = getActiveQrUrl();
       const hi = document.createElement("canvas");

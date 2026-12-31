@@ -309,6 +309,9 @@ function plApplyValidateInput(array $post, ?array $allowedCities = null): array 
     $pick = fn(string $key, array $allowed, string $fallback): string =>
         in_array((string)($post[$key] ?? ''), $allowed, true) ? (string)$post[$key] : $fallback;
 
+    $trackingRaw = trim((string)($post['trackingCode'] ?? ''));
+    $trackingClean = preg_replace('/[^a-zA-Z0-9_-]/', '', $trackingRaw) ?? '';
+
     $clean = [
         'name'           => mb_substr($name, 0, 120, 'UTF-8'),
         'phone'          => mb_substr($phone, 0, 32, 'UTF-8'),
@@ -327,6 +330,7 @@ function plApplyValidateInput(array $post, ?array $allowedCities = null): array 
         'experienceNote' => mb_substr(trim((string)($post['experienceNote'] ?? '')), 0, 800, 'UTF-8'),
         'referral'       => mb_substr(trim((string)($post['referral'] ?? '')), 0, 120, 'UTF-8'),
         'source'         => $pick('source', $allowedSources, 'poster_store'),
+        'trackingCode'   => substr($trackingClean, 0, 40),
     ];
 
     return ['ok' => empty($errors), 'errors' => $errors, 'data' => $clean];
@@ -570,13 +574,14 @@ if (!defined('PL_APPLY_API_TEST')) {
                     'experienceNote'  => $d['experienceNote'],
                     'referral'        => $d['referral'],
                     'hearAbout'       => $d['source'],
+                    'trackingCode'    => $d['trackingCode'],
                     'hasPhoto'        => $photoInfo !== null,
                     'photoName'       => $photoInfo ? $photoInfo['origName'] : '',
                     'hasCv'           => $cvInfo !== null,
                     'cvName'          => $cvInfo ? $cvInfo['origName'] : '',
                     'gdprAccepted'    => true,
                     'under18'         => $d['age'] < 18,
-                    'designVariant'   => 'dialog',
+                    'designVariant'   => '4steps',
                 ],
             ],
             'createdAtMs'  => $nowMs,

@@ -4,6 +4,34 @@
   const API_BASE = "apply_api.php";
   const COMPANY = "„Фили Вайб“ АД";
   const MAX_FILE_BYTES = 5 * 1024 * 1024;
+  const MAX_RAW_PHOTO_BYTES = 20 * 1024 * 1024;
+  const PHOTO_MAX_DIM = 1200;
+  const PHOTO_JPEG_QUALITY = 0.82;
+  const DRAFT_KEY = "pl_karieri_draft_v1";
+  const STORES_CACHE_KEY = "pl_karieri_stores_v1";
+  const STORES_CACHE_TTL_MS = 15 * 60 * 1000;
+
+  // Ключови думи по квартали и метростанции за умна търсачка в София
+  const SOFIA_KEYWORDS = {
+    "01": "зона б5 б-5 опълченска център руски паметник мол софия",
+    "02": "младост 1 дружба полигона цариградско the mall дъ мол арена",
+    "03": "симеоново драгалевци малинова долина икеа околовръстен ринг мол",
+    "05": "център попа графа граф игнатиев ндк славейков",
+    "06": "бъкстон манастирски ливади борово мотописта българия мол",
+    "11": "лозенец хладилника витоша метро витоша черни връх парадайс",
+    "12": "младост 4 младост метро бизнес парк камбаните",
+    "13": "лозенец европейски съюз хемус ндк сити център парк център",
+    "14": "бъкстон борово красно село каблешков манастирски ливади",
+    "15": "люлин люлин 3 западен парк метро люлин царица йоанна",
+    "16": "студентски град унсс ту нса дървеница витоша",
+    "17": "център сердика метро сердика хали мария луиза лъвов мост",
+    "18": "люлин метро люлин западен парк мега мол уест мол",
+    "21": "изгрев изток дианабад гм димитров метро ж.к. изгрев",
+    "23": "център витошка ндк сердика солунска бул витоша",
+    "24": "красна поляна овча купел западен парк мушанов холидей парк",
+    "25": "хаджи димитър подуяне сухата река метро хаджи димитър",
+    "26": "овча купел нбу горна баня любов любляна метро мизия"
+  };
 
   // За момента формата се ползва само за обектите в София (при разширяване идват динамично от apply_api.php)
   const FALLBACK_CITIES = [
@@ -112,8 +140,13 @@
     openedAt: Date.now(),
     honeypot: "",
     photoFile: null,
+    photoMetaNote: "",
     photoPreviewUrl: "",
     cvFile: null,
+    cvMetaNote: "",
+    trackingCode: "",
+    pendingStoreCode: "",
+    restoredDraft: false,
     form: null
   };
 
@@ -181,6 +214,150 @@
   function findLabel(list, id) {
     const hit = list.find(x => x.id === id);
     return hit ? hit.label : "—";
+  }
+
+  function saveDraft() {
+    try {
+      if (state.submittedRef || state.duplicateMessage) return;
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        step: state.step,
+        form: state.form,
+        trackingCode: state.trackingCode,
+        savedAt: Date.now()
+      }));
+    } catch (_) {}
+  }
+
+  function clearDraft() {
+    state.restoredDraft = false;
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
+  }
+
+  function restoreDraft() {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.form || (Date.now() - (parsed.savedAt || 0)) > 4 * 3600 * 1000) {
+        sessionStorage.removeItem(DRAFT_KEY);
+        return false;
+      }
+      const f = parsed.form;
+      const hasData = Boolean((f.name && f.name.trim()) || (f.phone && f.phone.trim()) || Number(parsed.step) > 1);
+      if (!hasData) return false;
+      state.form = Object.assign(createEmptyForm(), f);
+      state.step = Math.min(4, Math.max(1, Number(parsed.step) || 1));
+      if (parsed.trackingCode) state.trackingCode = String(parsed.trackingCode);
+      state.restoredDraft = true;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function applyPendingStore() {
+    if (!state.pendingStoreCode) return;
+    const code = String(state.pendingStoreCode).padStart(2, "0");
+    for (let i = 0; i < state.cities.length; i++) {
+      const hit = state.cities[i].stores.find(s =>
+        String(s.storeCode || "").padStart(2, "0") === code ||
+        String(s.id || "").toLowerCase().startsWith("lab" + code)
+      );
+      if (hit) {
+        state.form.city = state.cities[i].name;
+        state.form.anyStore = false;
+        if (!state.form.stores.includes(hit.id)) state.form.stores = [hit.id];
+        return;
+      }
+    }
+  }
+
+  function applyUrlParams() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      const rawS = (params.get("s") || params.get("src") || params.get("utm_source") || "").trim().toLowerCase();
+      const rawStore = (params.get("store") || params.get("lab") || "").trim().toLowerCase();
+      if (rawS) {
+        state.trackingCode = rawS.replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+        if (/^(ig|insta|instagram|tiktok|tt)$/.test(rawS)) state.form.source = "instagram_tiktok";
+        else if (/^(fb|facebook|meta)$/.test(rawS)) state.form.source = "facebook";
+        else if (/^(plakat|poster|qr|store)$/.test(rawS)) state.form.source = "poster_store";
+        else if (/^(flaer|flyer|ad|ads)$/.test(rawS)) state.form.source = "flyer_ad";
+        else if (/^(priqtel|friend|ref|kolega)$/.test(rawS)) state.form.source = "friend";
+        const mLab = rawS.match(/^lab(\d{1,2})$/);
+        if (mLab) {
+          state.form.source = "poster_store";
+          state.pendingStoreCode = mLab[1].padStart(2, "0");
+        }
+      }
+      if (rawStore) {
+        const mNum = rawStore.match(/(\d{1,2})/);
+        if (mNum) state.pendingStoreCode = mNum[1].padStart(2, "0");
+      }
+      if (state.pendingStoreCode) applyPendingStore();
+    } catch (_) {}
+  }
+
+  function matchesStoreQuery(store, query) {
+    if (!query) return true;
+    const code = String(store.storeCode || "").padStart(2, "0");
+    const kw = SOFIA_KEYWORDS[code] || "";
+    const hay = (
+      String(store.label || "") + " " +
+      String(store.addr || "") + " " +
+      String(store.id || "") + " " +
+      kw
+    ).toLowerCase();
+    return query.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
+  }
+
+  function compressImageFile(file) {
+    return new Promise((resolve) => {
+      if (!file || !String(file.type || "").startsWith("image/")) {
+        resolve({ file, note: formatBytes(file ? file.size : 0) });
+        return;
+      }
+      const origSize = file.size;
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          const maxSide = Math.max(w, h);
+          if (maxSide > PHOTO_MAX_DIM) {
+            const ratio = PHOTO_MAX_DIM / maxSide;
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => {
+            URL.revokeObjectURL(objUrl);
+            if (!blob || (blob.size >= origSize && origSize <= MAX_FILE_BYTES)) {
+              resolve({ file, note: formatBytes(origSize) });
+              return;
+            }
+            const baseName = String(file.name || "photo").replace(/\.[^.]+$/, "");
+            const outFile = new File([blob], baseName + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
+            resolve({ file: outFile, note: formatBytes(outFile.size) + " (оптимизирана)" });
+          }, "image/jpeg", PHOTO_JPEG_QUALITY);
+        } catch (_) {
+          URL.revokeObjectURL(objUrl);
+          resolve({ file, note: formatBytes(origSize) });
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve({ file, note: formatBytes(origSize) });
+      };
+      img.src = objUrl;
+    });
   }
 
   function validateStep(stepNum) {
@@ -370,9 +547,7 @@
       if (f.city !== cityObj.name) f.city = cityObj.name;
       const singleCity = state.cities.length === 1;
       const q = state.storeSearch.trim().toLowerCase();
-      const filteredStores = cityObj.stores.filter(s =>
-        !q || s.label.toLowerCase().includes(q) || (s.addr || "").toLowerCase().includes(q)
-      );
+      const filteredStores = cityObj.stores.filter(s => matchesStoreQuery(s, q));
 
       return '' +
         '<div class="form-card">' +
@@ -402,7 +577,7 @@
                   '<span class="store-check" aria-hidden="true">' + (f.anyStore ? '✓' : '') + '</span>' +
                 '</button>' +
                 (cityObj.stores.length > 5
-                  ? '<input type="search" id="inpStoreSearch" class="input" style="padding:10px 13px;font-size:13.5px;" placeholder="Търси квартал или мол (напр. Парадайс)…" value="' + esc(state.storeSearch) + '" />'
+                  ? '<input type="search" id="inpStoreSearch" class="input" style="padding:10px 13px;font-size:13.5px;" placeholder="Търси обект или квартал (напр. Младост)…" value="' + esc(state.storeSearch) + '" />'
                   : '') +
                 '<div class="store-list">' +
                   filteredStores.map(s => {
@@ -499,12 +674,13 @@
               '</div>' +
             '</div>' +
             '<div class="field">' +
-              '<span class="field-label"><span>Снимка и/или CV</span><span class="field-opt">по избор, до 5 MB</span></span>' +
+              '<span class="field-label"><span>Снимка и/или CV</span><span class="field-opt">по избор · авто-оптимизация</span></span>' +
               '<div class="upload-grid">' +
                 '<div class="upload-zone">' +
                   (state.photoFile
                     ? '<img class="upload-preview-thumb" src="' + esc(state.photoPreviewUrl) + '" alt="Снимка" />' +
                       '<div class="upload-file-badge">' + esc(state.photoFile.name) + '</div>' +
+                      '<div class="upload-sub">' + esc(state.photoMetaNote || formatBytes(state.photoFile.size)) + '</div>' +
                       '<button type="button" class="upload-remove" data-clear-file="photo">Премахни</button>'
                     : '<input type="file" accept="image/jpeg,image/png,image/webp" id="inpPhoto" data-file="photo" aria-label="Качи снимка" />' +
                       '<span class="upload-icon" aria-hidden="true">' + ICONS.camera + '</span>' +
@@ -515,7 +691,7 @@
                   (state.cvFile
                     ? '<span class="upload-icon" aria-hidden="true">' + ICONS.file + '</span>' +
                       '<div class="upload-file-badge">' + esc(state.cvFile.name) + '</div>' +
-                      '<div class="upload-sub">' + esc(formatBytes(state.cvFile.size)) + '</div>' +
+                      '<div class="upload-sub">' + esc(state.cvMetaNote || formatBytes(state.cvFile.size)) + '</div>' +
                       '<button type="button" class="upload-remove" data-clear-file="cv">Премахни</button>'
                     : '<input type="file" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp" id="inpCv" data-file="cv" aria-label="Качи CV" />' +
                       '<span class="upload-icon" aria-hidden="true">' + ICONS.file + '</span>' +
@@ -601,9 +777,12 @@
     if (!root) return;
 
     const isDone = Boolean(state.submittedRef || state.duplicateMessage);
+    const draftBar = (!isDone && state.restoredDraft)
+      ? '<div class="draft-banner"><span>Продължаваш от запазената си чернова.</span><button type="button" class="draft-reset-btn" data-action="reset">Започни отначало</button></div>'
+      : '';
     const bodyHtml = isDone
       ? renderSuccessCard()
-      : ((state.step === 1 ? renderBrandHero() : '') + renderStepper() + renderStepCard());
+      : ((state.step === 1 ? renderBrandHero() : '') + renderStepper() + draftBar + renderStepCard());
 
     root.innerHTML = '' +
       renderHeader(isDone) +
@@ -627,6 +806,7 @@
           if (el.value !== val) el.value = val;
         }
         state.form[key] = val;
+        saveDraft();
         if (state.errors[key]) delete state.errors[key];
         if (key === "age") {
           const slot = document.getElementById("minorNoticeSlot");
@@ -644,6 +824,7 @@
       el.addEventListener("change", () => {
         const key = el.getAttribute("data-check");
         state.form[key] = el.checked;
+        saveDraft();
         if (el.checked && state.errors[key]) {
           delete state.errors[key];
           render();
@@ -657,6 +838,7 @@
         const val = btn.getAttribute("data-val");
         state.form[key] = val;
         if (key === "startWhen" && val !== "date") delete state.errors.startDate;
+        saveDraft();
         render();
       });
     });
@@ -671,6 +853,7 @@
           state.storeSearch = "";
           delete state.errors.stores;
         }
+        saveDraft();
         render();
       });
     });
@@ -680,6 +863,7 @@
         state.form.anyStore = true;
         state.form.stores = [];
         delete state.errors.stores;
+        saveDraft();
         render();
       });
     });
@@ -693,6 +877,7 @@
         else state.form.stores.splice(idx, 1);
         if (state.form.stores.length === 0) state.form.anyStore = true;
         delete state.errors.stores;
+        saveDraft();
         render();
       });
     });
@@ -712,23 +897,42 @@
     }
 
     root.querySelectorAll("[data-file]").forEach(input => {
-      input.addEventListener("change", () => {
+      input.addEventListener("change", async () => {
         const kind = input.getAttribute("data-file");
-        const file = input.files && input.files[0];
-        if (!file) return;
-        if (file.size > MAX_FILE_BYTES) {
-          state.submitError = "Файлът „" + file.name + "“ надвишава лимита от 5 MB.";
+        const rawFile = input.files && input.files[0];
+        if (!rawFile) return;
+
+        const isImage = String(rawFile.type || "").startsWith("image/");
+        if (isImage && rawFile.size > MAX_RAW_PHOTO_BYTES) {
+          state.submitError = "Снимката „" + rawFile.name + "“ е твърде голяма (над 20 MB).";
           input.value = "";
           render();
           return;
         }
+        if (!isImage && rawFile.size > MAX_FILE_BYTES) {
+          state.submitError = "Файлът „" + rawFile.name + "“ надвишава лимита от 5 MB.";
+          input.value = "";
+          render();
+          return;
+        }
+
+        const processed = isImage ? await compressImageFile(rawFile) : { file: rawFile, note: formatBytes(rawFile.size) };
+        if (processed.file.size > MAX_FILE_BYTES) {
+          state.submitError = "Файлът „" + rawFile.name + "“ остава над 5 MB дори след оптимизация.";
+          input.value = "";
+          render();
+          return;
+        }
+
         state.submitError = "";
         if (kind === "photo") {
           if (state.photoPreviewUrl) URL.revokeObjectURL(state.photoPreviewUrl);
-          state.photoFile = file;
-          state.photoPreviewUrl = URL.createObjectURL(file);
+          state.photoFile = processed.file;
+          state.photoMetaNote = processed.note;
+          state.photoPreviewUrl = URL.createObjectURL(processed.file);
         } else {
-          state.cvFile = file;
+          state.cvFile = processed.file;
+          state.cvMetaNote = processed.note;
         }
         render();
       });
@@ -740,9 +944,11 @@
         if (kind === "photo") {
           if (state.photoPreviewUrl) URL.revokeObjectURL(state.photoPreviewUrl);
           state.photoFile = null;
+          state.photoMetaNote = "";
           state.photoPreviewUrl = "";
         } else {
           state.cvFile = null;
+          state.cvMetaNote = "";
         }
         render();
       });
@@ -761,6 +967,8 @@
           return;
         }
         state.step = target;
+        state.restoredDraft = false;
+        saveDraft();
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -771,6 +979,8 @@
         state.errors = {};
         state.submitError = "";
         state.step = Number(btn.getAttribute("data-go"));
+        state.restoredDraft = false;
+        saveDraft();
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -784,8 +994,10 @@
       btn.addEventListener("click", () => {
         if (state.photoPreviewUrl) URL.revokeObjectURL(state.photoPreviewUrl);
         state.photoFile = null;
+        state.photoMetaNote = "";
         state.photoPreviewUrl = "";
         state.cvFile = null;
+        state.cvMetaNote = "";
         state.form = createEmptyForm();
         state.step = 1;
         state.errors = {};
@@ -794,6 +1006,8 @@
         state.duplicateMessage = "";
         state.honeypot = "";
         state.openedAt = Date.now();
+        clearDraft();
+        applyUrlParams();
         render();
         window.scrollTo(0, 0);
       });
@@ -804,6 +1018,7 @@
     if (state.submitting) return;
     if (state.honeypot.trim() !== "") {
       state.submittedRef = "PL-" + Math.floor(1000 + Math.random() * 9000);
+      clearDraft();
       render();
       window.scrollTo(0, 0);
       return;
@@ -823,6 +1038,7 @@
 
     if (!state.liveBackend) {
       state.submittedRef = "PL-" + Math.floor(1000 + Math.random() * 9000);
+      clearDraft();
       render();
       window.scrollTo(0, 0);
       return;
@@ -852,6 +1068,7 @@
     fd.append("experienceNote", f.experienceNote.trim());
     fd.append("referral", f.referral.trim());
     fd.append("source", f.source);
+    if (state.trackingCode) fd.append("trackingCode", state.trackingCode);
     fd.append("gdpr", f.gdpr ? "1" : "0");
     fd.append("website", state.honeypot);
     fd.append("elapsedMs", String(Math.max(0, Date.now() - state.openedAt)));
@@ -871,6 +1088,7 @@
         } else {
           state.submittedRef = String(data.ref || "PL-OK");
         }
+        clearDraft();
         state.submitting = false;
         render();
         window.scrollTo(0, 0);
@@ -887,6 +1105,20 @@
     render();
   }
 
+  function hydrateCachedStores() {
+    try {
+      const raw = localStorage.getItem(STORES_CACHE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.cities) && parsed.cities.length && (Date.now() - (parsed.savedAt || 0)) < STORES_CACHE_TTL_MS) {
+        state.cities = parsed.cities;
+        if (!state.cities.some(c => c.name === state.form.city)) {
+          state.form.city = state.cities[0].name;
+        }
+      }
+    } catch (_) {}
+  }
+
   async function loadLiveStores() {
     try {
       const res = await fetch(API_BASE + "?action=stores", {
@@ -901,11 +1133,15 @@
       if (data && data.ok && Array.isArray(data.cities) && data.cities.length) {
         state.cities = data.cities;
         state.liveBackend = true;
+        try {
+          localStorage.setItem(STORES_CACHE_KEY, JSON.stringify({ cities: data.cities, savedAt: Date.now() }));
+        } catch (_) {}
         if (!state.cities.some(c => c.name === state.form.city)) {
           state.form.city = state.cities[0].name;
           state.form.stores = [];
           state.form.anyStore = true;
         }
+        applyPendingStore();
         render();
       }
     } catch (_) {
@@ -914,6 +1150,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    hydrateCachedStores();
+    restoreDraft();
+    applyUrlParams();
     render();
     loadLiveStores();
   });

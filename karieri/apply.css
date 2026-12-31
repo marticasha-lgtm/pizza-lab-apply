@@ -1036,6 +1036,33 @@ button {
   color: #888888;
 }
 
+.draft-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FFF9E0;
+  border: 1.5px solid #FBCB31;
+  color: #4D3800;
+  border-radius: 14px;
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.draft-reset-btn {
+  border: 0;
+  background: #FFFFFF;
+  color: #CC1C22;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(204, 28, 34, 0.25);
+  white-space: nowrap;
+}
+
 /* ---------- Mobile Breakpoints ---------- */
 
 @media (max-width: 390px) {
