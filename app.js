@@ -575,7 +575,7 @@
         '<section class="pl-editorial-hero">' +
           '<h1 class="pl-hero-h1">Кандидатстване за работа</h1>' +
           '<span class="pl-title-bar" aria-hidden="true"></span>' +
-          '<p class="craft-hero-sub">Стани част от екипа на PizzaLab · ' + totalStores + ' обекта в ' + totalCities + ' града · 76,69 € ваучери за храна · Платено обучение.</p>' +
+          '<p class="craft-hero-sub">Стани част от екипа на PizzaLab · ' + totalStores + ' обекта в ' + totalCities + ' града · Платено обучение · Гъвкав график.</p>' +
         '</section>' +
         (step === 1 ? renderPlPhotoMosaic() + renderPerksStrip() : '') +
         renderPlStepper(step) +
@@ -700,7 +700,7 @@
       cardHtml = '' +
         '<div class="dialog-intro-banner">' +
           '<img src="assets/pl-team-kitchen.jpg" alt="Екипът на PizzaLab в кухнята" />' +
-          '<div class="dialog-intro-bar">Екип PizzaLab · 76,69 € ваучери · Платено обучение · 4/6/8 ч.</div>' +
+          '<div class="dialog-intro-bar">Екип PizzaLab · Безплатна консумация · Платено обучение · 4/6/8 ч.</div>' +
         '</div>' +
         '<div class="dialog-card">' +
           '<div class="dialog-q-num">Въпрос 1 от 6</div>' +
