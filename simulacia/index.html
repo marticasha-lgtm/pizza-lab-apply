@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Симулация: Кандидат (/karieri/) → Pizza Lab HR (Кандидатури)</title>
+  <title>Пълен интерактивен шаблон: Кандидат (/karieri/) → Pizza Lab HR</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html, body {
       margin: 0;
       padding: 0;
@@ -20,9 +21,9 @@
       -webkit-font-smoothing: antialiased;
     }
     .sim-wrap {
-      max-width: 1480px;
+      max-width: 1500px;
       margin: 0 auto;
-      padding: 14px 16px 28px;
+      padding: 14px 16px 32px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -34,7 +35,7 @@
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
     .sim-header-top {
       display: flex;
@@ -43,12 +44,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .sim-title-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .sim-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .sim-tag {
       display: inline-flex;
       align-items: center;
@@ -60,22 +56,9 @@
       color: #fbcb31;
       border: 1px solid rgba(251, 203, 49, 0.42);
     }
-    .sim-h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-    .sim-desc {
-      margin: 4px 0 0;
-      font-size: 12.5px;
-      color: #94a3b8;
-    }
-    .sim-top-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .sim-h1 { margin: 0; font-size: 17px; font-weight: 800; color: #ffffff; }
+    .sim-desc { margin: 4px 0 0; font-size: 12.5px; color: #94a3b8; }
+    .sim-top-links { display: flex; flex-wrap: wrap; gap: 6px; }
     .sim-link {
       text-decoration: none;
       padding: 6px 11px;
@@ -85,8 +68,15 @@
       color: #e2e8f0;
       font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
     }
     .sim-link:hover { background: #1e293b; }
+    .sim-link-gold {
+      background: rgba(251, 203, 49, 0.16);
+      border-color: rgba(251, 203, 49, 0.5);
+      color: #fde68a;
+    }
     .sim-demo-bar {
       display: flex;
       flex-wrap: wrap;
@@ -96,7 +86,7 @@
       border-top: 1px solid #1e293b;
     }
     .sim-demo-btn {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 11px;
       border: 0;
       font-family: inherit;
@@ -141,20 +131,19 @@
       justify-content: center;
       gap: 6px;
     }
-    .sim-switch-btn.is-active {
-      background: #fbcb31;
-      color: #111827;
-    }
+    .sim-switch-btn.is-active { background: #fbcb31; color: #111827; }
     .sim-grid {
       display: grid;
       grid-template-columns: 406px minmax(0, 1fr);
       gap: 16px;
       align-items: start;
     }
+    .sim-grid > section { min-width: 0; max-width: 100%; }
     .pane-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       padding: 0 4px 8px;
       font-size: 12px;
@@ -168,6 +157,20 @@
       text-transform: none;
       color: #fbcb31;
     }
+    .channel-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0e1526;
+      border: 1px solid #1e293b;
+      border-radius: 13px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .channel-strip select { min-width: 0; max-width: 100%; width: 100%; text-overflow: ellipsis; }
     @media (max-width: 1023px) {
       .sim-mobile-switch { display: flex; }
       .sim-grid { grid-template-columns: 1fr; }
@@ -201,7 +204,7 @@
       color: #1A1A1A;
       border-radius: 22px;
       overflow: hidden;
-      min-height: 660px;
+      min-height: 670px;
       display: flex;
       flex-direction: column;
       font-size: 13.5px;
@@ -228,13 +231,7 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-    .pl-pill-live i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #1A9E52;
-      display: inline-block;
-    }
+    .pl-pill-live i { width: 7px; height: 7px; border-radius: 50%; background: #1A9E52; display: inline-block; }
     .pl-pill-step {
       font-size: 12px;
       font-weight: 800;
@@ -267,13 +264,7 @@
       color: inherit;
       padding: 0 3px;
     }
-    .pl-perks {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin: 10px 0 4px;
-      text-align: left;
-    }
+    .pl-perks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 4px; text-align: left; }
     .pl-perk {
       display: flex;
       align-items: center;
@@ -286,13 +277,7 @@
       font-weight: 700;
       color: #262626;
     }
-    .pl-stepper {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      padding: 10px 14px 12px;
-      gap: 2px;
-    }
+    .pl-stepper { display: flex; align-items: flex-start; justify-content: space-between; padding: 10px 14px 12px; gap: 2px; }
     .pl-step-node {
       display: flex;
       flex-direction: column;
@@ -325,33 +310,17 @@
       color: #1A1A1A;
       box-shadow: 0 0 0 4px rgba(251, 203, 49, 0.34);
     }
-    .pl-step-node.is-done .pl-step-circle {
-      background: #CC1C22;
-      border-color: #CC1C22;
-      color: #FFFFFF;
-    }
-    .pl-step-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: #7A7A7A;
-      text-align: center;
-      line-height: 1.1;
-    }
+    .pl-step-node.is-done .pl-step-circle { background: #CC1C22; border-color: #CC1C22; color: #FFFFFF; }
+    .pl-step-label { font-size: 12px; font-weight: 800; color: #7A7A7A; text-align: center; line-height: 1.1; }
     .pl-step-node.is-active .pl-step-label,
     .pl-step-node.is-done .pl-step-label { color: #1A1A1A; }
-    .pl-step-line {
-      flex: 1 1 auto;
-      height: 2px;
-      background: #E5C8C9;
-      margin-top: 17px;
-      border-radius: 2px;
-    }
+    .pl-step-line { flex: 1 1 auto; height: 2px; background: #E5C8C9; margin-top: 17px; border-radius: 2px; }
     .pl-step-line.is-done { background: #CC1C22; }
     .pl-card {
       background: #FFFFFF;
       border: 1px solid rgba(24, 24, 22, 0.08);
       border-radius: 20px;
-      margin: 0 12px 12px;
+      margin: 0 12px 10px;
       padding: 15px 14px;
       box-shadow: 0 10px 28px rgba(24, 24, 22, 0.06);
       flex: 1 1 auto;
@@ -364,13 +333,7 @@
       text-transform: uppercase;
       margin-bottom: 2px;
     }
-    .pl-card h3 {
-      margin: 0 0 4px;
-      font-family: 'Montserrat', 'Manrope', sans-serif;
-      font-size: 17px;
-      font-weight: 800;
-      color: #1A1A1A;
-    }
+    .pl-card h3 { margin: 0 0 4px; font-family: 'Montserrat', 'Manrope', sans-serif; font-size: 17px; font-weight: 800; color: #1A1A1A; }
     .pl-sub { margin: 0 0 12px; font-size: 12.5px; color: #5C5C5A; }
     .pl-field { margin-bottom: 10px; }
     .pl-label {
@@ -394,11 +357,7 @@
       font-family: inherit;
       outline: none;
     }
-    .pl-input:focus {
-      border-color: #CC1C22;
-      background: #FFFFFF;
-      box-shadow: 0 0 0 3px rgba(204, 28, 34, 0.12);
-    }
+    .pl-input:focus { border-color: #CC1C22; background: #FFFFFF; box-shadow: 0 0 0 3px rgba(204, 28, 34, 0.12); }
     .pl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .pl-choice {
       width: 100%;
@@ -431,6 +390,26 @@
       color: #FFFFFF;
     }
     .pl-choice.is-selected .pl-check { background: #CC1C22; border-color: #CC1C22; }
+    .pl-tag-urgent {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(204, 28, 34, 0.12);
+      color: #CC1C22;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .pl-tag-opening {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 11px;
+      font-weight: 800;
+    }
     .pl-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .pl-chip {
       padding: 6px 10px;
@@ -444,15 +423,7 @@
       cursor: pointer;
     }
     .pl-chip.is-selected { border-color: #CC1C22; background: #FFF6D3; color: #1A1A1A; }
-    .pl-stores-box {
-      max-height: 168px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-right: 2px;
-      margin-top: 6px;
-    }
+    .pl-stores-box { max-height: 176px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; margin-top: 6px; }
     .pl-btn-primary {
       width: 100%;
       padding: 11px 14px;
@@ -530,6 +501,16 @@
       gap: 4px;
     }
     .pl-upload.is-attached { border-color: #1A9E52; background: #F0FDF4; }
+    .pl-faq { margin: 0 12px 10px; display: flex; flex-direction: column; gap: 5px; }
+    .pl-faq details {
+      background: #FFFFFF;
+      border: 1px solid rgba(24, 24, 22, 0.08);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+    .pl-faq summary { font-weight: 800; color: #242422; cursor: pointer; }
+    .pl-faq p { margin: 6px 0 2px; color: #5C5C5A; line-height: 1.4; }
     .pl-footer {
       border-top: 3px solid transparent;
       border-image: linear-gradient(90deg, #FBCB31 0%, #CC1C22 100%) 1;
@@ -548,7 +529,7 @@
       border: 1px solid #1e293b;
       overflow: hidden;
       display: flex;
-      min-height: 680px;
+      min-height: 740px;
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.35);
       font-size: 13.5px;
     }
@@ -562,7 +543,7 @@
       flex-direction: column;
       gap: 5px;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 760px) {
       .hr-shell { flex-direction: column; }
       .hr-sidebar {
         width: 100%;
@@ -571,24 +552,11 @@
         border-bottom: 1px solid #1e293b;
         padding: 10px;
       }
-      .hr-nav-list {
-        display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        gap: 6px;
-        padding-bottom: 2px;
-      }
+      .hr-nav-list { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
       .hr-nav-grp, .hr-nav-sep, .hr-nav-minor { display: none !important; }
       .hr-nav-btn { flex: 0 0 auto; width: auto !important; }
     }
-    .hr-nav-grp {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #64748b;
-      padding: 8px 8px 2px;
-    }
+    .hr-nav-grp { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #64748b; padding: 8px 8px 2px; }
     .hr-nav-sep { height: 1px; background: rgba(148, 163, 184, 0.14); margin: 6px 4px; }
     .hr-nav-btn {
       width: 100%;
@@ -609,28 +577,20 @@
       transition: all 0.15s ease;
     }
     .hr-nav-btn:hover { background: rgba(51, 65, 85, 0.65); color: #ffffff; }
-    .hr-nav-btn.nav-kand {
-      background: rgba(204, 28, 34, 0.2);
-      border-color: rgba(248, 113, 113, 0.35);
-      color: #fecaca;
-    }
+    .hr-nav-btn.nav-today { background: rgba(180, 83, 9, 0.25); border-color: rgba(245, 158, 11, 0.35); color: #fde68a; }
+    .hr-nav-btn.nav-today.is-active { background: linear-gradient(135deg, rgba(180, 83, 9, 0.9), rgba(217, 119, 6, 0.85)); border-color: #fbbf24; color: #ffffff; }
+    .hr-nav-btn.nav-kand { background: rgba(204, 28, 34, 0.2); border-color: rgba(248, 113, 113, 0.35); color: #fecaca; }
     .hr-nav-btn.nav-kand.is-active {
       background: linear-gradient(135deg, rgba(204, 28, 34, 0.85), rgba(234, 88, 12, 0.72));
       border-color: rgba(251, 203, 49, 0.65);
       color: #ffffff;
       box-shadow: 0 6px 16px rgba(204, 28, 34, 0.28);
     }
-    .hr-nav-btn.nav-int {
-      background: rgba(13, 148, 136, 0.22);
-      border-color: rgba(45, 212, 191, 0.35);
-      color: #99f6e4;
-    }
-    .hr-nav-btn.nav-int.is-active {
-      background: linear-gradient(135deg, rgba(13, 148, 136, 0.82), rgba(14, 116, 144, 0.82));
-      border-color: rgba(94, 234, 212, 0.7);
-      color: #ffffff;
-    }
-    .hr-nav-btn.is-muted { opacity: 0.62; cursor: default; }
+    .hr-nav-btn.nav-int { background: rgba(13, 148, 136, 0.22); border-color: rgba(45, 212, 191, 0.35); color: #99f6e4; }
+    .hr-nav-btn.nav-int.is-active { background: linear-gradient(135deg, rgba(13, 148, 136, 0.82), rgba(14, 116, 144, 0.82)); border-color: rgba(94, 234, 212, 0.7); color: #ffffff; }
+    .hr-nav-btn.nav-sites { background: rgba(99, 102, 241, 0.22); border-color: rgba(129, 140, 248, 0.35); color: #c7d2fe; }
+    .hr-nav-btn.nav-sites.is-active { background: linear-gradient(135deg, rgba(79, 70, 229, 0.88), rgba(99, 102, 241, 0.88)); border-color: #a5b4fc; color: #ffffff; }
+    .hr-nav-btn.is-muted { opacity: 0.56; cursor: default; }
     .hr-badge-red {
       min-width: 22px;
       height: 22px;
@@ -667,6 +627,22 @@
       gap: 12px;
       background: radial-gradient(700px 260px at 85% 0%, rgba(59, 130, 246, 0.08), transparent 60%), #080d18;
     }
+    .hr-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .hr-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .hr-stat-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 13px;
+      padding: 9px 11px;
+    }
+    .hr-stat-num { font-size: 19px; font-weight: 900; color: #fff; line-height: 1.15; }
+    .hr-stat-lbl { font-size: 12px; color: #94a3b8; margin-top: 2px; }
     .hr-card {
       background: #0f172a;
       border: 1px solid #1e293b;
@@ -679,6 +655,7 @@
       box-shadow: 0 0 0 2px rgba(251, 203, 49, 0.28), 0 12px 28px rgba(0, 0, 0, 0.35);
       animation: hrPulse 1.4s ease-out 1;
     }
+    .hr-card.is-overdue { border-color: rgba(245, 158, 11, 0.65); }
     @keyframes hrPulse {
       0% { transform: scale(0.985); box-shadow: 0 0 0 6px rgba(251, 203, 49, 0.55); }
       100% { transform: scale(1); box-shadow: 0 0 0 2px rgba(251, 203, 49, 0.28); }
@@ -714,23 +691,9 @@
       gap: 5px;
     }
     .hr-btn:hover { background: #293548; }
-    .hr-btn-claim {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      border-color: #fbbf24;
-      color: #111827;
-      font-weight: 800;
-    }
-    .hr-btn-move {
-      background: linear-gradient(135deg, #059669, #10b981);
-      border-color: #34d399;
-      color: #022c22;
-      font-weight: 800;
-    }
-    .hr-btn-danger {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(248, 113, 113, 0.4);
-      color: #fecaca;
-    }
+    .hr-btn-claim { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fbbf24; color: #111827; font-weight: 800; }
+    .hr-btn-move { background: linear-gradient(135deg, #059669, #10b981); border-color: #34d399; color: #022c22; font-weight: 800; }
+    .hr-btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.4); color: #fecaca; }
     .hr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .hr-table th {
       text-align: left;
@@ -741,11 +704,7 @@
       padding: 8px 10px;
       border-bottom: 1px solid #1e293b;
     }
-    .hr-table td {
-      padding: 10px;
-      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
-      vertical-align: middle;
-    }
+    .hr-table td { padding: 10px; border-bottom: 1px solid rgba(30, 41, 59, 0.7); vertical-align: middle; }
     .hr-select {
       background: #111827;
       color: #f1f5f9;
@@ -773,26 +732,54 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(2, 6, 23, 0.76);
+      background: rgba(2, 6, 23, 0.78);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .sim-modal-backdrop[hidden] { display: none !important; }
     .sim-modal-box {
       background: #0f172a;
       color: #f1f5f9;
       border: 1px solid #334155;
       border-radius: 18px;
-      max-width: 440px;
+      max-width: 560px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
+    .sim-textarea {
+      width: 100%;
+      background: #0b1120;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 8px;
+    }
+    .site-mini {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 13px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .site-mini.is-urgent { border-color: rgba(248, 113, 113, 0.55); background: rgba(127, 29, 29, 0.16); }
   </style>
 </head>
 <body>
@@ -801,14 +788,15 @@
       <div class="sim-header-top">
         <div>
           <div class="sim-title-row">
-            <span class="sim-tag">Симулация на живо · София</span>
-            <h1 class="sim-h1">Как кандидатства човекът → как излиза в HR „Кандидатури“</h1>
+            <span class="sim-tag">Пълен работен шаблон · София</span>
+            <h1 class="sim-h1">Кандидатстване (/karieri/) → Pizza Lab HR (Днес · Кандидатури · Интервюта · Обекти)</h1>
           </div>
           <p class="sim-desc">
-            Попълни формата отляво (или пусни готов сценарий) и гледай как кандидатурата влиза веднага в Pizza Lab HR отдясно, разпределя се по отговорен HR профил и се прехвърля с 1 клик в „Хора за интервю“.
+            Цъкай спокойно навсякъде: пробвай 4-те стъпки отляво, сменяй HR профили, тествай „Търсим спешно“ в Обекти, отвори готов Viber шаблон, прехвърли в „Хора за интервю“ и виж QR/Open Graph материалите.
           </p>
         </div>
         <div class="sim-top-links">
+          <button type="button" id="openAssetsModalBtn" class="sim-link sim-link-gold">📲 QR, A4 плакат & Open Graph</button>
           <a class="sim-link" href="../karieri/">Чиста форма (/karieri/)</a>
           <a class="sim-link" href="../">Студио</a>
         </div>
@@ -817,25 +805,37 @@
       <div class="sim-mobile-switch">
         <button type="button" id="paneBtnCandidate" class="sim-switch-btn is-active">1. Кандидат (/karieri/)</button>
         <button type="button" id="paneBtnHr" class="sim-switch-btn">
-          <span>2. HR „Кандидатури“</span>
-          <span id="mobilePaneBadge" class="hr-badge-red">2</span>
+          <span>2. Pizza Lab HR</span>
+          <span id="mobilePaneBadge" class="hr-badge-red">3</span>
         </button>
       </div>
 
       <div class="sim-demo-bar">
-        <span style="font-size:12px;font-weight:700;color:#94a3b8;">Бърза симулация:</span>
+        <span style="font-size:12px;font-weight:700;color:#94a3b8;">Бързи тестове:</span>
         <button type="button" data-demo="normal" class="sim-demo-btn sim-demo-green">▶ 1. Кандидат за Парадайс (директен HR)</button>
         <button type="button" data-demo="shared" class="sim-demo-btn sim-demo-amber">▶ 2. „Без значение“ в София (споделена → Поеми)</button>
-        <button type="button" data-demo="flagged" class="sim-demo-btn sim-demo-red">▶ 3. Рисков кандидат (17 г. + Отхвърлен преди)</button>
-        <button type="button" id="resetSimBtn" class="sim-demo-btn sim-demo-reset">↺ Нулирай</button>
+        <button type="button" data-demo="flagged" class="sim-demo-btn sim-demo-red">▶ 3. Рисков (17 г. + Отхвърлен преди)</button>
+        <button type="button" id="resetSimBtn" class="sim-demo-btn sim-demo-reset">↺ Нулирай шаблона</button>
       </div>
     </header>
 
     <div class="sim-grid">
+      <!-- LEFT: Candidate Phone -->
       <section id="paneCandidate" aria-label="Екран на кандидата">
         <div class="pane-head">
           <span>Екран 1 · Телефон на кандидата (<code>/karieri/</code>)</span>
           <span id="demoStatusTag" style="color:#fbcb31;" hidden>Авто-попълване…</span>
+        </div>
+        <div class="channel-strip">
+          <label for="simChannelSel" style="color:#94a3b8;font-weight:700;white-space:nowrap;">Входен канал:</label>
+          <select id="simChannelSel" class="hr-select" style="flex:1 1 auto;padding:5px 8px;font-size:12px;">
+            <option value="plakat">Плакат в обект (универсален QR)</option>
+            <option value="ig">Instagram / TikTok (?s=ig)</option>
+            <option value="fb">Facebook реклама (?s=fb)</option>
+            <option value="kutiq">Стикер на кутия за пица (?s=kutiq)</option>
+            <option value="lab11">Плакат конкретно за Парадайс (?s=lab11)</option>
+            <option value="priqtel">Препоръка от колега (?s=priqtel&ref=Иван)</option>
+          </select>
         </div>
         <div class="phone-frame">
           <div class="phone-notch"></div>
@@ -843,29 +843,29 @@
         </div>
       </section>
 
+      <!-- RIGHT: Full Pizza Lab HR Template -->
       <section id="paneHr" class="pane-hidden-mobile" aria-label="Екран на Pizza Lab HR">
         <div class="pane-head">
-          <span>Екран 2 · Pizza Lab HR (<code>hr.php</code> → секция „Кандидатури“)</span>
-          <span style="text-transform:none;font-weight:600;">Смени профила вътре за филтър по обекти</span>
+          <span>Екран 2 · Pizza Lab HR (<code>hr.php</code> — всички свързани секции)</span>
+          <span style="text-transform:none;font-weight:600;">Кликай Днес · Кандидатури · Интервюта · Обекти</span>
         </div>
         <div class="hr-shell" id="hrRoot"></div>
       </section>
     </div>
   </div>
 
-  <div id="filePreviewModal" class="sim-modal-backdrop" hidden>
+  <!-- Generic Interactive Modal (Files / Viber Template / Interview Schedule / QR & OG Assets) -->
+  <div id="simModal" class="sim-modal-backdrop" hidden>
     <div class="sim-modal-box">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <h3 id="fileModalTitle" style="margin:0;font-size:15px;font-weight:800;">Защитен файл</h3>
-        <button type="button" id="closeFileModalBtn" class="hr-btn" style="padding:4px 9px;">✕</button>
+        <h3 id="simModalTitle" style="margin:0;font-size:15.5px;font-weight:800;">Преглед</h3>
+        <button type="button" id="closeSimModalBtn" class="hr-btn" style="padding:4px 9px;">✕</button>
       </div>
-      <div id="fileModalBody" style="font-size:12.5px;color:#cbd5e1;"></div>
-      <div style="font-size:12px;color:#a7f3d0;background:rgba(6,78,59,0.45);border:1px solid rgba(16,185,129,0.4);border-radius:11px;padding:9px 11px;">
-        🔒 Файлът стои в защитена папка <code>hr_uploads/qr_apply/</code> и се отваря само през логната HR / Admin сесия (<code>api.php?qr_file=...</code>).
-      </div>
+      <div id="simModalBody" style="font-size:13px;color:#cbd5e1;display:flex;flex-direction:column;gap:10px;"></div>
     </div>
   </div>
 
+  <script src="../qr.js"></script>
   <script>
   (function () {
     "use strict";
@@ -876,26 +876,49 @@
       { username: "hr_sofia_east", fullName: "HR София – Изток и Юг", shortLabel: "HR София – Изток и Юг (7 обекта)", role: "hr" }
     ];
 
-    const SOFIA_STORES = [
-      { id: "Lab01-Мол София", label: "Мол София", addr: "бул. Ал. Стамболийски 101", hr: "hr_sofia_west" },
-      { id: "Lab02-Дъ Мол", label: "The Mall", addr: "бул. Цариградско шосе 115з", hr: "hr_sofia_east" },
-      { id: "Lab03-Ринг Мол", label: "Ринг Мол", addr: "Околовръстен път 214", hr: "hr_sofia_east" },
-      { id: "Lab05-Графа", label: "Графа", addr: "ул. Граф Игнатиев", hr: "hr_sofia_west" },
-      { id: "Lab06-Мол България", label: "Мол България", addr: "бул. България 69", hr: "hr_sofia_west" },
-      { id: "Lab11-Парадайс", label: "Парадайс Център", addr: "бул. Черни връх 100", hr: "hr_sofia_east" },
-      { id: "Lab12-Бизнес Парк", label: "Бизнес Парк", addr: "ж.к. Младост 4", hr: "hr_sofia_east" },
-      { id: "Lab13-Парк Център", label: "Парк Център", addr: "бул. Арсеналски 2", hr: "hr_sofia_west" },
-      { id: "Lab14-Кауфланд Бъкстон", label: "Кауфланд Бъкстон", addr: "ул. Тодор Каблешков 3", hr: "hr_sofia_west" },
-      { id: "Lab15-Кауфланд Люлин 3", label: "Кауфланд Люлин 3", addr: "бул. Царица Йоанна 97", hr: "hr_sofia_west" },
-      { id: "Lab16-Студентски Град", label: "Студентски град", addr: "Студентски град", hr: "hr_sofia_east" },
-      { id: "Lab17-Централни Хали", label: "Централни хали", addr: "бул. Мария Луиза 25", hr: "hr_sofia_west" },
-      { id: "Lab18-Уест Мол", label: "Уест Мол", addr: "бул. Царица Йоанна 15", hr: "hr_sofia_west" },
-      { id: "Lab21-Кауфланд Изгрев", label: "Кауфланд Изгрев", addr: "ул. Д-р Любен Русев 2", hr: "hr_sofia_east" },
-      { id: "Lab23-Витошка", label: "Витошка", addr: "бул. Витоша 14", hr: "hr_sofia_west" },
-      { id: "Lab24-Холидей Парк", label: "Холидей Парк", addr: "бул. Никола Мушанов 149", hr: "hr_sofia_west" },
-      { id: "Lab25-Хаджи Димитър", label: "Хаджи Димитър", addr: "ж.к. Хаджи Димитър", hr: "hr_sofia_east" },
-      { id: "Lab26-Овча купел", label: "Овча купел", addr: "ул. Любляна 46", hr: "hr_sofia_west" }
-    ];
+    const SOFIA_KEYWORDS = {
+      "01": "зона б5 опълченска център мол софия",
+      "02": "младост 1 дружба полигона цариградско the mall дъ мол",
+      "03": "симеоново драгалевци малинова долина икеа ринг мол",
+      "05": "център попа графа ндк славейков",
+      "06": "бъкстон манастирски ливади борово българия мол",
+      "11": "лозенец хладилника витоша метро черни връх парадайс",
+      "12": "младост 4 младост метро бизнес парк",
+      "13": "лозенец европейски съюз хемус ндк парк център",
+      "14": "бъкстон борово красно село каблешков",
+      "15": "люлин люлин 3 западен парк метро люлин",
+      "16": "студентски град унсс ту нса дървеница",
+      "17": "център сердика метро сердика хали мария луиза",
+      "18": "люлин метро люлин западен парк уест мол",
+      "21": "изгрев изток дианабад гм димитров",
+      "23": "център витошка ндк сердика солунска",
+      "24": "красна поляна овча купел западен парк холидей парк",
+      "25": "хаджи димитър подуяне сухата река",
+      "26": "овча купел нбу горна баня любляна"
+    };
+
+    function initialStores() {
+      return [
+        { id: "Lab01-Мол София", code: "01", label: "Мол София", addr: "бул. Ал. Стамболийски 101", hr: "hr_sofia_west", status: "active", urgent: true, distKm: 1.9 },
+        { id: "Lab02-Дъ Мол", code: "02", label: "The Mall", addr: "бул. Цариградско шосе 115з", hr: "hr_sofia_east", status: "active", urgent: false, distKm: 4.8 },
+        { id: "Lab03-Ринг Мол", code: "03", label: "Ринг Мол", addr: "Околовръстен път 214", hr: "hr_sofia_east", status: "active", urgent: false, distKm: 6.2 },
+        { id: "Lab05-Графа", code: "05", label: "Графа", addr: "ул. Граф Игнатиев", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 1.1 },
+        { id: "Lab06-Мол България", code: "06", label: "Мол България", addr: "бул. България 69", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 3.5 },
+        { id: "Lab11-Парадайс", code: "11", label: "Парадайс Център", addr: "бул. Черни връх 100", hr: "hr_sofia_east", status: "active", urgent: true, distKm: 0.7 },
+        { id: "Lab12-Бизнес Парк", code: "12", label: "Бизнес Парк", addr: "ж.к. Младост 4", hr: "hr_sofia_east", status: "active", urgent: false, distKm: 7.4 },
+        { id: "Lab13-Парк Център", code: "13", label: "Парк Център", addr: "бул. Арсеналски 2", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 1.4 },
+        { id: "Lab14-Кауфланд Бъкстон", code: "14", label: "Кауфланд Бъкстон", addr: "ул. Тодор Каблешков 3", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 4.1 },
+        { id: "Lab15-Кауфланд Люлин 3", code: "15", label: "Кауфланд Люлин 3", addr: "бул. Царица Йоанна 97", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 6.8 },
+        { id: "Lab16-Студентски Град", code: "16", label: "Студентски град", addr: "Студентски град", hr: "hr_sofia_east", status: "active", urgent: false, distKm: 3.9 },
+        { id: "Lab17-Централни Хали", code: "17", label: "Централни хали", addr: "бул. Мария Луиза 25", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 1.6 },
+        { id: "Lab18-Уест Мол", code: "18", label: "Уест Мол", addr: "бул. Царица Йоанна 15", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 5.5 },
+        { id: "Lab21-Кауфланд Изгрев", code: "21", label: "Кауфланд Изгрев", addr: "ул. Д-р Любен Русев 2", hr: "hr_sofia_east", status: "active", urgent: false, distKm: 3.2 },
+        { id: "Lab23-Витошка", code: "23", label: "Витошка", addr: "бул. Витоша 14", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 1.2 },
+        { id: "Lab24-Холидей Парк", code: "24", label: "Холидей Парк", addr: "бул. Никола Мушанов 149", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 4.9 },
+        { id: "Lab25-Хаджи Димитър", code: "25", label: "Хаджи Димитър", addr: "ж.к. Хаджи Димитър", hr: "hr_sofia_east", status: "active", urgent: false, distKm: 4.3 },
+        { id: "Lab26-Овча купел", code: "26", label: "Овча купел", addr: "ул. Любляна 46", hr: "hr_sofia_west", status: "active", urgent: false, distKm: 5.8 }
+      ];
+    }
 
     const PRIOR_HR_RECORDS = [
       { phone: "0888111222", kind: "rejected", label: "Отбелязан „Неподходящ“ преди", detail: "Lab11-Парадайс (18.11.2026): Не се яви на интервю два пъти" },
@@ -931,13 +954,19 @@
       { id: "kitchen", label: "Кухня / Пицария", sub: "Опит с храна, заготовка или пици" },
       { id: "lead", label: "Ръководен опит", sub: "Отговорник смяна или управител" }
     ];
-    const SOURCES = ["Плакат в обект", "Instagram / TikTok", "Facebook", "Приятел / колега", "Флаер / реклама"];
+    const SOURCES = ["Плакат в обект", "Instagram / TikTok", "Facebook", "Стикер кутия за пица", "Приятел / колега", "Флаер / реклама"];
 
     function normPhone(p) {
       let d = String(p || "").replace(/\D/g, "");
       if (d.startsWith("00359")) d = "0" + d.slice(5);
       else if (d.startsWith("359") && d.length >= 11) d = "0" + d.slice(3);
       return d;
+    }
+    function formatPhone(raw) {
+      const d = String(raw || "").replace(/\D/g, "").slice(0, 10);
+      if (d.length <= 4) return d;
+      if (d.length <= 7) return d.slice(0, 4) + " " + d.slice(4);
+      return d.slice(0, 4) + " " + d.slice(4, 7) + " " + d.slice(7);
     }
     function esc(s) {
       return String(s == null ? "" : s)
@@ -951,32 +980,41 @@
     function emptyForm() {
       return {
         name: "", phone: "", age: "", email: "",
-        anyStore: false, stores: [], storeSearch: "",
+        anyStore: false, stores: [], storeSearch: "", nearMeOn: false,
         position: "insider", workload: "8h", shift: "rotate", startWhen: "now",
         experience: "none", photoName: "", cvName: "", note: "", referral: "",
-        source: "Плакат в обект", gdpr: false
+        source: "Плакат в обект", trackingCode: "plakat", gdpr: false
       };
     }
 
     function initialApplications() {
       return [
         {
-          id: "PL-4108", createdLabel: "преди 18 мин.", isFresh: false, inboxStatus: "new",
+          id: "PL-4108", createdLabel: "преди 18 мин.", hoursAgo: 0.3, isFresh: false, inboxStatus: "new",
           name: "Мария Николова", phone: "0884 712 309", age: 21, email: "maria.n@mail.bg",
           anyStore: false, stores: ["Lab06-Мол България"],
           positionLabel: "Инсайдър (пицар / каса)", workloadLabel: "6 часа", shiftLabel: "Вечерни", startLabel: "Веднага",
           experienceLabel: "Обслужване / Каса", note: "Студентка съм в УНСС, удобни са ми следобедни смени.",
-          referral: "", source: "Плакат в обект", photoName: "", cvName: "Maria_Nikolova_CV.pdf", warnings: [],
+          referral: "", source: "Плакат в обект", trackingCode: "plakat", photoName: "", cvName: "Maria_Nikolova_CV.pdf", warnings: [],
           routing: { mode: "direct", visibleToHrs: ["hr_sofia_west"], claimedBy: "hr_sofia_west", needsClaim: false, reason: "Директно към отговорния HR за Lab06-Мол България" }
         },
         {
-          id: "PL-4104", createdLabel: "преди 1 час", isFresh: false, inboxStatus: "new",
+          id: "PL-4104", createdLabel: "преди 2 часа", hoursAgo: 2, isFresh: false, inboxStatus: "new",
           name: "Калоян Петров", phone: "0895 604 881", age: 26, email: "",
           anyStore: true, stores: [],
           positionLabel: "Отговорник / Управител", workloadLabel: "8 часа", shiftLabel: "Редуване", startLabel: "До 1 седмица",
           experienceLabel: "Ръководен опит", note: "3 години опит като отговорник смяна в бързо хранене.",
-          referral: "Иван от Графа", source: "Instagram / TikTok", photoName: "kaloyan_photo.jpg", cvName: "Kaloyan_Petrov_CV.pdf", warnings: [],
-          routing: { mode: "shared", visibleToHrs: ["hr_sofia_west", "hr_sofia_east"], claimedBy: null, needsClaim: true, reason: "Избрал „Без значение“ в София — вижда се при двамата HR с бутон „Поеми“, за да не звънят двама души" }
+          referral: "Иван от Графа", source: "Instagram / TikTok", trackingCode: "ig", photoName: "kaloyan_photo.jpg", cvName: "Kaloyan_Petrov_CV.pdf", warnings: [],
+          routing: { mode: "shared", visibleToHrs: ["hr_sofia_west", "hr_sofia_east"], claimedBy: null, needsClaim: true, reason: "Избрал „Без значение“ в София — чака поемане от един от двамата HR" }
+        },
+        {
+          id: "PL-4097", createdLabel: "преди 27 часа", hoursAgo: 27, isFresh: false, inboxStatus: "new",
+          name: "Даниел Стоев", phone: "0878 310 554", age: 20, email: "",
+          anyStore: false, stores: ["Lab12-Бизнес Парк"],
+          positionLabel: "Инсайдър (пицар / каса)", workloadLabel: "8 часа", shiftLabel: "Сутрешни", startLabel: "Веднага",
+          experienceLabel: "Без опит", note: "Живея в Младост 4, мога да започна веднага.",
+          referral: "", source: "Стикер кутия за пица", trackingCode: "kutiq", photoName: "", cvName: "", warnings: [],
+          routing: { mode: "direct", visibleToHrs: ["hr_sofia_east"], claimedBy: "hr_sofia_east", needsClaim: false, reason: "Директно към отговорния HR за Lab12-Бизнес Парк" }
         }
       ];
     }
@@ -985,7 +1023,7 @@
       return [
         {
           id: "INT-901", name: "Виктория Георгиева", site: "Lab01-Мол София", phone: "0888 111 001",
-          status: "За интервю", source: "Ръчно добавен",
+          status: "За интервю", scheduled: "", source: "Ръчно добавен",
           notes: "Позиция: Инсайдър | Договор: 8 часа | Опит: Кухня / Пицария", isQr: false, isFresh: false
         }
       ];
@@ -995,8 +1033,16 @@
       step: 1, form: emptyForm(), error: "", submittedApp: null,
       mobilePane: "candidate", hrView: "kandidaturi", hrProfile: "admin",
       hrFilter: "new", hrSearch: "", rejectingId: null, reassigningId: null,
-      toast: null, applications: initialApplications(), interviews: initialInterviews(), demoTimer: null
+      toast: null, stores: initialStores(), applications: initialApplications(), interviews: initialInterviews(),
+      demoTimer: null
     };
+
+    function matchesStoreQuery(s, q) {
+      if (!q) return true;
+      const kw = SOFIA_KEYWORDS[s.code] || "";
+      const hay = (s.label + " " + s.addr + " " + s.id + " " + kw).toLowerCase();
+      return q.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
+    }
 
     function routeForForm(form) {
       if (form.anyStore || !form.stores.length) {
@@ -1007,7 +1053,7 @@
       }
       const hrSet = new Set();
       form.stores.forEach(id => {
-        const st = SOFIA_STORES.find(x => x.id === id);
+        const st = state.stores.find(x => x.id === id);
         if (st && st.hr) hrSet.add(st.hr);
       });
       const hrs = Array.from(hrSet);
@@ -1018,8 +1064,8 @@
         };
       }
       return {
-        mode: "shared", visibleToHrs: hrs, claimedBy: null, needsClaim: true,
-        reason: "Избраните обекти попадат при " + hrs.length + " HR профила — чака поемане"
+        mode: "shared", visibleToHrs: hrs.length ? hrs : ["hr_sofia_west", "hr_sofia_east"], claimedBy: null, needsClaim: true,
+        reason: "Избраните обекти попадат при различни HR профили — чака поемане"
       };
     }
 
@@ -1072,6 +1118,15 @@
       }
     }
 
+    function openModal(title, bodyHtml) {
+      document.getElementById("simModalTitle").textContent = title;
+      document.getElementById("simModalBody").innerHTML = bodyHtml;
+      document.getElementById("simModal").hidden = false;
+    }
+    function closeModal() {
+      document.getElementById("simModal").hidden = true;
+    }
+
     function pizzaLogoSvg() {
       return '<svg width="88" height="24" viewBox="0 0 118 32" aria-label="PizzaLab">' +
         '<circle cx="16" cy="16" r="13.5" fill="none" stroke="#FBCB31" stroke-width="2.6"/>' +
@@ -1110,11 +1165,12 @@
             '<div style="width:52px;height:52px;margin:6px auto 10px;border-radius:50%;background:#E6F7EE;color:#1A9E52;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;">✓</div>' +
             '<div class="pl-step-kicker" style="color:#1A9E52;">Кандидатурата е изпратена</div>' +
             '<h3>Благодарим ти, ' + esc(a.name.split(" ")[0]) + '!</h3>' +
-            '<p class="pl-sub">Заявка <strong>' + esc(a.id) + '</strong> вече влезе в Pizza Lab HR. Ще се свържем с теб по телефон до 1–2 работни дни.</p>' +
+            '<p class="pl-sub">Заявка <strong>' + esc(a.id) + '</strong> вече влезе в Pizza Lab HR. Ще се свържем с теб по телефон до 24–48 часа.</p>' +
             '<div style="text-align:left;background:#F7F7F5;border:1px solid #E5E3DD;border-radius:14px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;">' +
               '<div><strong>Обект:</strong> ' + esc(a.anyStore ? "Без значение (София)" : a.stores.join(", ")) + '</div>' +
               '<div><strong>Позиция:</strong> ' + esc(a.positionLabel) + '</div>' +
               '<div><strong>График:</strong> ' + esc(a.workloadLabel + " · " + a.shiftLabel) + '</div>' +
+              '<div><strong>Канал:</strong> ' + esc(a.source) + ' (<code>?s=' + esc(a.trackingCode) + '</code>)</div>' +
             '</div>' +
             '<div class="pl-actions" style="flex-direction:column;">' +
               '<button type="button" class="pl-btn-submit" data-action="jump-hr">Виж как се появи в HR „Кандидатури“ →</button>' +
@@ -1125,7 +1181,7 @@
         if (state.step === 1) {
           html +=
             '<div class="pl-hero">' +
-              '<span class="pl-eyebrow">18 ОБЕКТА В СОФИЯ · ПОД 2 МИН.</span>' +
+              '<span class="pl-eyebrow">' + state.stores.length + ' ОБЕКТА В СОФИЯ · ПОД 2 МИН.</span>' +
               '<h2>Стани част от екипа на <mark>PizzaLab</mark></h2>' +
               '<div class="pl-perks">' +
                 '<div class="pl-perk">🍕 Безплатна консумация</div>' +
@@ -1167,20 +1223,35 @@
             '<div class="pl-actions"><button type="button" class="pl-btn-primary" data-next="2">Продължи →</button></div>';
         } else if (state.step === 2) {
           const q = (f.storeSearch || "").trim().toLowerCase();
-          const filtered = SOFIA_STORES.filter(s => !q || s.label.toLowerCase().includes(q) || s.addr.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+          let filtered = state.stores.filter(s => matchesStoreQuery(s, q));
+          if (f.nearMeOn) {
+            filtered = filtered.slice().sort((a, b) => (a.distKm || 9) - (b.distKm || 9));
+          } else {
+            filtered = filtered.slice().sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
+          }
           html +=
             '<div class="pl-step-kicker">Стъпка 2 от 4</div>' +
             '<h3>Обект в София и смени</h3>' +
-            '<p class="pl-sub">Избери удобен обект в София (или остави „Без значение“).</p>' +
+            '<p class="pl-sub">Избери удобен обект (или търси по квартал: Младост, Лозенец, Люлин…).</p>' +
             '<div class="pl-field"><button type="button" class="pl-choice ' + (f.anyStore ? "is-selected" : "") + '" data-toggle-any="1">' +
               '<div><strong>Без значение — всеки обект в София</strong><div style="font-size:12px;color:#5C5C5A;">Ще ти предложим най-близкия свободен</div></div>' +
               '<span class="pl-check">' + (f.anyStore ? "✓" : "") + '</span></button></div>';
           if (!f.anyStore) {
-            html += '<div class="pl-field"><input class="pl-input" data-field="storeSearch" value="' + esc(f.storeSearch) + '" placeholder="Търси обект (напр. Парадайс)…" /><div class="pl-stores-box">';
+            html +=
+              '<div class="pl-field">' +
+                '<div style="display:flex;gap:6px;margin-bottom:6px;">' +
+                  '<input class="pl-input" style="flex:1 1 auto;" data-field="storeSearch" value="' + esc(f.storeSearch) + '" placeholder="Квартал или мол (напр. Младост)…" />' +
+                  '<button type="button" class="pl-chip ' + (f.nearMeOn ? "is-selected" : "") + '" style="white-space:nowrap;flex:0 0 auto;" data-toggle-near="1" title="Подреди по разстояние">📍 Близо</button>' +
+                '</div>' +
+                '<div class="pl-stores-box">';
             filtered.forEach(s => {
               const sel = f.stores.includes(s.id);
               html += '<button type="button" class="pl-choice ' + (sel ? "is-selected" : "") + '" data-store="' + esc(s.id) + '">' +
-                '<div><strong>' + esc(s.label) + '</strong><div style="font-size:12px;color:#5C5C5A;">' + esc(s.addr) + '</div></div>' +
+                '<div><strong>' + esc(s.label) + '</strong>' +
+                  (s.urgent ? '<span class="pl-tag-urgent">🔥 Търсим спешно</span>' : '') +
+                  (s.status === "opening" ? '<span class="pl-tag-opening">Скоро отваря</span>' : '') +
+                  '<div style="font-size:12px;color:#5C5C5A;">' + esc(s.addr) + (f.nearMeOn ? (' · ~' + s.distKm + ' км') : '') + '</div>' +
+                '</div>' +
                 '<span class="pl-check">' + (sel ? "✓" : "") + '</span></button>';
             });
             html += '</div></div>';
@@ -1207,8 +1278,8 @@
             '<div class="pl-field"><label class="pl-label">Предишен опит</label><div style="display:flex;flex-direction:column;gap:6px;">' +
               EXPERIENCES.map(ex => '<button type="button" class="pl-choice ' + (f.experience === ex.id ? "is-selected" : "") + '" data-pick="experience:' + ex.id + '"><div><strong>' + esc(ex.label) + '</strong><div style="font-size:12px;color:#5C5C5A;">' + esc(ex.sub) + '</div></div><span class="pl-check">' + (f.experience === ex.id ? "✓" : "") + '</span></button>').join("") +
             '</div></div>' +
-            '<div class="pl-field"><label class="pl-label">Снимка и/или CV <span>по избор, до 5 MB</span></label><div class="pl-grid-2">' +
-              '<button type="button" class="pl-upload ' + (f.photoName ? "is-attached" : "") + '" data-attach="photo"><span style="font-size:18px;">📷</span><strong style="font-size:12.5px;">' + (f.photoName ? esc(f.photoName) : "Качи снимка") + '</strong><span style="font-size:12px;color:#5C5C5A;">' + (f.photoName ? "Прикачена ✓" : "Кликни за тест") + '</span></button>' +
+            '<div class="pl-field"><label class="pl-label">Снимка и/или CV <span>по избор · авто-компресия</span></label><div class="pl-grid-2">' +
+              '<button type="button" class="pl-upload ' + (f.photoName ? "is-attached" : "") + '" data-attach="photo"><span style="font-size:18px;">📷</span><strong style="font-size:12.5px;">' + (f.photoName ? esc(f.photoName) : "Качи снимка") + '</strong><span style="font-size:12px;color:#5C5C5A;">' + (f.photoName ? "198 KB (оптимизирана) ✓" : "Кликни за тест") + '</span></button>' +
               '<button type="button" class="pl-upload ' + (f.cvName ? "is-attached" : "") + '" data-attach="cv"><span style="font-size:18px;">📄</span><strong style="font-size:12.5px;">' + (f.cvName ? esc(f.cvName) : "Качи CV") + '</strong><span style="font-size:12px;color:#5C5C5A;">' + (f.cvName ? "Прикачено ✓" : "Кликни за тест") + '</span></button>' +
             '</div></div>' +
             '<div class="pl-field"><label class="pl-label">Разкажи ни накратко <span>по избор</span></label><textarea class="pl-input" rows="2" data-field="note" placeholder="Напр. свободен съм следобед и уикендите…">' + esc(f.note) + '</textarea></div>' +
@@ -1233,7 +1304,7 @@
               '<div><strong>Опит:</strong> ' + esc(exL) + '</div>' +
               (f.photoName || f.cvName ? '<div><strong>Файлове:</strong> ' + esc([f.photoName, f.cvName].filter(Boolean).join(", ")) + '</div>' : '') +
             '</div>' +
-            '<div class="pl-field"><label class="pl-label">Откъде разбра за нас?</label><select class="pl-input" data-field="source">' +
+            '<div class="pl-field"><label class="pl-label">Откъде разбра за нас? <span>авто: ?s=' + esc(f.trackingCode) + '</span></label><select class="pl-input" data-field="source">' +
               SOURCES.map(s => '<option value="' + esc(s) + '"' + (f.source === s ? " selected" : "") + '>' + esc(s) + '</option>').join("") +
             '</select></div>' +
             '<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#333;cursor:pointer;margin-bottom:8px;">' +
@@ -1243,6 +1314,16 @@
             '<div class="pl-actions"><button type="button" class="pl-btn-secondary" data-go="3">← Назад</button><button type="button" class="pl-btn-submit" data-action="submit">Изпрати кандидатурата →</button></div>';
         }
         html += '</div>';
+
+        // Collapsible FAQ preview under Step 1
+        if (state.step === 1) {
+          html +=
+            '<div class="pl-faq">' +
+              '<details><summary>Трябва ли ми предишен опит?</summary><p>Не — обучаваме те от нулата на място с ментор и обучението е платено.</p></details>' +
+              '<details><summary>Мога ли да работя, докато уча?</summary><p>Да, предлагаме смени по 4, 6 или 8 часа, както и само уикенди.</p></details>' +
+              '<details><summary>Кога ще ми се обадите?</summary><p>HR екипът се свързва с теб по телефон или Viber до 24–48 часа.</p></details>' +
+            '</div>';
+        }
       }
 
       html += '<div class="pl-footer">📞 <strong>0700 42 888</strong> &nbsp;·&nbsp; ✉️ <strong>help@pizzalab.bg</strong></div>';
@@ -1257,6 +1338,7 @@
     }
 
     function renderAppCard(app) {
+      const isOverdue = app.inboxStatus === "new" && (app.hoursAgo || 0) >= 24;
       const statusBadge =
         app.inboxStatus === "moved"
           ? '<span class="hr-pill hr-pill-ok">✓ Прехвърлен в Интервюта</span>'
@@ -1271,7 +1353,7 @@
         : ('👥 Споделена между: <strong style="color:#fde68a;">' + app.routing.visibleToHrs.map(hrName).map(esc).join(" и ") + '</strong>');
 
       let html =
-        '<article class="hr-card ' + (app.isFresh ? "is-fresh" : "") + '" data-app-id="' + esc(app.id) + '">' +
+        '<article class="hr-card ' + (app.isFresh ? "is-fresh" : (isOverdue ? "is-overdue" : "")) + '" data-app-id="' + esc(app.id) + '">' +
           '<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
             '<div>' +
               '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
@@ -1279,8 +1361,9 @@
                 '<span class="hr-pill">' + esc(app.age) + ' г.</span>' +
                 '<span style="font-size:12px;color:#38bdf8;font-weight:700;">' + esc(app.phone) + '</span>' +
                 (app.isFresh ? '<span class="hr-pill" style="background:#FBCB31;color:#111827;border-color:#FBCB31;font-weight:800;">НОВА · ТОКУ-ЩО</span>' : '') +
+                (isOverdue ? '<span class="hr-pill hr-pill-warn">⏰ Над 24 ч. без реакция</span>' : '') +
               '</div>' +
-              '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + esc(app.id) + ' · ' + esc(app.createdLabel) + ' · Източник: QR (' + esc(app.source) + ')</div>' +
+              '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + esc(app.id) + ' · ' + esc(app.createdLabel) + ' · Канал: ' + esc(app.source) + (app.trackingCode ? (' (<code>?s=' + esc(app.trackingCode) + '</code>)') : '') + '</div>' +
             '</div>' + statusBadge +
           '</div>';
 
@@ -1327,7 +1410,7 @@
         }
         html += '<button type="button" class="hr-btn hr-btn-move" data-hr-move="' + esc(app.id) + '">→ В Хора за интервю</button>';
         html += '<button type="button" class="hr-btn" data-hr-call="' + esc(app.id) + '">📞 Обади се</button>';
-        html += '<button type="button" class="hr-btn" data-hr-viber="' + esc(app.id) + '">💬 Viber</button>';
+        html += '<button type="button" class="hr-btn" data-hr-viber="' + esc(app.id) + '">💬 Viber шаблон</button>';
         html += '<button type="button" class="hr-btn" data-hr-reassign-toggle="' + esc(app.id) + '">↪ Пренасочи</button>';
         html += '<button type="button" class="hr-btn hr-btn-danger" data-hr-reject-toggle="' + esc(app.id) + '">✕ Отхвърли</button>';
         html += '</div>';
@@ -1351,8 +1434,10 @@
       const visibleApps = state.applications.filter(a => isVisibleToProfile(a, state.hrProfile));
       const newCount = visibleApps.filter(a => a.inboxStatus === "new").length;
       const unclaimedCount = visibleApps.filter(a => a.inboxStatus === "new" && a.routing.needsClaim && !a.routing.claimedBy).length;
+      const overdueCount = visibleApps.filter(a => a.inboxStatus === "new" && (a.hoursAgo || 0) >= 24).length;
       const movedCount = visibleApps.filter(a => a.inboxStatus === "moved").length;
       const rejectedCount = visibleApps.filter(a => a.inboxStatus === "rejected").length;
+      const urgentStoresCount = state.stores.filter(s => s.urgent).length;
 
       const mBadge = document.getElementById("mobilePaneBadge");
       if (mBadge) mBadge.textContent = String(newCount);
@@ -1368,7 +1453,10 @@
           '</div>' +
           '<div class="hr-nav-list">' +
             '<div class="hr-nav-grp">Денят ми</div>' +
-            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>☀️ Днес</span></button>' +
+            '<button type="button" class="hr-nav-btn nav-today ' + (state.hrView === "today" ? "is-active" : "") + '" data-hr-view="today">' +
+              '<span>☀️ Днес</span>' +
+              (newCount > 0 ? '<span class="hr-badge-red">' + newCount + '</span>' : '') +
+            '</button>' +
             '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>📅 Календар</span></button>' +
             '<div class="hr-nav-sep"></div>' +
             '<div class="hr-nav-grp">Пътят на човека</div>' +
@@ -1382,7 +1470,10 @@
             '</button>' +
             '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>👤 За назначаване</span></button>' +
             '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>🎓 Обучения</span></button>' +
-            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>🏪 Обекти</span></button>' +
+            '<button type="button" class="hr-nav-btn nav-sites ' + (state.hrView === "sites" ? "is-active" : "") + '" data-hr-view="sites">' +
+              '<span>🏪 Обекти</span>' +
+              '<span class="hr-badge-teal" style="background:rgba(129,140,248,0.22);border-color:rgba(165,180,252,0.45);color:#e0e7ff;">' + state.stores.length + '</span>' +
+            '</button>' +
             '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>✅ Тестове</span></button>' +
             '<div class="hr-nav-sep"></div>' +
             '<div class="hr-nav-grp">Инструменти</div>' +
@@ -1391,15 +1482,18 @@
           '</div>' +
         '</aside>';
 
+      const titles = {
+        today: ["☀️ Днес — Задачи и нови кандидатури", "Новите и чакащи >24 ч. кандидатури излизат автоматично редом с дневните задачи"],
+        kandidaturi: ["Кандидатури", "Нови онлайн заявки от /karieri/, разпределени автоматично по обекти от MasterHub"],
+        interviews: ["Интервюта · Хора за интервю", "Кандидатите, прехвърлени с 1 клик от „Кандидатури“, се появяват директно тук"],
+        sites: ["Обекти (MasterHub · София)", "Промени „Търсим спешно“ или добави нов обект „Скоро отваря“ — виж ефекта веднага в телефона отляво"]
+      };
+
       let main = '<div class="hr-main">' +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #1e293b;">' +
           '<div>' +
-            '<h2 style="margin:0;font-size:18px;font-weight:800;color:#fff;">' + (state.hrView === "kandidaturi" ? "Кандидатури" : "Интервюта · Хора за интервю") + '</h2>' +
-            '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">' +
-              (state.hrView === "kandidaturi"
-                ? "Нови онлайн заявки от /karieri/, разпределени автоматично по обекти от MasterHub"
-                : "Кандидатите, прехвърлени с 1 клик от „Кандидатури“, се появяват директно тук") +
-            '</div>' +
+            '<h2 style="margin:0;font-size:18px;font-weight:800;color:#fff;">' + titles[state.hrView][0] + '</h2>' +
+            '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + titles[state.hrView][1] + '</div>' +
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
             '<label style="font-size:12px;color:#94a3b8;font-weight:700;" for="hrProfileSel">Профил:</label>' +
@@ -1420,25 +1514,76 @@
           '</div>';
       }
 
-      if (state.hrView === "kandidaturi") {
+      if (state.hrView === "today") {
+        const overdueApps = visibleApps.filter(a => a.inboxStatus === "new" && (a.hoursAgo || 0) >= 24);
+        const freshApps = visibleApps.filter(a => a.inboxStatus === "new" && (a.hoursAgo || 0) < 24);
+        main +=
+          '<div class="hr-card" style="border-color:rgba(245,158,11,0.5);">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+              '<strong style="font-size:15px;color:#fde68a;">⏰ Кандидатури без реакция над 24 ч. (' + overdueApps.length + ')</strong>' +
+              '<button type="button" class="hr-btn" data-jump-filter="overdue">Отвори в Кандидатури →</button>' +
+            '</div>' +
+            (overdueApps.length
+              ? overdueApps.map(a =>
+                  '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(251,191,36,0.35);margin-bottom:6px;">' +
+                    '<div><strong>' + esc(a.name) + '</strong> · ' + esc(a.stores.join(", ") || "София") + ' · <span style="color:#fde68a;">' + esc(a.createdLabel) + '</span></div>' +
+                    '<div style="display:flex;gap:6px;"><button type="button" class="hr-btn" data-hr-viber="' + esc(a.id) + '">💬 Viber</button><button type="button" class="hr-btn hr-btn-move" data-hr-move="' + esc(a.id) + '">→ За интервю</button></div>' +
+                  '</div>'
+                ).join("")
+              : '<div style="font-size:12.5px;color:#94a3b8;">Всички кандидатури са обработени навреме ✓</div>') +
+          '</div>' +
+          '<div class="hr-card">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+              '<strong style="font-size:15px;color:#fff;">📥 Нови кандидатури днес (' + freshApps.length + ')</strong>' +
+              '<button type="button" class="hr-btn" data-hr-view="kandidaturi">Виж всички →</button>' +
+            '</div>' +
+            (freshApps.length
+              ? freshApps.map(a =>
+                  '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:#111827;border:1px solid #1e293b;margin-bottom:6px;">' +
+                    '<div><strong>' + esc(a.name) + '</strong> (' + esc(a.age) + ' г.) · ' + esc(a.anyStore ? "Всеки обект (София)" : a.stores.join(", ")) + ' · <span style="color:#94a3b8;">' + esc(a.source) + '</span></div>' +
+                    '<div style="display:flex;gap:6px;">' +
+                      (a.routing.needsClaim && !a.routing.claimedBy ? '<button type="button" class="hr-btn hr-btn-claim" data-hr-claim="' + esc(a.id) + '">✋ Поеми</button>' : '') +
+                      '<button type="button" class="hr-btn hr-btn-move" data-hr-move="' + esc(a.id) + '">→ За интервю</button>' +
+                    '</div>' +
+                  '</div>'
+                ).join("")
+              : '<div style="font-size:12.5px;color:#94a3b8;">Няма нови необработени кандидатури днес.</div>') +
+          '</div>';
+      } else if (state.hrView === "kandidaturi") {
+        // Admin mini analytics strip
+        if (state.hrProfile === "admin") {
+          const byChannel = {};
+          state.applications.forEach(a => { byChannel[a.source] = (byChannel[a.source] || 0) + 1; });
+          const topCh = Object.entries(byChannel).sort((a, b) => b[1] - a[1])[0];
+          main +=
+            '<div class="hr-stats-row">' +
+              '<div class="hr-stat-box"><div class="hr-stat-num">' + newCount + '</div><div class="hr-stat-lbl">Нови чакащи</div></div>' +
+              '<div class="hr-stat-box"><div class="hr-stat-num" style="color:' + (overdueCount > 0 ? "#fbbf24" : "#34d399") + ';">' + overdueCount + '</div><div class="hr-stat-lbl">Над 24 ч. (SLA)</div></div>' +
+              '<div class="hr-stat-box"><div class="hr-stat-num" style="color:#34d399;">' + movedCount + '</div><div class="hr-stat-lbl">Прехвърлени за интервю</div></div>' +
+              '<div class="hr-stat-box"><div class="hr-stat-num" style="font-size:14px;color:#fde68a;padding-top:3px;">' + esc(topCh ? (topCh[0] + " (" + topCh[1] + ")") : "—") + '</div><div class="hr-stat-lbl">Най-силен канал</div></div>' +
+            '</div>';
+        }
+
         main +=
           '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
             filterBtn("new", "Нови (" + newCount + ")") +
             filterBtn("unclaimed", "Чакат поемане (" + unclaimedCount + ")") +
+            filterBtn("overdue", "⏰ > 24 ч. (" + overdueCount + ")") +
             filterBtn("moved", "В Интервюта (" + movedCount + ")") +
             filterBtn("rejected", "Отхвърлени (" + rejectedCount + ")") +
             filterBtn("all", "Всички (" + visibleApps.length + ")") +
-            '<input id="hrSearchInput" class="hr-select" style="margin-left:auto;min-width:170px;font-weight:500;" placeholder="Търси име / обект…" value="' + esc(state.hrSearch) + '" />' +
+            '<input id="hrSearchInput" class="hr-select" style="margin-left:auto;min-width:165px;font-weight:500;" placeholder="Търси име / обект…" value="' + esc(state.hrSearch) + '" />' +
           '</div>';
 
         const q = (state.hrSearch || "").trim().toLowerCase();
         const filtered = visibleApps.filter(a => {
           if (state.hrFilter === "new" && a.inboxStatus !== "new") return false;
           if (state.hrFilter === "unclaimed" && !(a.inboxStatus === "new" && a.routing.needsClaim && !a.routing.claimedBy)) return false;
+          if (state.hrFilter === "overdue" && !(a.inboxStatus === "new" && (a.hoursAgo || 0) >= 24)) return false;
           if (state.hrFilter === "moved" && a.inboxStatus !== "moved") return false;
           if (state.hrFilter === "rejected" && a.inboxStatus !== "rejected") return false;
           if (q) {
-            const hay = (a.name + " " + a.phone + " " + a.stores.join(" ") + " " + a.positionLabel + " " + a.id).toLowerCase();
+            const hay = (a.name + " " + a.phone + " " + a.stores.join(" ") + " " + a.positionLabel + " " + a.id + " " + a.source).toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1449,7 +1594,7 @@
         } else {
           filtered.forEach(app => { main += renderAppCard(app); });
         }
-      } else {
+      } else if (state.hrView === "interviews") {
         main +=
           '<div class="hr-card" style="padding:0;overflow:hidden;">' +
             '<div style="padding:12px 14px;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;">' +
@@ -1462,13 +1607,45 @@
                   '<td><div style="font-weight:800;color:#fff;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + esc(c.name) +
                     (c.isQr ? '<span class="hr-pill hr-pill-warn" style="padding:1px 7px;">QR</span>' : '') +
                     (c.isFresh ? '<span class="hr-pill hr-pill-ok" style="padding:1px 7px;">НОВ</span>' : '') +
-                  '</div><div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + esc(c.notes) + '</div></td>' +
+                  '</div><div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + esc(c.notes) + '</div>' +
+                  (c.scheduled ? '<div style="font-size:12px;color:#fde68a;margin-top:2px;font-weight:700;">📅 Насрочено: ' + esc(c.scheduled) + '</div>' : '') +
+                  '</td>' +
                   '<td><div style="font-weight:700;color:#e2e8f0;">' + esc(c.site) + '</div><div style="font-size:12px;color:#38bdf8;font-weight:700;">' + esc(c.phone) + '</div></td>' +
                   '<td><span class="hr-pill hr-pill-ok">' + esc(c.status) + '</span></td>' +
                   '<td><button type="button" class="hr-btn hr-btn-move" data-call-int="' + esc(c.id) + '">Извикай</button></td>' +
                 '</tr>'
               ).join("") +
             '</tbody></table></div></div>';
+      } else if (state.hrView === "sites") {
+        main +=
+          '<div class="hr-card">' +
+            '<div style="font-weight:800;font-size:14.5px;color:#fff;margin-bottom:8px;">+ Добави нов бъдещ обект в София (MasterHub → веднага излиза в /karieri/)</div>' +
+            '<form id="addSiteForm" style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">' +
+              '<input id="newSiteName" class="hr-select" style="flex:1 1 140px;font-weight:500;" placeholder="Име (напр. Младост 1)" required />' +
+              '<input id="newSiteAddr" class="hr-select" style="flex:1 1 170px;font-weight:500;" placeholder="Адрес (напр. бул. Ал. Малинов 51)" />' +
+              '<select id="newSiteHr" class="hr-select">' +
+                '<option value="hr_sofia_east">HR София – Изток и Юг</option>' +
+                '<option value="hr_sofia_west">HR София – Запад и Център</option>' +
+              '</select>' +
+              '<button type="submit" class="hr-btn hr-btn-move">+ Добави „Скоро отваря“</button>' +
+            '</form>' +
+          '</div>' +
+          '<div style="font-size:12px;color:#94a3b8;">Общо <strong>' + state.stores.length + '</strong> обекта в София · <strong style="color:#fca5a5;">' + urgentStoresCount + '</strong> със „🔥 Търсим спешно“ (излизат най-отгоре в стъпка 2 на телефона):</div>' +
+          '<div class="sites-grid">' +
+            state.stores.map(s =>
+              '<div class="site-mini ' + (s.urgent ? "is-urgent" : "") + '">' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+                  '<strong style="color:#fff;font-size:13px;">' + esc(s.label) + '</strong>' +
+                  (s.status === "opening" ? '<span class="hr-pill hr-pill-warn" style="padding:1px 6px;">Скоро</span>' : '') +
+                '</div>' +
+                '<div style="font-size:12px;color:#94a3b8;">' + esc(s.addr) + '</div>' +
+                '<div style="font-size:12px;color:#bae6fd;">👤 ' + esc(hrName(s.hr)) + '</div>' +
+                '<button type="button" class="hr-btn ' + (s.urgent ? "hr-btn-danger" : "") + '" style="justify-content:center;margin-top:2px;" data-toggle-urgent="' + esc(s.id) + '">' +
+                  (s.urgent ? "🔥 Спешно: ВКЛ (изключи)" : "Отбележи „Търсим спешно“") +
+                '</button>' +
+              '</div>'
+            ).join("") +
+          '</div>';
       }
 
       main += '</div>';
@@ -1503,11 +1680,11 @@
 
       state.applications.forEach(a => { a.isFresh = false; });
       const app = {
-        id: newId, createdLabel: "току-що", isFresh: true, inboxStatus: "new",
+        id: newId, createdLabel: "току-що", hoursAgo: 0, isFresh: true, inboxStatus: "new",
         name: f.name.trim(), phone: f.phone.trim(), age: Number(f.age), email: f.email.trim(),
         anyStore: !!f.anyStore, stores: f.anyStore ? [] : f.stores.slice(),
         positionLabel: posL, workloadLabel: wlL, shiftLabel: shL, startLabel: stL, experienceLabel: exL,
-        note: f.note.trim(), referral: f.referral.trim(), source: f.source || "Плакат в обект",
+        note: f.note.trim(), referral: f.referral.trim(), source: f.source || "Плакат в обект", trackingCode: f.trackingCode || "plakat",
         photoName: f.photoName, cvName: f.cvName, warnings, routing
       };
 
@@ -1521,6 +1698,24 @@
       renderAll();
     }
 
+    function applyChannelPreset(val) {
+      state.form.trackingCode = val;
+      if (val === "ig") state.form.source = "Instagram / TikTok";
+      else if (val === "fb") state.form.source = "Facebook";
+      else if (val === "kutiq") state.form.source = "Стикер кутия за пица";
+      else if (val === "lab11") {
+        state.form.source = "Плакат в обект";
+        state.form.anyStore = false;
+        state.form.stores = ["Lab11-Парадайс"];
+      } else if (val === "priqtel") {
+        state.form.source = "Приятел / колега";
+        state.form.referral = "Иван (Графа)";
+      } else {
+        state.form.source = "Плакат в обект";
+      }
+      renderPhone();
+    }
+
     function runDemoScenario(kind) {
       if (state.demoTimer) { clearTimeout(state.demoTimer); state.demoTimer = null; }
       const tag = document.getElementById("demoStatusTag");
@@ -1532,21 +1727,21 @@
           name: "Елена Иванова", phone: "0888 452 190", age: "22", email: "elena@mail.bg",
           anyStore: false, stores: ["Lab11-Парадайс"], position: "insider", workload: "8h", shift: "morning", startWhen: "now",
           experience: "none", photoName: "elena_portrait.jpg", cvName: "Elena_Ivanova_CV.pdf",
-          note: "Мотивирана съм и живея на 5 минути от Парадайс.", referral: "", source: "Плакат в обект", gdpr: true
+          note: "Мотивирана съм и живея на 5 минути от Парадайс.", referral: "", source: "Instagram / TikTok", trackingCode: "ig", gdpr: true
         };
       } else if (kind === "shared") {
         preset = {
           name: "Виктор Тодоров", phone: "0897 221 310", age: "24", email: "",
           anyStore: true, stores: [], position: "insider", workload: "6h", shift: "evening", startWhen: "week",
           experience: "kitchen", photoName: "", cvName: "Viktor_Todorov_CV.pdf",
-          note: "Имам опит в кухня и мога да пътувам с метро навсякъде в София.", referral: "", source: "Instagram / TikTok", gdpr: true
+          note: "Имам опит в кухня и мога да пътувам с метро навсякъде в София.", referral: "", source: "Плакат в обект", trackingCode: "plakat", gdpr: true
         };
       } else {
         preset = {
           name: "Георги Димитров", phone: "0888 111 222", age: "17", email: "",
           anyStore: false, stores: ["Lab01-Мол София"], position: "insider", workload: "4h", shift: "evening", startWhen: "now",
           experience: "none", photoName: "", cvName: "",
-          note: "Търся почасова работа след училище.", referral: "", source: "Флаер / реклама", gdpr: true
+          note: "Търся почасова работа след училище.", referral: "", source: "Флаер / реклама", trackingCode: "flaer", gdpr: true
         };
       }
 
@@ -1566,24 +1761,69 @@
           state.step = 3;
           renderPhone();
           state.demoTimer = setTimeout(() => {
-            Object.assign(state.form, { source: preset.source, gdpr: true });
+            Object.assign(state.form, { source: preset.source, trackingCode: preset.trackingCode, gdpr: true });
             state.step = 4;
             renderPhone();
             state.demoTimer = setTimeout(() => {
               if (tag) tag.hidden = true;
               submitApplication();
-            }, 550);
-          }, 550);
-        }, 550);
-      }, 550);
+            }, 520);
+          }, 520);
+        }, 520);
+      }, 520);
+    }
+
+    function openAssetsModal() {
+      const liveUrl = "https://marticasha-lgtm.github.io/pizza-lab-apply/karieri/";
+      openModal("📲 QR код, A4 плакат и Open Graph картичка",
+        '<div style="font-size:12.5px;color:#94a3b8;">Всички материали за плакати и социални мрежи на едно място (без видим технически линк):</div>' +
+        '<div style="border-radius:14px;overflow:hidden;border:1px solid #334155;background:#0b1120;">' +
+          '<div style="padding:8px 11px;font-size:12px;font-weight:800;color:#fde68a;border-bottom:1px solid #1e293b;">1. Open Graph картичка (Viber · Messenger · Facebook · Instagram)</div>' +
+          '<img src="../karieri/assets/og-card.png" alt="Open Graph картичка" style="display:block;width:100%;height:auto;" />' +
+        '</div>' +
+        '<div style="border-radius:14px;border:1px solid #334155;background:#0b1120;padding:12px;display:flex;flex-direction:column;gap:10px;">' +
+          '<div style="font-size:12px;font-weight:800;color:#fde68a;">2. Универсален QR код & A4 плакат за печат</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+            '<canvas id="modalQrCanvas" width="132" height="132" style="background:#fff;border-radius:10px;padding:6px;"></canvas>' +
+            '<div style="flex:1 1 200px;display:flex;flex-direction:column;gap:7px;">' +
+              '<button type="button" class="hr-btn hr-btn-claim" id="modalDlPosterBtn">🖨 Свали готов A4 плакат (PNG 1240×1754)</button>' +
+              '<button type="button" class="hr-btn" id="modalDlSvgBtn">⬇ Свали само QR (векторен SVG)</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+      if (window.PL_QR) {
+        window.PL_QR.drawToCanvas(document.getElementById("modalQrCanvas"), liveUrl, { sizePx: 140, quiet: 3 });
+        document.getElementById("modalDlPosterBtn").addEventListener("click", async () => {
+          const c = await window.PL_QR.drawPoster(liveUrl, { logoSrc: "../assets/logo-dark.png" });
+          c.toBlob(b => {
+            if (!b) return;
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(b);
+            a.download = "pizza-lab-karieri-plakat-A4.png";
+            a.click();
+          }, "image/png");
+        });
+        document.getElementById("modalDlSvgBtn").addEventListener("click", () => {
+          const svg = window.PL_QR.toSvg(liveUrl, { quiet: 4 });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+          a.download = "pizza-lab-karieri-qr.svg";
+          a.click();
+        });
+      }
     }
 
     function renderAll() { renderPhone(); renderHr(); }
 
+    // ---- Phone events ----
+    document.getElementById("simChannelSel").addEventListener("change", e => applyChannelPreset(e.target.value));
     document.getElementById("phoneRoot").addEventListener("input", e => {
       const f = e.target.getAttribute("data-field");
       if (!f) return;
-      state.form[f] = e.target.value;
+      let val = e.target.value;
+      if (f === "phone") { val = formatPhone(val); if (e.target.value !== val) e.target.value = val; }
+      state.form[f] = val;
       if (f === "age" || f === "storeSearch") {
         const pos = e.target.selectionStart;
         renderPhone();
@@ -1602,28 +1842,26 @@
       if (nextBtn) {
         const err = validateStep(state.step);
         if (err) { state.error = err; renderPhone(); return; }
-        state.error = "";
-        state.step = Number(nextBtn.getAttribute("data-next"));
-        renderPhone();
-        return;
+        state.error = ""; state.step = Number(nextBtn.getAttribute("data-next")); renderPhone(); return;
       }
       const goBtn = e.target.closest("[data-go]");
       if (goBtn) { state.error = ""; state.step = Number(goBtn.getAttribute("data-go")); renderPhone(); return; }
       if (e.target.closest("[data-toggle-any]")) {
         state.form.anyStore = !state.form.anyStore;
         if (state.form.anyStore) state.form.stores = [];
-        renderPhone();
-        return;
+        renderPhone(); return;
+      }
+      if (e.target.closest("[data-toggle-near]")) {
+        state.form.nearMeOn = !state.form.nearMeOn;
+        renderPhone(); return;
       }
       const stBtn = e.target.closest("[data-store]");
       if (stBtn) {
         const id = stBtn.getAttribute("data-store");
         state.form.anyStore = false;
         const idx = state.form.stores.indexOf(id);
-        if (idx === -1) state.form.stores.push(id);
-        else state.form.stores.splice(idx, 1);
-        renderPhone();
-        return;
+        if (idx === -1) state.form.stores.push(id); else state.form.stores.splice(idx, 1);
+        renderPhone(); return;
       }
       const pickBtn = e.target.closest("[data-pick]");
       if (pickBtn) { const [k, v] = pickBtn.getAttribute("data-pick").split(":"); state.form[k] = v; renderPhone(); return; }
@@ -1632,8 +1870,7 @@
         const kind = attBtn.getAttribute("data-attach");
         if (kind === "photo") state.form.photoName = state.form.photoName ? "" : "kandidat_selfie.jpg";
         else state.form.cvName = state.form.cvName ? "" : "Kandidat_CV.pdf";
-        renderPhone();
-        return;
+        renderPhone(); return;
       }
       const actBtn = e.target.closest("[data-action]");
       if (actBtn) {
@@ -1644,6 +1881,7 @@
       }
     });
 
+    // ---- HR events ----
     document.getElementById("hrRoot").addEventListener("change", e => {
       if (e.target.id === "hrProfileSel") { state.hrProfile = e.target.value; renderHr(); }
     });
@@ -1656,20 +1894,49 @@
         if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
       }
     });
+    document.getElementById("hrRoot").addEventListener("submit", e => {
+      if (e.target.id === "addSiteForm") {
+        e.preventDefault();
+        const nameEl = document.getElementById("newSiteName");
+        const addrEl = document.getElementById("newSiteAddr");
+        const hrEl = document.getElementById("newSiteHr");
+        const clean = (nameEl.value || "").trim();
+        if (!clean) return;
+        const code = String(27 + state.stores.length - 18).padStart(2, "0");
+        state.stores.unshift({
+          id: "Lab" + code + "-" + clean, code, label: clean,
+          addr: (addrEl.value || "").trim() || "София", hr: hrEl.value,
+          status: "opening", urgent: true, distKm: 2.3
+        });
+        showToast("🏪 Добавен нов обект „" + clean + " (Скоро отваря)“ — вече се вижда и в стъпка 2 на телефона!");
+        renderAll();
+      }
+    });
     document.getElementById("hrRoot").addEventListener("click", e => {
       const viewBtn = e.target.closest("[data-hr-view]");
       if (viewBtn) { state.hrView = viewBtn.getAttribute("data-hr-view"); renderHr(); return; }
+      const jfBtn = e.target.closest("[data-jump-filter]");
+      if (jfBtn) { state.hrView = "kandidaturi"; state.hrFilter = jfBtn.getAttribute("data-jump-filter"); renderHr(); return; }
       const fBtn = e.target.closest("[data-hr-filter]");
       if (fBtn) { state.hrFilter = fBtn.getAttribute("data-hr-filter"); renderHr(); return; }
+      const urgBtn = e.target.closest("[data-toggle-urgent]");
+      if (urgBtn) {
+        const st = state.stores.find(s => s.id === urgBtn.getAttribute("data-toggle-urgent"));
+        if (st) {
+          st.urgent = !st.urgent;
+          showToast(st.urgent ? ("🔥 „" + st.label + "“ вече е „Търсим спешно“ и излиза най-отгоре в стъпка 2!") : ("Премахнат спешен флаг за „" + st.label + "“."));
+          renderAll();
+        }
+        return;
+      }
       const claimBtn = e.target.closest("[data-hr-claim]");
       if (claimBtn) {
         const app = state.applications.find(a => a.id === claimBtn.getAttribute("data-hr-claim"));
         if (app) {
           const claimer = state.hrProfile === "admin" ? "hr_sofia_west" : state.hrProfile;
-          app.routing.claimedBy = claimer;
-          app.routing.needsClaim = false;
+          app.routing.claimedBy = claimer; app.routing.needsClaim = false;
           app.routing.reason = "Заключен след „Поеми кандидата“ — другият HR вече вижда, че е поет";
-          showToast("✋ „" + app.name + "“ е поет от " + hrName(claimer) + " (заключено против двойно обаждане).");
+          showToast("✋ „" + app.name + "“ е поет от " + hrName(claimer) + ".");
           renderHr();
         }
         return;
@@ -1678,13 +1945,12 @@
       if (moveBtn) {
         const app = state.applications.find(a => a.id === moveBtn.getAttribute("data-hr-move"));
         if (app) {
-          app.inboxStatus = "moved";
-          app.isFresh = false;
+          app.inboxStatus = "moved"; app.isFresh = false;
           state.interviews.forEach(c => { c.isFresh = false; });
           const primarySite = app.anyStore || !app.stores.length ? "Всеки обект (София)" : app.stores[0];
           state.interviews.unshift({
             id: "INT-" + (902 + state.interviews.length), name: app.name, site: primarySite, phone: app.phone,
-            status: "За интервю", source: "QR · " + app.source,
+            status: "За интервю", scheduled: "", source: "QR · " + app.source,
             notes: "Позиция: " + app.positionLabel + " | Договор: " + app.workloadLabel + " | Смени: " + app.shiftLabel + " | Старт: " + app.startLabel,
             isQr: true, isFresh: true
           });
@@ -1696,7 +1962,32 @@
       const callBtn = e.target.closest("[data-hr-call]");
       if (callBtn) { const app = state.applications.find(a => a.id === callBtn.getAttribute("data-hr-call")); if (app) { showToast("📞 Набиране към " + app.name + ": " + app.phone); renderHr(); } return; }
       const viberBtn = e.target.closest("[data-hr-viber]");
-      if (viberBtn) { const app = state.applications.find(a => a.id === viberBtn.getAttribute("data-hr-viber")); if (app) { showToast("💬 Отваряне на Viber чат с " + app.name + " (" + app.phone + ")"); renderHr(); } return; }
+      if (viberBtn) {
+        const app = state.applications.find(a => a.id === viberBtn.getAttribute("data-hr-viber"));
+        if (app) {
+          const siteTxt = app.anyStore || !app.stores.length ? "обект в София" : app.stores[0];
+          const firstName = app.name.split(" ")[0];
+          const msg = "Здравей, " + firstName + "! Видяхме кандидатурата ти за PizzaLab (" + siteTxt + "). Удобно ли ти е да се чуем днес за кратко интервю?";
+          openModal("💬 Готов Viber шаблон — " + app.name,
+            '<div style="font-size:12px;color:#94a3b8;">Телефон: <strong style="color:#38bdf8;">' + esc(app.phone) + '</strong> (можеш да редактираш текста преди изпращане):</div>' +
+            '<textarea id="viberMsgArea" class="sim-textarea" rows="4">' + esc(msg) + '</textarea>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="hr-btn hr-btn-move" id="copyViberMsgBtn">📋 Копирай съобщението</button>' +
+              '<button type="button" class="hr-btn" id="fakeSendViberBtn">💬 Симулирай отваряне във Viber</button>' +
+            '</div>'
+          );
+          document.getElementById("copyViberMsgBtn").addEventListener("click", () => {
+            try { navigator.clipboard.writeText(document.getElementById("viberMsgArea").value); } catch (_) {}
+            document.getElementById("copyViberMsgBtn").textContent = "Копирано ✓";
+          });
+          document.getElementById("fakeSendViberBtn").addEventListener("click", () => {
+            closeModal();
+            showToast("💬 Отворен Viber чат с " + app.name + " (" + app.phone + ") с попълнен текст.");
+            renderHr();
+          });
+        }
+        return;
+      }
       const rTog = e.target.closest("[data-hr-reassign-toggle]");
       if (rTog) { const id = rTog.getAttribute("data-hr-reassign-toggle"); state.reassigningId = state.reassigningId === id ? null : id; state.rejectingId = null; renderHr(); return; }
       const rTo = e.target.closest("[data-hr-reassign-to]");
@@ -1707,7 +1998,7 @@
           app.routing.claimedBy = targetHr; app.routing.visibleToHrs = [targetHr]; app.routing.needsClaim = false;
           app.routing.reason = "Пренасочена ръчно към " + hrName(targetHr);
           state.reassigningId = null;
-          showToast("↪ Кандидатурата на " + app.name + " е пренасочена към " + hrName(targetHr) + ".");
+          showToast("↪ Пренасочено към " + hrName(targetHr) + ".");
           renderHr();
         }
         return;
@@ -1731,17 +2022,13 @@
         const [kind, id] = fileBtn.getAttribute("data-open-file").split(":");
         const app = state.applications.find(a => a.id === id);
         if (app) {
-          const modal = document.getElementById("filePreviewModal");
-          const title = document.getElementById("fileModalTitle");
-          const body = document.getElementById("fileModalBody");
-          if (kind === "photo") {
-            title.textContent = "📷 Снимка — " + app.name;
-            body.innerHTML = '<div style="border-radius:12px;background:#1e293b;border:1px solid #334155;padding:22px;text-align:center;"><div style="font-size:32px;margin-bottom:6px;">🙂</div><div style="font-weight:800;color:#fff;">' + esc(app.photoName) + '</div><div style="color:#94a3b8;margin-top:4px;">Примерен преглед на качената снимка на кандидата</div></div>';
-          } else {
-            title.textContent = "📄 CV — " + app.name;
-            body.innerHTML = '<div style="border-radius:12px;background:#1e293b;border:1px solid #334155;padding:14px;display:flex;flex-direction:column;gap:5px;"><div style="font-weight:800;color:#fff;font-size:14px;">' + esc(app.cvName) + '</div><div><strong>Кандидат:</strong> ' + esc(app.name) + ' (' + esc(app.age) + ' г.)</div><div><strong>Телефон:</strong> ' + esc(app.phone) + '</div><div><strong>Опит:</strong> ' + esc(app.experienceLabel) + '</div>' + (app.note ? '<div><strong>Бележка:</strong> ' + esc(app.note) + '</div>' : '') + '</div>';
-          }
-          modal.hidden = false;
+          const inner = kind === "photo"
+            ? '<div style="border-radius:12px;background:#1e293b;border:1px solid #334155;padding:22px;text-align:center;"><div style="font-size:32px;margin-bottom:6px;">🙂</div><div style="font-weight:800;color:#fff;">' + esc(app.photoName) + '</div><div style="color:#94a3b8;margin-top:4px;">Оптимизирана снимка (през защитена HR сесия)</div></div>'
+            : '<div style="border-radius:12px;background:#1e293b;border:1px solid #334155;padding:14px;display:flex;flex-direction:column;gap:5px;"><div style="font-weight:800;color:#fff;font-size:14px;">' + esc(app.cvName) + '</div><div><strong>Кандидат:</strong> ' + esc(app.name) + ' (' + esc(app.age) + ' г.)</div><div><strong>Телефон:</strong> ' + esc(app.phone) + '</div><div><strong>Опит:</strong> ' + esc(app.experienceLabel) + '</div>' + (app.note ? '<div><strong>Бележка:</strong> ' + esc(app.note) + '</div>' : '') + '</div>';
+          openModal((kind === "photo" ? "📷 Снимка — " : "📄 CV — ") + app.name,
+            inner +
+            '<div style="font-size:12px;color:#a7f3d0;background:rgba(6,78,59,0.45);border:1px solid rgba(16,185,129,0.4);border-radius:11px;padding:9px 11px;">🔒 Защитен файл в <code>hr_uploads/qr_apply/</code> — достъпен само с логната HR / Admin сесия (<code>api.php?qr_file=...</code>).</div>'
+          );
         }
         return;
       }
@@ -1749,26 +2036,52 @@
       if (toastAct && toastAct.getAttribute("data-toast-action") === "goto-interviews") { state.hrView = "interviews"; state.toast = null; renderHr(); return; }
       if (e.target.closest("[data-toast-close]")) { state.toast = null; renderHr(); return; }
       const callInt = e.target.closest("[data-call-int]");
-      if (callInt) { const c = state.interviews.find(x => x.id === callInt.getAttribute("data-call-int")); if (c) { showToast("📅 Отваряне на график за насрочване на интервю за " + c.name + " (" + c.site + ")"); renderHr(); } }
+      if (callInt) {
+        const c = state.interviews.find(x => x.id === callInt.getAttribute("data-call-int"));
+        if (c) {
+          const stObj = state.stores.find(s => s.id === c.site);
+          const addr = stObj ? stObj.addr : "София";
+          openModal("📅 Извикай на интервю — " + c.name,
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+              '<div><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px;">Дата</label><input id="intDate" type="date" class="hr-select" style="width:100%;" value="2027-01-04" /></div>' +
+              '<div><label style="font-size:12px;color:#94a3b8;display:block;margin-bottom:4px;">Час</label><input id="intTime" type="time" class="hr-select" style="width:100%;" value="11:00" /></div>' +
+            '</div>' +
+            '<div style="font-size:12px;color:#94a3b8;">Готово съобщение за потвърждение по Viber:</div>' +
+            '<textarea id="intViberMsg" class="sim-textarea" rows="3">Здравей, ' + esc(c.name.split(" ")[0]) + '! Очакваме те на интервю за PizzaLab на 04.01 в 11:00 ч. в обект ' + esc(c.site) + ' (' + esc(addr) + ').</textarea>' +
+            '<button type="button" class="hr-btn hr-btn-move" id="saveIntScheduleBtn">✓ Запази час за интервю</button>'
+          );
+          document.getElementById("saveIntScheduleBtn").addEventListener("click", () => {
+            const dt = document.getElementById("intDate").value;
+            const tm = document.getElementById("intTime").value;
+            c.scheduled = dt + " · " + tm;
+            c.status = "Насрочено интервю";
+            closeModal();
+            showToast("📅 Насрочено интервю за " + c.name + " (" + c.scheduled + ").");
+            renderHr();
+          });
+        }
+      }
     });
 
     document.querySelectorAll("[data-demo]").forEach(btn => btn.addEventListener("click", () => runDemoScenario(btn.getAttribute("data-demo"))));
+    document.getElementById("openAssetsModalBtn").addEventListener("click", openAssetsModal);
     document.getElementById("resetSimBtn").addEventListener("click", () => {
       if (state.demoTimer) { clearTimeout(state.demoTimer); state.demoTimer = null; }
       const tag = document.getElementById("demoStatusTag");
       if (tag) tag.hidden = true;
+      document.getElementById("simChannelSel").value = "plakat";
       state = {
         step: 1, form: emptyForm(), error: "", submittedApp: null,
         mobilePane: "candidate", hrView: "kandidaturi", hrProfile: "admin",
         hrFilter: "new", hrSearch: "", rejectingId: null, reassigningId: null,
-        toast: null, applications: initialApplications(), interviews: initialInterviews(), demoTimer: null
+        toast: null, stores: initialStores(), applications: initialApplications(), interviews: initialInterviews(), demoTimer: null
       };
       renderAll();
     });
     document.getElementById("paneBtnCandidate").addEventListener("click", () => setMobilePane("candidate"));
     document.getElementById("paneBtnHr").addEventListener("click", () => setMobilePane("hr"));
-    document.getElementById("closeFileModalBtn").addEventListener("click", () => { document.getElementById("filePreviewModal").hidden = true; });
-    document.getElementById("filePreviewModal").addEventListener("click", e => { if (e.target.id === "filePreviewModal") e.target.hidden = true; });
+    document.getElementById("closeSimModalBtn").addEventListener("click", closeModal);
+    document.getElementById("simModal").addEventListener("click", e => { if (e.target.id === "simModal") closeModal(); });
 
     renderAll();
   })();
