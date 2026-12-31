@@ -21,14 +21,14 @@
       </div>
 
       <div class="studio-tabs" role="tablist" aria-label="Визуални варианти">
-        <button type="button" class="studio-tab is-active" data-variant-btn="craft" role="tab" aria-selected="true">
-          1 · PizzaLab (4 стъпки)
+        <button type="button" class="studio-tab is-active" data-variant-btn="dialog" role="tab" aria-selected="true">
+          1 · PizzaLab Диалог ★
+        </button>
+        <button type="button" class="studio-tab" data-variant-btn="craft" role="tab" aria-selected="false">
+          2 · 4 стъпки
         </button>
         <button type="button" class="studio-tab" data-variant-btn="dark" role="tab" aria-selected="false">
-          2 · PizzaLab (1 страница)
-        </button>
-        <button type="button" class="studio-tab" data-variant-btn="dialog" role="tab" aria-selected="false">
-          3 · PizzaLab (Диалог)
+          3 · 1 страница
         </button>
       </div>
 
@@ -55,7 +55,7 @@
 
   <!-- Сцена на кандидата -->
   <main class="stage">
-    <div class="app-shell" id="appShell" data-variant="craft"></div>
+    <div class="app-shell" id="appShell" data-variant="dialog"></div>
   </main>
 
   <!-- Модал: Универсален QR код за плакати и реклами -->
@@ -80,13 +80,13 @@
           <select id="qrPresetSelect" class="input" style="padding:10px 12px;font-size:13.5px;">
             <option value="current_clean">Текущия избран дизайн (чист изглед за кандидат)</option>
             <option value="hub">Страницата с 3-те варианта за избор</option>
-            <option value="future">Бъдещ публичен кариерен домейн (karieri.pizzalab.bg)</option>
+            <option value="future">Продукционен адрес (/karieri/ на текущия домейн)</option>
             <option value="custom">Собствен адрес…</option>
           </select>
         </div>
         <div class="field" id="qrCustomWrap" hidden>
           <label class="field-label" for="qrCustomUrl">Адрес (URL)</label>
-          <input id="qrCustomUrl" type="url" class="input" placeholder="https://karieri.pizzalab.bg" />
+          <input id="qrCustomUrl" type="url" class="input" placeholder="https://example.com/karieri/" />
         </div>
       </div>
 

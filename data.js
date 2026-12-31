@@ -4,7 +4,7 @@ window.PL_APPLY_DATA = {
     name: "Pizza Lab",
     company: "„Фили Вайб“ АД",
     defaultLiveUrl: "https://marticasha-lgtm.github.io/pizza-lab-apply/",
-    futureHrUrl: "https://karieri.pizzalab.bg"
+    futureHrUrl: "https://marticasha-lgtm.github.io/pizza-lab-apply/karieri/"
   },
 
   perks: [

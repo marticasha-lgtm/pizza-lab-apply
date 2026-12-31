@@ -1207,6 +1207,78 @@ body.is-clean .app-shell {
   text-align: center;
 }
 
+.dialog-progress {
+  margin-bottom: 12px;
+}
+
+.dialog-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #777777;
+  margin-bottom: 6px;
+}
+
+.dialog-progress-head strong {
+  color: #CC1C22;
+}
+
+.dialog-progress-track {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.dialog-progress-seg {
+  height: 5px;
+  border-radius: 999px;
+  background: #E5E7EB;
+  overflow: hidden;
+}
+
+.dialog-progress-seg.is-done {
+  background: #CC1C22;
+}
+
+.dialog-progress-seg.is-active {
+  background: #FBCB31;
+}
+
+.dialog-perks-mini {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.dialog-perk-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-left: 3px solid #FBCB31;
+  font-size: 12px;
+  font-weight: 800;
+  color: #333333;
+  line-height: 1.25;
+}
+
+.dialog-perk-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #CC1C22;
+  flex-shrink: 0;
+}
+
 /* ---------- Success Screen ---------- */
 
 .success-card {

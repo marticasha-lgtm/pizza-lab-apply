@@ -5,7 +5,7 @@
   const ROUTING = window.PL_ROUTING;
 
   const state = {
-    variant: "craft", // "craft" | "dark" | "dialog"
+    variant: "dialog", // "dialog" | "craft" | "dark"
     clean: false,
     cleanFromUrl: false,
     frame: "phone",   // "phone" | "wide"
@@ -695,6 +695,27 @@
         '</div>'
       : '';
 
+    const progressHtml = '' +
+      '<div class="dialog-progress" aria-label="Стъпка ' + step + ' от 6">' +
+        '<div class="dialog-progress-head">' +
+          '<span>Бърз диалог · PizzaLab</span>' +
+          '<strong>Стъпка ' + step + ' / 6</strong>' +
+        '</div>' +
+        '<div class="dialog-progress-track">' +
+          [1, 2, 3, 4, 5, 6].map(n => {
+            const cls = n < step ? " is-done" : (n === step ? " is-active" : "");
+            return '<span class="dialog-progress-seg' + cls + '"></span>';
+          }).join("") +
+        '</div>' +
+      '</div>';
+
+    const miniPerksHtml = '' +
+      '<div class="dialog-perks-mini">' +
+        ['Безплатна консумация', '4/6/8 ч. график', 'Платено обучение', 'Бонуси и развитие'].map(lbl =>
+          '<div class="dialog-perk-pill"><span class="dialog-perk-dot" aria-hidden="true"></span><span>' + esc(lbl) + '</span></div>'
+        ).join("") +
+      '</div>';
+
     let cardHtml = "";
     if (step === 1) {
       cardHtml = '' +
@@ -702,6 +723,7 @@
           '<img src="assets/pl-team-kitchen.jpg" alt="Екипът на PizzaLab в кухнята" />' +
           '<div class="dialog-intro-bar">Екип PizzaLab · Безплатна консумация · Платено обучение · 4/6/8 ч.</div>' +
         '</div>' +
+        miniPerksHtml +
         '<div class="dialog-card">' +
           '<div class="dialog-q-num">Въпрос 1 от 6</div>' +
           '<h1 class="dialog-title">Здрасти! Как се казваш и къде да ти звъннем?</h1>' +
@@ -823,6 +845,7 @@
     return '' +
       renderPlHeader("ДИАЛОГ · 2 МИН.") +
       '<div class="pl-container dialog-wrap">' +
+        progressHtml +
         historyHtml +
         cardHtml +
       '</div>' +
