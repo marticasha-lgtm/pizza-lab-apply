@@ -12,13 +12,12 @@
 karieri/
 ├── .htaccess          # Options -Indexes, скриване на dotfiles/.md/.json, security headers
 ├── index.html         # Чиста форма за кандидата (PizzaLab Бърз диалог)
-├── apply.css          # Самостоятелен стил по pizzalab.bg (#FFFFFF / #FBCB31 / #CC1C22)
+├── apply.css          # Самостоятелен модерен стил без снимки (#F7F7F5 / #FFFFFF / #FBCB31 / #CC1C22)
 ├── apply.js           # 6-стъпков диалог, живи обекти от MasterHub, реално качване на файлове
 ├── apply_api.php      # Публичен API приемник -> qrApplications + hr_uploads/qr_apply/
 └── assets/
     ├── favicon.png
-    ├── logo-dark.png
-    └── pl-team-kitchen.jpg
+    └── logo-dark.png
 ```
 
 - Не са нужни промени в cPanel, DNS или SSL — съществуващият GitHub Actions workflow (`deploy.yml`) качва новата папка автоматично.

@@ -59,12 +59,23 @@
     }
   ];
 
+  const ICONS = {
+    meal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 19h20L12 2z"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/><circle cx="9.5" cy="11" r="1" fill="currentColor"/><circle cx="14.5" cy="11.5" r="1" fill="currentColor"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>',
+    trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>',
+    phone: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>',
+    mail: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
+  };
+
   const OPTIONS = {
     perks: [
-      "Безплатна консумация",
-      "4/6/8 ч. график",
-      "Платено обучение",
-      "Бонуси и развитие"
+      { icon: "meal", label: "Безплатна консумация" },
+      { icon: "clock", label: "График 4 / 6 / 8 ч." },
+      { icon: "learn", label: "Платено обучение" },
+      { icon: "trend", label: "Бонуси и развитие" }
     ],
     positions: [
       { id: "insider", label: "Инсайдър (пицар / каса)", sub: "Приготвяне на пици, обслужване и работа в екип" },
@@ -249,14 +260,14 @@
     ).join("") + '</div>';
   }
 
-  function renderHeader(pillText) {
+  function renderHeader(isDone) {
     return '' +
       '<header class="pl-header">' +
         '<div class="pl-header-inner">' +
           '<img src="assets/logo-dark.png" alt="PizzaLab" class="pl-header-logo" />' +
           '<div class="pl-header-right">' +
-            '<span class="pl-nav-accent">КАРИЕРИ</span>' +
-            '<span class="pl-header-pill">' + esc(pillText) + '</span>' +
+            '<span class="pl-hiring-pill"><span class="pl-live-dot" aria-hidden="true"></span><span>Кариери</span></span>' +
+            '<span class="pl-step-badge">' + (isDone ? 'ГОТОВО ✓' : (state.step + ' / 6')) + '</span>' +
           '</div>' +
         '</div>' +
       '</header>';
@@ -264,24 +275,43 @@
 
   function renderFooter() {
     return '' +
-      '<footer class="pl-footer-yellow">' +
+      '<footer class="pl-footer-clean">' +
         '<div class="pl-footer-inner">' +
-          '<a class="pl-footer-phone-pill" href="tel:070042888">' +
-            '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>' +
-            '<span>0700 42 888</span>' +
-          '</a>' +
-          '<div class="pl-footer-mail">Свържи се с нас на <strong>help@pizzalab.bg</strong></div>' +
+          '<div class="pl-footer-contacts">' +
+            '<a class="pl-footer-pill" href="tel:070042888">' + ICONS.phone + '<span>0700 42 888</span></a>' +
+            '<a class="pl-footer-pill" href="mailto:help@pizzalab.bg">' + ICONS.mail + '<span>help@pizzalab.bg</span></a>' +
+          '</div>' +
           '<div class="pl-footer-legal">PizzaLab · ' + esc(COMPANY) + ' · Защита на личните данни</div>' +
         '</div>' +
       '</footer>';
   }
 
-  function renderProgress() {
+  function renderBrandHero() {
+    const totalStores = state.cities.reduce((sum, c) => sum + c.stores.length, 0);
+    return '' +
+      '<section class="pl-brand-hero">' +
+        '<div class="pl-hero-eyebrow"><span class="pl-eyebrow-mark" aria-hidden="true"></span><span>' + totalStores + ' обекта в ' + state.cities.length + ' града · под 2 мин.</span></div>' +
+        '<h1 class="pl-hero-title">Стани част от екипа на <span>PizzaLab</span></h1>' +
+        '<p class="pl-hero-sub">Без нужен опит — попълни 6 кратки въпроса от телефона и ще ти се обадим до 24–48 часа.</p>' +
+        '<!-- PHOTO_SLOT: готов слот за нови реални снимки на екипа по-късно -->' +
+        '<div class="pl-photo-slot" id="plPhotoSlot"></div>' +
+        '<div class="pl-perks-grid">' +
+          OPTIONS.perks.map(p =>
+            '<div class="pl-perk-chip">' +
+              '<span class="pl-perk-icon" aria-hidden="true">' + ICONS[p.icon] + '</span>' +
+              '<span class="pl-perk-txt">' + esc(p.label) + '</span>' +
+            '</div>'
+          ).join("") +
+        '</div>' +
+      '</section>';
+  }
+
+  function renderCardProgress(stepLabel) {
     return '' +
       '<div class="dialog-progress" aria-label="Стъпка ' + state.step + ' от 6">' +
         '<div class="dialog-progress-head">' +
-          '<span>Бърз диалог · PizzaLab</span>' +
-          '<strong>Стъпка ' + state.step + ' / 6</strong>' +
+          '<span>' + esc(stepLabel) + '</span>' +
+          '<span>Стъпка ' + state.step + ' / 6</span>' +
         '</div>' +
         '<div class="dialog-progress-track">' +
           [1, 2, 3, 4, 5, 6].map(n => {
@@ -338,22 +368,11 @@
       : '';
 
     if (state.step === 1) {
-      const totalStores = state.cities.reduce((sum, c) => sum + c.stores.length, 0);
-      return '' +
-        '<div class="dialog-intro-banner">' +
-          '<img src="assets/pl-team-kitchen.jpg" alt="Екипът на PizzaLab в кухнята" />' +
-          '<div class="dialog-intro-bar">Екип PizzaLab · ' + totalStores + ' обекта в ' + state.cities.length + ' града · Без опит си добре дошъл</div>' +
-        '</div>' +
-        '<div class="dialog-perks-mini">' +
-          OPTIONS.perks.map(p =>
-            '<div class="dialog-perk-pill"><span class="dialog-perk-dot" aria-hidden="true"></span><span>' + esc(p) + '</span></div>'
-          ).join("") +
-        '</div>' +
+      return renderBrandHero() +
         '<div class="dialog-card">' +
-          '<div class="dialog-q-num">Въпрос 1 от 6</div>' +
-          '<h1 class="dialog-title">Здрасти! Как се казваш и къде да ти звъннем?</h1>' +
-          '<span class="pl-title-bar" aria-hidden="true"></span>' +
-          '<p class="dialog-hint">Ще ти отнеме под 2 минути — отговаряй стъпка по стъпка.</p>' +
+          renderCardProgress("Въпрос 1 · Контакт") +
+          '<h2 class="dialog-title">Как се казваш и къде да ти звъннем?</h2>' +
+          '<p class="dialog-hint">Остави актуален телефон за кратко интервю.</p>' +
           '<div class="field-stack">' +
             '<input type="text" class="hp-field" name="website" tabindex="-1" autocomplete="off" data-hp="1" value="' + esc(state.honeypot) + '" aria-hidden="true" />' +
             '<div class="field">' +
@@ -397,9 +416,8 @@
 
       return '' +
         '<div class="dialog-card">' +
-          '<div class="dialog-q-num">Въпрос 2 от 6</div>' +
+          renderCardProgress("Въпрос 2 · Локация") +
           '<h2 class="dialog-title">В кой град и обект искаш да работиш?</h2>' +
-          '<span class="pl-title-bar" aria-hidden="true"></span>' +
           '<p class="dialog-hint">Можеш да избереш един, няколко или „Няма значение“.</p>' +
           '<div class="field-stack">' +
             '<div class="field">' +
@@ -420,7 +438,7 @@
                   '<span class="store-check" aria-hidden="true">' + (f.anyStore ? '✓' : '') + '</span>' +
                 '</button>' +
                 (cityObj.stores.length > 5
-                  ? '<input type="search" id="inpStoreSearch" class="input" style="padding:9px 12px;font-size:13.5px;" placeholder="Търси квартал или мол (напр. Парадайс, Люлин…)" value="' + esc(state.storeSearch) + '" />'
+                  ? '<input type="search" id="inpStoreSearch" class="input" style="padding:10px 13px;font-size:13.5px;" placeholder="Търси квартал или мол (напр. Парадайс)…" value="' + esc(state.storeSearch) + '" />'
                   : '') +
                 '<div class="store-list">' +
                   filteredStores.map(s => {
@@ -446,9 +464,8 @@
     if (state.step === 3) {
       return '' +
         '<div class="dialog-card">' +
-          '<div class="dialog-q-num">Въпрос 3 от 6</div>' +
+          renderCardProgress("Въпрос 3 · График") +
           '<h2 class="dialog-title">Каква позиция, график и старт ти пасват?</h2>' +
-          '<span class="pl-title-bar" aria-hidden="true"></span>' +
           '<p class="dialog-hint">Съобразяваме смените с лекции, училище и свободно време.</p>' +
           '<div class="field-stack">' +
             '<div class="field">' +
@@ -509,9 +526,8 @@
     if (state.step === 4) {
       return '' +
         '<div class="dialog-card">' +
-          '<div class="dialog-q-num">Въпрос 4 от 6</div>' +
+          renderCardProgress("Въпрос 4 · Опит") +
           '<h2 class="dialog-title">Имаш ли предишен опит?</h2>' +
-          '<span class="pl-title-bar" aria-hidden="true"></span>' +
           '<p class="dialog-hint">Никакъв проблем, ако нямаш — обучаваме те от нулата и обучението е платено.</p>' +
           '<div class="field-stack">' +
             '<div class="choice-grid is-single-col">' +
@@ -537,10 +553,9 @@
     if (state.step === 5) {
       return '' +
         '<div class="dialog-card">' +
-          '<div class="dialog-q-num">Въпрос 5 от 6</div>' +
+          renderCardProgress("Въпрос 5 · Файлове") +
           '<h2 class="dialog-title">Искаш ли да прикачиш снимка или CV?</h2>' +
-          '<span class="pl-title-bar" aria-hidden="true"></span>' +
-          '<p class="dialog-hint">По избор е (до 5 MB на файл) — ако нямаш CV под ръка, просто продължи.</p>' +
+          '<p class="dialog-hint">По избор е (до 5 MB) — ако нямаш CV под ръка, просто продължи.</p>' +
           errBanner +
           '<div class="field-stack">' +
             '<div class="upload-grid">' +
@@ -551,16 +566,18 @@
                     '<div class="upload-sub">' + esc(formatBytes(state.photoFile.size)) + '</div>' +
                     '<button type="button" class="upload-remove" data-clear-file="photo">Премахни</button>'
                   : '<input type="file" accept="image/jpeg,image/png,image/webp" id="inpPhoto" data-file="photo" aria-label="Качи снимка" />' +
+                    '<span class="upload-icon" aria-hidden="true">' + ICONS.camera + '</span>' +
                     '<div class="upload-title">Снимка</div>' +
-                    '<div class="upload-sub">Камера или галерия (JPG / PNG)</div>') +
+                    '<div class="upload-sub">Камера или галерия</div>') +
               '</div>' +
               '<div class="upload-zone">' +
                 (state.cvFile
-                  ? '<div class="upload-title">CV прикачено</div>' +
+                  ? '<span class="upload-icon" aria-hidden="true">' + ICONS.file + '</span>' +
                     '<div class="upload-file-badge">' + esc(state.cvFile.name) + '</div>' +
                     '<div class="upload-sub">' + esc(formatBytes(state.cvFile.size)) + '</div>' +
                     '<button type="button" class="upload-remove" data-clear-file="cv">Премахни</button>'
                   : '<input type="file" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp" id="inpCv" data-file="cv" aria-label="Качи CV" />' +
+                    '<span class="upload-icon" aria-hidden="true">' + ICONS.file + '</span>' +
                     '<div class="upload-title">CV файл</div>' +
                     '<div class="upload-sub">PDF, Word или снимка</div>') +
               '</div>' +
@@ -579,9 +596,8 @@
 
     return '' +
       '<div class="dialog-card">' +
-        '<div class="dialog-q-num">Последна стъпка · 6 от 6</div>' +
+        renderCardProgress("Финал · Преглед") +
         '<h2 class="dialog-title">Супер! Провери и изпрати</h2>' +
-        '<span class="pl-title-bar" aria-hidden="true"></span>' +
         '<p class="dialog-hint">Натисни върху някое от балончетата горе, ако искаш да поправиш отговор.</p>' +
         errBanner +
         buildSummaryHtml() +
@@ -635,12 +651,13 @@
     const root = document.getElementById("plApplyRoot");
     if (!root) return;
 
-    const bodyHtml = state.submittedRef || state.duplicateMessage
+    const isDone = Boolean(state.submittedRef || state.duplicateMessage);
+    const bodyHtml = isDone
       ? renderSuccessCard()
-      : (renderProgress() + renderCrumbs() + renderStepCard());
+      : (renderCrumbs() + renderStepCard());
 
     root.innerHTML = '' +
-      renderHeader(state.submittedRef || state.duplicateMessage ? "ИЗПРАТЕНА" : "2 МИН.") +
+      renderHeader(isDone) +
       '<main class="pl-main">' + bodyHtml + '</main>' +
       renderFooter();
 
@@ -856,7 +873,6 @@
       return;
     }
 
-    // Статичен преглед (напр. GitHub Pages, където PHP не се изпълнява)
     if (!state.liveBackend) {
       state.submittedRef = "PL-" + Math.floor(1000 + Math.random() * 9000);
       render();
@@ -945,7 +961,7 @@
         render();
       }
     } catch (_) {
-      // Тихо оставяме вградения списък (работи на GitHub Pages и при временно офлайн API)
+      // Статичен fallback за GitHub Pages преглед
     }
   }
 
