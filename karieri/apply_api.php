@@ -15,6 +15,10 @@
 
 declare(strict_types=1);
 
+// За момента публичната QR форма се ползва само за обектите в София.
+// Когато решите да включите и останалите градове от MasterHub, сменете на: []
+const PL_APPLY_ALLOWED_CITIES = ['София'];
+
 // ============================================================================
 // ЧИСТИ ПОМОЩНИ ФУНКЦИИ (100% съвместими с MasterHub / pizza-lab-hub и тестваеми с CLI)
 // ============================================================================
@@ -45,7 +49,13 @@ function plApplySiteKey(array $store): string {
  * Санитизира списъка от loadAllStores() за публичната форма.
  * Връща САМО: id, storeCode, label, addr, status (за active и opening обекти).
  */
-function plApplyBuildPublicStoresFeed(array $allStores): array {
+function plApplyBuildPublicStoresFeed(array $allStores, ?array $allowedCities = null): array {
+    $allowed = $allowedCities ?? PL_APPLY_ALLOWED_CITIES;
+    $allowedNorm = array_map(
+        fn($c) => mb_strtolower(trim((string)$c), 'UTF-8'),
+        $allowed
+    );
+
     $byCity = [];
     foreach ($allStores as $s) {
         if (!is_array($s)) continue;
@@ -55,6 +65,9 @@ function plApplyBuildPublicStoresFeed(array $allStores): array {
         }
         $city = trim((string)($s['city'] ?? 'София'));
         if ($city === '') $city = 'София';
+        if (!empty($allowedNorm) && !in_array(mb_strtolower($city, 'UTF-8'), $allowedNorm, true)) {
+            continue;
+        }
         $rawId = ltrim((string)($s['id'] ?? ''), '0');
         $padId = str_pad($rawId === '' ? '0' : $rawId, 2, '0', STR_PAD_LEFT);
         $siteKey = plApplySiteKey($s);
@@ -256,7 +269,7 @@ function plApplyCheckPriorRecords(string $normPhone, array $existingDocs, ?int $
     return $warnings;
 }
 
-function plApplyValidateInput(array $post): array {
+function plApplyValidateInput(array $post, ?array $allowedCities = null): array {
     $errors = [];
     $name = trim((string)($post['name'] ?? ''));
     $phone = trim((string)($post['phone'] ?? ''));
@@ -267,10 +280,22 @@ function plApplyValidateInput(array $post): array {
     $anyStore = (string)($post['anyStore'] ?? '1') === '1';
     $stores = array_slice(array_values(array_filter(array_map('trim', (array)($post['stores'] ?? [])))), 0, 10);
 
+    $allowed = $allowedCities ?? PL_APPLY_ALLOWED_CITIES;
+    if ($city === '' && count($allowed) === 1) {
+        $city = (string)$allowed[0];
+    }
+
     if (mb_strlen($name, 'UTF-8') < 3) $errors[] = 'Въведи име и фамилия.';
     if (strlen($normPhone) < 9 || strlen($normPhone) > 13) $errors[] = 'Въведи валиден мобилен телефон.';
     if ($age < 14 || $age > 80) $errors[] = 'Въведи валидна възраст (14–80).';
-    if ($city === '') $errors[] = 'Избери град.';
+    if ($city === '') {
+        $errors[] = 'Избери град.';
+    } elseif (!empty($allowed)) {
+        $allowedNorm = array_map(fn($c) => mb_strtolower(trim((string)$c), 'UTF-8'), $allowed);
+        if (!in_array(mb_strtolower($city, 'UTF-8'), $allowedNorm, true)) {
+            $errors[] = 'В момента приемаме онлайн кандидатури само за: ' . implode(', ', $allowed) . '.';
+        }
+    }
     if (!$anyStore && empty($stores)) $errors[] = 'Избери обект или „Няма значение“.';
     if (!$gdpr) $errors[] = 'Необходимо е съгласие за обработка на личните данни.';
 

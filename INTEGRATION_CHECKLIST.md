@@ -11,15 +11,16 @@
 ```
 karieri/
 ├── .htaccess          # Options -Indexes, скриване на dotfiles/.md/.json, security headers
-├── index.html         # Чиста форма за кандидата („Сглоби си работата като пица“)
+├── index.html         # Чиста форма за кандидата (4 стъпки · червени кръгови икони · София)
 ├── apply.css          # Самостоятелен модерен стил без снимки (#F7F7F5 / #FFFFFF / #FBCB31 / #CC1C22)
-├── apply.js           # 4-слоен интерактивен Pizza Builder, живи обекти от MasterHub, качване на файлове
-├── apply_api.php      # Публичен API приемник -> qrApplications + hr_uploads/qr_apply/
+├── apply.js           # 4-стъпков поток, живи обекти в София от MasterHub, качване на файлове
+├── apply_api.php      # Публичен API приемник (PL_APPLY_ALLOWED_CITIES = ['София']) -> qrApplications
 └── assets/
     ├── favicon.png
     └── logo-dark.png
 ```
 
+- За включване на останалите градове (Пловдив, Варна, Бургас, Стара Загора) по-късно: сменя се само `PL_APPLY_ALLOWED_CITIES = []` в `karieri/apply_api.php` — формата показва избора на град автоматично.
 - Не са нужни промени в cPanel, DNS или SSL — съществуващият GitHub Actions workflow (`deploy.yml`) качва новата папка автоматично.
 - Провери в `deploy.yml`, че `hr_uploads/**` е в `exclude:` (вече е изключен, така че качените снимки и CV файлове на кандидатите няма да се трият при бъдещи деплои).
 - При първо качване на файл `apply_api.php` автоматично създава `hr_uploads/qr_apply/.htaccess` със забрана за директен уеб достъп и изпълнение на PHP.

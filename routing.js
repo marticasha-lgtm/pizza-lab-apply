@@ -105,12 +105,20 @@
     localStorage.removeItem(MASTERHUB_STORES_KEY);
   }
 
+  // За момента публичната QR форма се ползва само за София (смени на [] за всички градове)
+  const PUBLIC_ALLOWED_CITIES = ["София"];
+
   // Изчистен ПУБЛИЧЕН списък за кандидата — без hr, без supervisor, без служебни имейли/телефони!
   function getPublicCitiesFromMasterHub() {
-    const stores = loadMasterHubStores().filter(s => s.status === "active" || s.status === "opening");
+    const allowedNorm = PUBLIC_ALLOWED_CITIES.map(c => String(c || "").trim().toLowerCase()).filter(Boolean);
+    const stores = loadMasterHubStores().filter(s => {
+      if (s.status !== "active" && s.status !== "opening") return false;
+      if (!allowedNorm.length) return true;
+      return allowedNorm.includes(String(s.city || "").trim().toLowerCase());
+    });
     const byCity = new Map();
     stores.forEach(s => {
-      const city = (s.city || "Друг").trim();
+      const city = (s.city || "София").trim();
       if (!byCity.has(city)) byCity.set(city, []);
       byCity.get(city).push({
         id: s.name,

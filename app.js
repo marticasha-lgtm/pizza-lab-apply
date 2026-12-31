@@ -5,7 +5,7 @@
   const ROUTING = window.PL_ROUTING;
 
   const state = {
-    variant: "dialog", // "dialog" (Pizza Builder) | "craft" | "dark"
+    variant: "craft", // "craft" (4 стъпки ★) | "dialog" (Сглоби си пица) | "dark" (1 страница)
     clean: false,
     cleanFromUrl: false,
     frame: "phone",   // "phone" | "wide"
@@ -229,6 +229,7 @@
     const f = state.form;
     const e = state.errors;
     const cities = getCities();
+    const singleCity = cities.length === 1;
     const cityObj = getCityObj(f.city);
     if (f.city !== cityObj.name) f.city = cityObj.name;
     const q = state.storeSearch.trim().toLowerCase();
@@ -253,15 +254,17 @@
 
     return '' +
       '<div class="field-stack">' +
-        '<div class="field">' +
-          '<span class="field-label"><span>Град<span class="req-star">*</span></span></span>' +
-          '<div class="chip-grid">' + cityChips + '</div>' +
-        '</div>' +
+        (!singleCity
+          ? '<div class="field">' +
+              '<span class="field-label"><span>Град<span class="req-star">*</span></span></span>' +
+              '<div class="chip-grid">' + cityChips + '</div>' +
+            '</div>'
+          : '') +
         '<div class="field">' +
           '<span class="field-label"><span>Предпочитан обект в ' + esc(f.city) + '</span><span class="field-opt">може и повече от 1</span></span>' +
           '<div class="store-box">' +
             '<button type="button" class="store-item' + (f.anyStore ? ' is-selected' : '') + '" data-any-store="1">' +
-              '<div><div class="store-item-name">Няма значение — най-удобният свободен обект</div><div class="store-item-addr">HR ще ти предложи най-близкия до теб в ' + esc(f.city) + '</div></div>' +
+              '<div><div class="store-item-name">Няма значение — най-удобният свободен обект</div><div class="store-item-addr">Екипът ще ти предложи най-близкия до теб в ' + esc(f.city) + '</div></div>' +
               '<span class="store-check" aria-hidden="true">' + (f.anyStore ? '✓' : '') + '</span>' +
             '</button>' +
             (cityObj.stores.length > 5
@@ -286,7 +289,7 @@
           '<div class="choice-grid is-single-col">' +
             DATA.positions.map(p =>
               '<button type="button" class="choice-card' + (f.position === p.id ? ' is-selected' : '') + '" data-pick="position" data-val="' + esc(p.id) + '">' +
-                '<span class="choice-card-title">' + esc(p.label) + '</span>' +
+                '<div class="choice-card-top"><span class="choice-card-title">' + esc(p.label) + '</span><span class="choice-check" aria-hidden="true">✓</span></div>' +
                 '<span class="choice-card-sub">' + esc(p.sub) + '</span>' +
               '</button>'
             ).join("") +
@@ -297,7 +300,7 @@
           '<div class="choice-grid">' +
             DATA.workloads.map(w =>
               '<button type="button" class="choice-card' + (f.workload === w.id ? ' is-selected' : '') + '" data-pick="workload" data-val="' + esc(w.id) + '">' +
-                '<span class="choice-card-title">' + esc(w.label) + '</span>' +
+                '<div class="choice-card-top"><span class="choice-card-title">' + esc(w.label) + '</span><span class="choice-check" aria-hidden="true">✓</span></div>' +
                 '<span class="choice-card-sub">' + esc(w.sub) + '</span>' +
               '</button>'
             ).join("") +
@@ -308,7 +311,7 @@
           '<div class="choice-grid">' +
             DATA.shifts.map(s =>
               '<button type="button" class="choice-card' + (f.shift === s.id ? ' is-selected' : '') + '" data-pick="shift" data-val="' + esc(s.id) + '">' +
-                '<span class="choice-card-title">' + esc(s.label) + '</span>' +
+                '<div class="choice-card-top"><span class="choice-card-title">' + esc(s.label) + '</span><span class="choice-check" aria-hidden="true">✓</span></div>' +
                 '<span class="choice-card-sub">' + esc(s.sub) + '</span>' +
               '</button>'
             ).join("") +
@@ -340,7 +343,7 @@
           '<div class="choice-grid is-single-col">' +
             DATA.experiences.map(ex =>
               '<button type="button" class="choice-card' + (f.experience === ex.id ? ' is-selected' : '') + '" data-pick="experience" data-val="' + esc(ex.id) + '">' +
-                '<span class="choice-card-title">' + esc(ex.label) + '</span>' +
+                '<div class="choice-card-top"><span class="choice-card-title">' + esc(ex.label) + '</span><span class="choice-check" aria-hidden="true">✓</span></div>' +
                 '<span class="choice-card-sub">' + esc(ex.sub) + '</span>' +
               '</button>'
             ).join("") +
@@ -357,7 +360,7 @@
                 : '<input type="file" accept="image/*" id="inpPhoto" data-file="photo" aria-label="Качи снимка" />' +
                   '<span class="upload-icon" aria-hidden="true">' + STUDIO_ICONS.camera + '</span>' +
                   '<div class="upload-title">Качи снимка</div>' +
-                  '<div class="upload-sub">Селфи или портрет от телефона (JPG / PNG)</div>') +
+                  '<div class="upload-sub">Селфи или портрет (JPG / PNG)</div>') +
             '</div>' +
             '<div class="upload-zone">' +
               (f.cvMeta
@@ -368,16 +371,16 @@
                 : '<input type="file" accept=".pdf,.doc,.docx,image/*" id="inpCv" data-file="cv" aria-label="Качи CV" />' +
                   '<span class="upload-icon" aria-hidden="true">' + STUDIO_ICONS.file + '</span>' +
                   '<div class="upload-title">Качи CV</div>' +
-                  '<div class="upload-sub">PDF, Word или снимка на автобиография</div>') +
+                  '<div class="upload-sub">PDF, Word или снимка</div>') +
             '</div>' +
           '</div>' +
         '</div>' +
         '<div class="field">' +
           '<label class="field-label" for="inpExpNote"><span>Разкажи ни накратко за теб</span><span class="field-opt">по избор</span></label>' +
-          '<textarea id="inpExpNote" data-bind="experienceNote" class="textarea" placeholder="Напр. уча редовно, свободен съм следобед и уикендите, работил съм на каса…">' + esc(f.experienceNote) + '</textarea>' +
+          '<textarea id="inpExpNote" data-bind="experienceNote" class="textarea" placeholder="Напр. уча редовно, свободен съм следобед и уикендите…">' + esc(f.experienceNote) + '</textarea>' +
         '</div>' +
         '<div class="field">' +
-          '<label class="field-label" for="inpReferral"><span>Имаш ли приятел в Pizza Lab?</span><span class="field-opt">по избор</span></label>' +
+          '<label class="field-label" for="inpReferral"><span>Имаш ли приятел в PizzaLab?</span><span class="field-opt">по избор</span></label>' +
           '<input id="inpReferral" data-bind="referral" type="text" class="input" placeholder="Име на колегата, който те препоръча" value="' + esc(f.referral) + '" />' +
         '</div>' +
       '</div>';
@@ -400,7 +403,7 @@
         '</div>' +
         '<label class="consent-box">' +
           '<input type="checkbox" id="inpGdpr" data-check="gdpr"' + (f.gdpr ? ' checked' : '') + ' />' +
-          '<span>Съгласен(а) съм ' + esc(DATA.brand.company) + ' (Pizza Lab) да обработва предоставените от мен данни за целите на подбора и да се свърже с мен по телефон или Viber/имейл.</span>' +
+          '<span>Съгласен(а) съм ' + esc(DATA.brand.company) + ' (PizzaLab) да обработва предоставените от мен данни за целите на подбора и да се свърже с мен по телефон или Viber/имейл.</span>' +
         '</label>' +
         (e.gdpr ? '<div class="field-err">' + esc(e.gdpr) + '</div>' : '') +
       '</div>';
@@ -443,15 +446,22 @@
       '</footer>';
   }
 
-  function renderModernBrandHero(subtitle) {
+  function formatCitiesBadge(timeTxt) {
+    const cities = getCities();
     const totalStores = getTotalStoreCount();
-    const totalCities = getCities().length;
+    if (cities.length === 1) {
+      return totalStores + " обекта в " + cities[0].name + " · " + timeTxt;
+    }
+    return totalStores + " обекта в " + cities.length + " града · " + timeTxt;
+  }
+
+  function renderModernBrandHero(subtitle) {
     const iconMap = { pizza: "meal", clock: "clock", learn: "learn", trend: "trend" };
     return '' +
       '<section class="pl-brand-hero">' +
-        '<div class="pl-hero-eyebrow"><span class="pl-eyebrow-mark" aria-hidden="true"></span><span>' + totalStores + ' обекта в ' + totalCities + ' града · под 2 мин.</span></div>' +
+        '<div class="pl-hero-eyebrow"><span class="pl-eyebrow-mark" aria-hidden="true"></span><span>' + esc(formatCitiesBadge("под 2 мин.")) + '</span></div>' +
         '<h1 class="pl-hero-title">Стани част от екипа на <span>PizzaLab</span></h1>' +
-        '<p class="craft-hero-sub">' + esc(subtitle || "Без нужен опит — попълни формата от телефона и ще ти се обадим до 24–48 часа.") + '</p>' +
+        '<p class="craft-hero-sub">' + esc(subtitle || "Без нужен опит — попълни формата в 4 бързи стъпки от телефона и ще ти се обадим до 24–48 часа.") + '</p>' +
         '<div class="pl-perks-grid">' +
           DATA.perks.map(p =>
             '<div class="pl-perk-chip">' +
@@ -463,23 +473,12 @@
       '</section>';
   }
 
-  function renderPerksStrip() {
-    return '<div class="perks-strip">' +
-      DATA.perks.map(p =>
-        '<div class="perk-item">' +
-          '<div class="perk-title"><span class="perk-dot" aria-hidden="true"></span>' + esc(p.title) + '</div>' +
-          '<div class="perk-desc">' + esc(p.desc) + '</div>' +
-        '</div>'
-      ).join("") +
-    '</div>';
-  }
-
   function renderPlStepper(step) {
     const items = [
-      { n: 1, lbl: "За теб", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>' },
-      { n: 2, lbl: "Обект", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.4-6-10a6 6 0 1112 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>' },
-      { n: 3, lbl: "Опит и CV", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M4 12h16"/></svg>' },
-      { n: 4, lbl: "Изпрати", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>' }
+      { n: 1, lbl: "За теб", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>' },
+      { n: 2, lbl: "Обект", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.4-6-10a6 6 0 1112 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>' },
+      { n: 3, lbl: "Опит и CV", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M4 12h16"/></svg>' },
+      { n: 4, lbl: "Изпрати", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>' }
     ];
     return '<div class="pl-stepper" aria-label="Стъпки на кандидатстване">' +
       items.map((it, idx) => {
@@ -521,10 +520,11 @@
   }
 
   /* ========================================================================
-     VARIANT 2 — PizzaLab 4 стъпки (чист модерен стил без снимки)
+     VARIANT 1 (DEFAULT ★) — PizzaLab 4 стъпки (чист модерен стил без снимки)
      ======================================================================== */
   function renderCraftVariant() {
     const step = state.craftStep;
+    const singleCity = getCities().length === 1;
 
     let bodyHtml = "";
     if (step === 1) {
@@ -533,11 +533,11 @@
           '<div class="section-head">' +
             '<div class="section-kicker">Стъпка 1 от 4</div>' +
             '<h2 class="section-title">Попълнете данните</h2>' +
-            '<p class="section-sub">Остави контакт, за да ти звъннем за кратко интервю.</p>' +
+            '<p class="section-sub">Остави актуален контакт, за да ти звъннем за кратко интервю.</p>' +
           '</div>' +
           renderPersonalFields() +
           '<div class="action-bar">' +
-            '<button type="button" class="btn-primary" data-craft-next="2">Продължи към локация →</button>' +
+            '<button type="button" class="btn-primary" data-craft-next="2">Продължи към обект →</button>' +
           '</div>' +
         '</div>';
     } else if (step === 2) {
@@ -545,11 +545,11 @@
         '<div class="form-card">' +
           '<div class="section-head">' +
             '<div class="section-kicker">Стъпка 2 от 4</div>' +
-            '<h2 class="section-title">Град, обект и смени</h2>' +
+            '<h2 class="section-title">' + (singleCity ? ('Обект в ' + esc(state.form.city) + ' и смени') : 'Град, обект и смени') + '</h2>' +
             '<p class="section-sub">Избери удобен обект, позиция и какъв график търсиш.</p>' +
           '</div>' +
           renderLocationFields() +
-          '<div style="height:16px;"></div>' +
+          '<div style="height:18px;border-bottom:1px solid #EFEFEB;margin-bottom:18px;"></div>' +
           renderScheduleFields() +
           '<div class="action-bar">' +
             '<button type="button" class="btn-secondary" data-craft-go="1">← Назад</button>' +
@@ -567,7 +567,7 @@
           renderExperienceAndUploads() +
           '<div class="action-bar">' +
             '<button type="button" class="btn-secondary" data-craft-go="2">← Назад</button>' +
-            '<button type="button" class="btn-primary" data-craft-next="4">Преглед и изпращане →</button>' +
+            '<button type="button" class="btn-primary" data-craft-next="4">Към преглед →</button>' +
           '</div>' +
         '</div>';
     } else {
@@ -576,7 +576,7 @@
           '<div class="section-head">' +
             '<div class="section-kicker">Стъпка 4 от 4</div>' +
             '<h2 class="section-title">Провери и изпрати</h2>' +
-            '<p class="section-sub">Готово е — само потвърди данните си.</p>' +
+            '<p class="section-sub">Готово е — можеш да цъкнеш предишна стъпка горе за редакция.</p>' +
           '</div>' +
           summaryRowsHtml() +
           '<div style="height:14px;"></div>' +
@@ -825,13 +825,11 @@
     const f = state.form;
     const e = state.errors;
     const step = state.dialogStep;
-    const totalStores = getTotalStoreCount();
-    const totalCities = getCities().length;
     const iconMap = { pizza: "meal", clock: "clock", learn: "learn", trend: "trend" };
 
     const heroHtml = step === 1 ? ('' +
       '<section class="pl-brand-hero">' +
-        '<div class="pl-hero-eyebrow"><span class="pl-eyebrow-mark" aria-hidden="true"></span><span>' + totalStores + ' обекта в ' + totalCities + ' града · под 60 сек.</span></div>' +
+        '<div class="pl-hero-eyebrow"><span class="pl-eyebrow-mark" aria-hidden="true"></span><span>' + esc(formatCitiesBadge("под 60 сек.")) + '</span></div>' +
         '<h1 class="pl-hero-title">Сглоби си работата <span>като пица</span></h1>' +
         '<p class="craft-hero-sub" style="margin-bottom:0;">Избери съставките си с няколко клика — без скучни анкети и без нужен опит.</p>' +
       '</section>') : '';

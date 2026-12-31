@@ -1,6 +1,6 @@
 /* ==========================================================================
-   PizzaLab Кариери v6 — „Сглоби си работата като пица“ (Interactive Builder)
-   Чиста модерна визия без снимки: #F7F7F5 · #FFFFFF · #FBCB31 · #CC1C22 · #141414
+   PizzaLab Кариери (Финална версия — 4 стъпки · Чист модерен стил без снимки)
+   Палитра: #F7F7F5 фон · #FFFFFF карти · #FBCB31 жълто · #CC1C22 червено · #141414 текст
    ========================================================================== */
 
 *,
@@ -58,8 +58,8 @@ button {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(640px 320px at 100% 0%, rgba(251, 203, 49, 0.16) 0%, rgba(251, 203, 49, 0) 70%),
-    radial-gradient(440px 260px at 0% 6%, rgba(204, 28, 34, 0.06) 0%, rgba(204, 28, 34, 0) 70%),
+    radial-gradient(620px 320px at 100% 0%, rgba(251, 203, 49, 0.14) 0%, rgba(251, 203, 49, 0) 70%),
+    radial-gradient(420px 260px at 0% 8%, rgba(204, 28, 34, 0.05) 0%, rgba(204, 28, 34, 0) 70%),
     #F7F7F5;
 }
 
@@ -69,7 +69,7 @@ button {
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(20, 20, 20, 0.06);
-  padding: 11px 18px;
+  padding: 12px 18px;
 }
 
 .pl-header-inner {
@@ -82,7 +82,7 @@ button {
 }
 
 .pl-header-logo {
-  height: 36px;
+  height: 38px;
   width: auto;
   object-fit: contain;
 }
@@ -135,30 +135,30 @@ button {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: 16px 16px 30px;
+  padding: 18px 16px 32px;
 }
 
-/* ---------- Compact Playful Hero (Step 1) ---------- */
+/* ---------- Clean Modern Brand Hero (Step 1 · Photo-Free) ---------- */
 
 .pl-brand-hero {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .pl-hero-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 11px;
+  padding: 5px 11px;
   border-radius: 999px;
   background: #FFFFFF;
   border: 1px solid rgba(20, 20, 20, 0.08);
   font-family: 'Montserrat', sans-serif;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #4A4A4A;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
@@ -172,7 +172,7 @@ button {
 
 .pl-hero-title {
   margin: 0;
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.028em;
@@ -192,368 +192,29 @@ button {
   right: 0;
   bottom: 2px;
   height: 7px;
-  background: rgba(251, 203, 49, 0.65);
+  background: rgba(251, 203, 49, 0.62);
   border-radius: 4px;
   z-index: -1;
 }
 
 .pl-hero-sub {
-  margin: 6px 0 0;
-  font-size: 13.5px;
+  margin: 8px 0 14px;
+  font-size: 14px;
   color: #595959;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-/* Готов слот за нови реални снимки на екипа по-късно */
+/* Готов слот за нови реални снимки на екипа, когато бъдат заснети по-късно */
 .pl-photo-slot {
   display: none;
 }
 
-/* ==========================================================================
-   LIVE INTERACTIVE PIZZA BUILDER BOARD
-   ========================================================================== */
-
-.pizza-stage {
-  background: #FFFFFF;
-  border: 1px solid rgba(20, 20, 20, 0.07);
-  border-radius: 22px;
-  padding: 14px 14px 12px;
-  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.055);
-  margin-bottom: 12px;
-  position: relative;
-  overflow: hidden;
-}
-
-.pizza-stage::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #FBCB31 0%, #FBCB31 65%, #CC1C22 100%);
-}
-
-.pizza-stage-top {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.pizza-plate-wrap {
-  position: relative;
-  width: 108px;
-  height: 108px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, #FFFDF5 0%, #F9F4E6 100%);
-  border: 1px solid rgba(251, 203, 49, 0.35);
-}
-
-.pizza-svg {
-  width: 102px;
-  height: 102px;
-  display: block;
-  overflow: visible;
-}
-
-.pizza-svg.is-pop {
-  animation: pizzaPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes pizzaPop {
-  0% { transform: scale(0.95); }
-  55% { transform: scale(1.06); }
-  100% { transform: scale(1); }
-}
-
-.pz-layer {
-  transform-origin: 90px 90px;
-}
-
-.pz-layer.is-fresh {
-  animation: layerPopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes layerPopIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.62) rotate(-14deg);
-  }
-  70% {
-    opacity: 1;
-    transform: scale(1.05) rotate(2deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-.pz-steam {
-  animation: steamRise 2.4s ease-in-out infinite;
-}
-
-.pz-steam-2 {
-  animation-delay: 0.55s;
-}
-
-.pz-steam-3 {
-  animation-delay: 1.1s;
-}
-
-@keyframes steamRise {
-  0%, 100% {
-    opacity: 0.45;
-    transform: translateY(2px);
-  }
-  50% {
-    opacity: 0.95;
-    transform: translateY(-3px);
-  }
-}
-
-.pizza-pct-pill {
-  position: absolute;
-  bottom: -4px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #141414;
-  color: #FBCB31;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
-}
-
-/* ---------- Live Recipe Ticket (Right of SVG Pizza) ---------- */
-
-.recipe-ticket {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.recipe-kicker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: #CC1C22;
-  margin-bottom: 1px;
-}
-
-.recipe-kicker span:last-child {
-  color: #888888;
-  font-weight: 700;
-}
-
-.recipe-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  padding: 2px 4px;
-  margin: 0 -4px;
-  border-radius: 7px;
-  text-align: left;
-  font-size: 12px;
-  line-height: 1.25;
-  transition: background 0.14s;
-}
-
-.recipe-line:hover {
-  background: #F7F7F5;
-}
-
-.recipe-line.is-active {
-  background: #FFF9E0;
-}
-
-.recipe-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: #DCDCD6;
-}
-
-.recipe-dot.is-l1 { background: #E5A92A; }
-.recipe-dot.is-l2 { background: #CC1C22; }
-.recipe-dot.is-l3 { background: #16A34A; }
-.recipe-dot.is-l4 { background: #141414; }
-
-.recipe-k {
-  font-weight: 700;
-  color: #777777;
-  flex-shrink: 0;
-}
-
-.recipe-v {
-  font-weight: 800;
-  color: #141414;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.recipe-v.is-empty {
-  font-weight: 500;
-  color: #A0A09B;
-}
-
-/* ---------- 4-Layer Ingredient Stepper Bar ---------- */
-
-.pizza-layers-nav {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid #F0F0EC;
-}
-
-.layer-tab {
-  border: 1px solid #ECECE8;
-  background: #FAFAF8;
-  color: #6B6B6B;
-  border-radius: 10px;
-  padding: 6px 4px;
-  font-size: 11.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
-}
-
-.layer-tab:hover {
-  border-color: #D4D4CE;
-  color: #141414;
-}
-
-.layer-tab.is-done {
-  background: #FEF2F2;
-  border-color: rgba(204, 28, 34, 0.25);
-  color: #CC1C22;
-}
-
-.layer-tab.is-active {
-  background: #FBCB31;
-  border-color: #FBCB31;
-  color: #141414;
-  font-weight: 800;
-  box-shadow: 0 3px 10px rgba(251, 203, 49, 0.35);
-}
-
-.layer-tab-num {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 10px;
-  font-weight: 800;
-  opacity: 0.8;
-}
-
-/* ---------- Floating White Step Card ---------- */
-
-.builder-card {
-  background: #FFFFFF;
-  border: 1px solid rgba(20, 20, 20, 0.07);
-  border-radius: 22px;
-  padding: 18px 18px 20px;
-  box-shadow: 0 12px 36px rgba(17, 17, 17, 0.06);
-  animation: plCardIn 0.22s ease;
-}
-
-@keyframes plCardIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.layer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.layer-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #FFF7D6;
-  color: #B45309;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.layer-badge.is-sauce {
-  background: #FEF2F2;
-  color: #CC1C22;
-}
-
-.layer-badge.is-toppings {
-  background: #ECFDF5;
-  color: #15803D;
-}
-
-.layer-badge.is-oven {
-  background: #141414;
-  color: #FBCB31;
-}
-
-.layer-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -0.02em;
-  color: #141414;
-}
-
-.layer-hint {
-  font-size: 13px;
-  color: #666666;
-  margin: 5px 0 16px;
-  line-height: 1.4;
-}
-
-/* ---------- 4 Clean Vector Perks (Below Card on Step 1) ---------- */
+/* ---------- 4 Clean Modern Vector Icon Perks ---------- */
 
 .pl-perks-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 12px;
 }
 
 .pl-perk-chip {
@@ -591,6 +252,158 @@ button {
   line-height: 1.2;
 }
 
+/* ---------- Iconic PizzaLab 4-Step Red-Circle Horizontal Stepper ---------- */
+
+.pl-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 2px 0 16px;
+  padding: 4px 2px;
+}
+
+.pl-step-node {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+  flex-shrink: 0;
+}
+
+.pl-step-node:disabled {
+  cursor: default;
+}
+
+.pl-step-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid #CC1C22;
+  background: #FFFFFF;
+  color: #CC1C22;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s, transform 0.12s;
+}
+
+.pl-step-circle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pl-step-node.is-active .pl-step-circle {
+  background: #FBCB31;
+  border-color: #CC1C22;
+  color: #141414;
+  box-shadow: 0 0 0 4px rgba(251, 203, 49, 0.35);
+}
+
+.pl-step-node.is-done .pl-step-circle {
+  background: #CC1C22;
+  border-color: #CC1C22;
+  color: #FFFFFF;
+}
+
+.pl-step-node.is-done:hover .pl-step-circle {
+  transform: scale(1.06);
+}
+
+.pl-step-lbl {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #6B6B6B;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.pl-step-node.is-active .pl-step-lbl,
+.pl-step-node.is-done .pl-step-lbl {
+  color: #141414;
+  font-weight: 800;
+}
+
+.pl-step-line {
+  flex: 1;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(204, 28, 34, 0.22);
+  margin-top: 20px;
+  min-width: 8px;
+  transition: background 0.2s ease;
+}
+
+.pl-step-line.is-done {
+  background: #CC1C22;
+}
+
+/* ---------- Floating White Form Card ---------- */
+
+.form-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 20, 20, 0.07);
+  border-radius: 22px;
+  padding: 20px 18px 22px;
+  box-shadow: 0 12px 36px rgba(17, 17, 17, 0.06);
+  animation: plCardIn 0.2s ease;
+}
+
+@keyframes plCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-head {
+  margin-bottom: 16px;
+}
+
+.section-kicker {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #CC1C22;
+  margin-bottom: 4px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  color: #141414;
+}
+
+.section-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: #666666;
+  line-height: 1.42;
+}
+
+.section-divider {
+  height: 1px;
+  background: #EFEFEB;
+  margin: 18px 0;
+}
+
 /* ---------- Alerts ---------- */
 
 .api-error-banner {
@@ -624,17 +437,17 @@ button {
   pointer-events: none;
 }
 
-/* ---------- Tactile Fields & Controls ---------- */
+/* ---------- Modern Tactile Fields ---------- */
 
 .field-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 15px;
 }
 
 .field-row-2 {
   display: grid;
-  grid-template-columns: 1fr 94px;
+  grid-template-columns: 1fr 96px;
   gap: 10px;
 }
 
@@ -701,7 +514,7 @@ button {
 
 .textarea {
   resize: vertical;
-  min-height: 76px;
+  min-height: 82px;
 }
 
 .field-err {
@@ -710,7 +523,7 @@ button {
   color: #CC1C22;
 }
 
-/* ---------- Pill Chips & Tactile Ingredient Tiles ---------- */
+/* ---------- Pill Chips & Tactile Choice Cards ---------- */
 
 .chip-grid {
   display: flex;
@@ -833,7 +646,7 @@ button {
   display: grid;
   grid-template-columns: 1fr;
   gap: 7px;
-  max-height: 224px;
+  max-height: 236px;
   overflow-y: auto;
   padding-right: 2px;
 }
@@ -843,7 +656,7 @@ button {
   background: #FFFFFF;
   color: #141414;
   border-radius: 13px;
-  padding: 10px 12px;
+  padding: 10px 13px;
   text-align: left;
   display: flex;
   align-items: center;
@@ -903,12 +716,12 @@ button {
   color: #FFFFFF;
 }
 
-/* ---------- Compact Photo & CV Uploads + Optional Extras Toggle ---------- */
+/* ---------- Photo & CV Uploads ---------- */
 
 .upload-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 10px;
 }
 
 .upload-zone {
@@ -916,14 +729,14 @@ button {
   border: 1.5px dashed #CFD3DA;
   background: #FAFAFA;
   border-radius: 14px;
-  padding: 12px 10px;
+  padding: 15px 11px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 106px;
+  gap: 6px;
+  min-height: 124px;
   transition: border-color 0.16s, background 0.16s;
 }
 
@@ -940,8 +753,8 @@ button {
 }
 
 .upload-icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   background: #FFFFFF;
   border: 1px solid rgba(20, 20, 20, 0.08);
@@ -952,32 +765,32 @@ button {
 }
 
 .upload-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 
 .upload-title {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #141414;
 }
 
 .upload-sub {
-  font-size: 11px;
+  font-size: 11.5px;
   color: #777777;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .upload-preview-thumb {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid #FBCB31;
 }
 
 .upload-file-badge {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #16A34A;
   max-width: 100%;
@@ -992,37 +805,10 @@ button {
   border: 0;
   background: #FEF2F2;
   color: #CC1C22;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-}
-
-.extras-toggle {
-  width: 100%;
-  border: 1px dashed #D6D8DE;
-  background: #FAFAF8;
-  color: #3A3A3A;
-  border-radius: 12px;
-  padding: 10px 13px;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-align: left;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  transition: border-color 0.15s, background 0.15s;
-}
-
-.extras-toggle .field-opt {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.extras-toggle:hover {
-  border-color: #141414;
-  background: #FFFFFF;
 }
 
 /* ---------- Summary & GDPR ---------- */
@@ -1086,13 +872,13 @@ button {
   flex-shrink: 0;
 }
 
-/* ---------- Action Buttons ---------- */
+/* ---------- Modern Action Buttons ---------- */
 
 .action-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 .btn-primary {
@@ -1148,59 +934,37 @@ button {
   background: #FFFFFF;
   border: 1px solid rgba(20, 20, 20, 0.07);
   border-radius: 22px;
-  padding: 26px 18px 22px;
+  padding: 28px 20px 24px;
   text-align: center;
   box-shadow: 0 12px 36px rgba(17, 17, 17, 0.06);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
-.success-pizza-badge {
-  position: relative;
-  width: 134px;
-  height: 134px;
+.success-ring {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
   margin: 0 auto 14px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #FFFDF2 0%, #FFF3C4 100%);
-  border: 2px solid rgba(251, 203, 49, 0.65);
+  background: #ECFDF5;
+  border: 2.5px solid #16A34A;
+  color: #16A34A;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 26px rgba(251, 203, 49, 0.25);
-}
-
-.success-pizza-badge .pizza-svg {
-  width: 122px;
-  height: 122px;
-}
-
-.success-check-dot {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #16A34A;
-  border: 3px solid #FFFFFF;
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
+  font-size: 26px;
   font-weight: 900;
-  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
 }
 
 .success-title {
   margin: 0 0 8px;
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #141414;
 }
 
 .success-sub {
-  margin: 0 auto 14px;
+  margin: 0 auto 16px;
   max-width: 390px;
   font-size: 14px;
   color: #595959;
@@ -1216,7 +980,7 @@ button {
   font-family: 'Montserrat', sans-serif;
   font-size: 12px;
   font-weight: 800;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 /* ---------- Clean Minimal PizzaLab Footer ---------- */
@@ -1225,7 +989,7 @@ button {
   background: #FFFFFF;
   border-top: 3px solid transparent;
   border-image: linear-gradient(90deg, #FBCB31 0%, #FBCB31 68%, #CC1C22 100%) 1;
-  padding: 16px 18px 20px;
+  padding: 18px 18px 22px;
   margin-top: auto;
   text-align: center;
 }
@@ -1276,30 +1040,24 @@ button {
 
 @media (max-width: 390px) {
   .pl-hero-title {
-    font-size: 22px;
+    font-size: 22.5px;
   }
 
-  .pizza-plate-wrap {
-    width: 96px;
-    height: 96px;
+  .pl-step-node {
+    width: 62px;
   }
 
-  .pizza-svg {
-    width: 90px;
-    height: 90px;
+  .pl-step-circle {
+    width: 36px;
+    height: 36px;
   }
 
-  .pizza-stage-top {
-    gap: 11px;
+  .pl-step-line {
+    margin-top: 18px;
   }
 
   .field-row-2 {
-    grid-template-columns: 1fr 84px;
-  }
-
-  .layer-tab {
-    font-size: 11px;
-    padding: 6px 3px;
+    grid-template-columns: 1fr 86px;
   }
 }
 
