@@ -299,9 +299,9 @@ function plApplyValidateInput(array $post, ?array $allowedCities = null): array 
     if (!$anyStore && empty($stores)) $errors[] = 'Избери обект или „Няма значение“.';
     if (!$gdpr) $errors[] = 'Необходимо е съгласие за обработка на личните данни.';
 
-    $allowedPositions = ['insider', 'manager'];
-    $allowedWorkloads = ['8h', '6h', '4h', 'weekend', 'flex'];
-    $allowedShifts    = ['morning', 'evening', 'rotate', 'any'];
+    $allowedPositions = ['kitchen_worker', 'insider', 'manager'];
+    $allowedWorkloads = ['8h', '6h', '4h'];
+    $allowedShifts    = ['morning', 'evening', 'any'];
     $allowedStarts    = ['now', 'week', 'month', 'date'];
     $allowedExp       = ['none', 'service', 'kitchen', 'lead'];
     $allowedSources   = ['poster_store', 'instagram_tiktok', 'facebook', 'friend', 'flyer_ad'];
@@ -321,7 +321,7 @@ function plApplyValidateInput(array $post, ?array $allowedCities = null): array 
         'city'           => mb_substr($city, 0, 60, 'UTF-8'),
         'anyStoreInCity' => $anyStore,
         'preferredSites' => $anyStore ? [] : $stores,
-        'position'       => $pick('position', $allowedPositions, 'insider'),
+        'position'       => $pick('position', $allowedPositions, 'kitchen_worker'),
         'workload'       => $pick('workload', $allowedWorkloads, '8h'),
         'shift'          => $pick('shift', $allowedShifts, 'any'),
         'startWhen'      => $pick('startWhen', $allowedStarts, 'now'),
@@ -507,10 +507,9 @@ if (!defined('PL_APPLY_API_TEST')) {
         $routing  = plApplyRouteToHrs($d, $allStores, $allUsers);
         $warnings = plApplyCheckPriorRecords($d['normPhone'], $existingDocs);
 
-        $posLabels = ['insider' => 'Инсайдър (пицар / каса)', 'manager' => 'Отговорник / Управител'];
-        $wlLabels  = ['8h' => '8 часа', '6h' => '6 часа', '4h' => '4 часа', 'weekend' => 'Уикенди', 'flex' => 'Гъвкаво'];
-        $shLabels  = ['morning' => 'Сутрешни', 'evening' => 'Вечерни', 'rotate' => 'Редуване', 'any' => 'Без значение'];
-        $stLabels  = ['now' => 'Веднага', 'week' => 'До 1 седмица', 'month' => 'До 1 месец', 'date' => 'от ' . $d['startDate']];
+        $posLabels = ['kitchen_worker' => 'Работник кухня', 'insider' => 'Работник кухня', 'manager' => 'Отговорник / Управител'];
+        $wlLabels  = ['8h' => '8 часа', '6h' => '6 часа', '4h' => '4 часа'];
+        $shLabels  = ['morning' => 'Сутрешни', 'evening' => 'Вечерни', 'any' => 'Без значение'];
         $exLabels  = ['none' => 'Без опит', 'service' => 'Обслужване / Каса', 'kitchen' => 'Кухня / Пицария', 'lead' => 'Ръководен опит'];
         $srcLabels = ['poster_store' => 'Плакат в обект', 'instagram_tiktok' => 'Instagram / TikTok', 'facebook' => 'Facebook', 'friend' => 'Приятел / колега', 'flyer_ad' => 'Флаер / реклама'];
 
@@ -519,10 +518,9 @@ if (!defined('PL_APPLY_API_TEST')) {
             : $d['preferredSites'][0];
 
         $noteParts = [
-            'Позиция: ' . ($posLabels[$d['position']] ?? $d['position']),
+            'Позиция: ' . ($posLabels[$d['position']] ?? 'Работник кухня'),
             'Договор: ' . ($wlLabels[$d['workload']] ?? $d['workload']),
             'Смяна: ' . ($shLabels[$d['shift']] ?? $d['shift']),
-            'Старт: ' . ($stLabels[$d['startWhen']] ?? $d['startWhen']),
             'Опит: ' . ($exLabels[$d['experience']] ?? $d['experience']),
         ];
         if (count($d['preferredSites']) > 1) {
@@ -561,14 +559,11 @@ if (!defined('PL_APPLY_API_TEST')) {
                 'createdAt'      => gmdate('c'),
                 'qrApplication'  => [
                     'position'        => $d['position'],
-                    'positionLabel'   => $posLabels[$d['position']] ?? $d['position'],
+                    'positionLabel'   => $posLabels[$d['position']] ?? 'Работник кухня',
                     'workload'        => $d['workload'],
                     'workloadLabel'   => $wlLabels[$d['workload']] ?? $d['workload'],
                     'shift'           => $d['shift'],
                     'shiftLabel'      => $shLabels[$d['shift']] ?? $d['shift'],
-                    'startWhen'       => $d['startWhen'],
-                    'startDate'       => $d['startWhen'] === 'date' ? $d['startDate'] : '',
-                    'startLabel'      => $stLabels[$d['startWhen']] ?? $d['startWhen'],
                     'experience'      => $d['experience'],
                     'experienceLabel' => $exLabels[$d['experience']] ?? $d['experience'],
                     'experienceNote'  => $d['experienceNote'],

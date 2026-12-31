@@ -11,26 +11,26 @@
   const STORES_CACHE_KEY = "pl_karieri_stores_v1";
   const STORES_CACHE_TTL_MS = 15 * 60 * 1000;
 
-  // Ключови думи по квартали и метростанции за умна търсачка в София
-  const SOFIA_KEYWORDS = {
-    "01": "зона б5 б-5 опълченска център руски паметник мол софия",
-    "02": "младост 1 дружба полигона цариградско the mall дъ мол арена",
-    "03": "симеоново драгалевци малинова долина икеа околовръстен ринг мол",
-    "05": "център попа графа граф игнатиев ндк славейков",
-    "06": "бъкстон манастирски ливади борово мотописта българия мол",
-    "11": "лозенец хладилника витоша метро витоша черни връх парадайс",
-    "12": "младост 4 младост метро бизнес парк камбаните",
-    "13": "лозенец европейски съюз хемус ндк сити център парк център",
-    "14": "бъкстон борово красно село каблешков манастирски ливади",
-    "15": "люлин люлин 3 западен парк метро люлин царица йоанна",
-    "16": "студентски град унсс ту нса дървеница витоша",
-    "17": "център сердика метро сердика хали мария луиза лъвов мост",
-    "18": "люлин метро люлин западен парк мега мол уест мол",
-    "21": "изгрев изток дианабад гм димитров метро ж.к. изгрев",
-    "23": "център витошка ндк сердика солунска бул витоша",
-    "24": "красна поляна овча купел западен парк мушанов холидей парк",
-    "25": "хаджи димитър подуяне сухата река метро хаджи димитър",
-    "26": "овча купел нбу горна баня любов любляна метро мизия"
+  // Координати на 18-те обекта в София за бутона „📍 Най-близо до мен“
+  const SOFIA_COORDS = {
+    "01": [42.6986, 23.3089],
+    "02": [42.6606, 23.3792],
+    "03": [42.6245, 23.3526],
+    "05": [42.6922, 23.3248],
+    "06": [42.6634, 23.2886],
+    "11": [42.6584, 23.3155],
+    "12": [42.6263, 23.3746],
+    "13": [42.6788, 23.3204],
+    "14": [42.6694, 23.2756],
+    "15": [42.7176, 23.2557],
+    "16": [42.6525, 23.3468],
+    "17": [42.6996, 23.3219],
+    "18": [42.7107, 23.2683],
+    "21": [42.6689, 23.3547],
+    "23": [42.6939, 23.3201],
+    "24": [42.6901, 23.2662],
+    "25": [42.7073, 23.3563],
+    "26": [42.6819, 23.2572]
   };
 
   // За момента формата се ползва само за обектите в София (при разширяване идват динамично от apply_api.php)
@@ -61,10 +61,6 @@
   ];
 
   const ICONS = {
-    meal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 19h20L12 2z"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/><circle cx="9.5" cy="11" r="1" fill="currentColor"/><circle cx="14.5" cy="11.5" r="1" fill="currentColor"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    learn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>',
-    trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
     camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>',
     phone: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>',
@@ -77,12 +73,6 @@
   };
 
   const OPTIONS = {
-    perks: [
-      { icon: "meal", label: "Безплатна консумация" },
-      { icon: "clock", label: "График 4 / 6 / 8 ч." },
-      { icon: "learn", label: "Платено обучение" },
-      { icon: "trend", label: "Бонуси и развитие" }
-    ],
     steps: [
       { n: 1, lbl: "За теб", icon: "stepUser" },
       { n: 2, lbl: "Обект", icon: "stepPin" },
@@ -90,27 +80,17 @@
       { n: 4, lbl: "Изпрати", icon: "stepSend" }
     ],
     positions: [
-      { id: "insider", label: "Инсайдър (пицар / каса)", sub: "Приготвяне на пици, обслужване и работа в екип" },
-      { id: "manager", label: "Отговорник / Управител", sub: "За кандидати с опит в управление на екип или смяна" }
+      { id: "kitchen_worker", label: "Работник кухня", sub: "Приготвяне на пици, обслужване и работа в екип" }
     ],
     workloads: [
       { id: "8h", label: "8 часа", sub: "Пълен работен ден" },
       { id: "6h", label: "6 часа", sub: "Непълно работно време" },
-      { id: "4h", label: "4 часа", sub: "Идеално за учене" },
-      { id: "weekend", label: "Уикенди", sub: "Петък–Неделя" },
-      { id: "flex", label: "Гъвкаво", sub: "По договорка" }
+      { id: "4h", label: "4 часа", sub: "Идеално за учене" }
     ],
     shifts: [
       { id: "morning", label: "Сутрешни", sub: "Първа смяна" },
       { id: "evening", label: "Вечерни", sub: "Втора смяна" },
-      { id: "rotate", label: "Редуване", sub: "Сутрин и вечер" },
       { id: "any", label: "Без значение", sub: "Както е удобно" }
-    ],
-    startOptions: [
-      { id: "now", label: "Веднага" },
-      { id: "week", label: "До 1 седмица" },
-      { id: "month", label: "До 1 месец" },
-      { id: "date", label: "Конкретна дата" }
     ],
     experiences: [
       { id: "none", label: "Без опит", sub: "Искам да се науча — има платено обучение" },
@@ -131,7 +111,10 @@
     step: 1, // 1..4
     cities: FALLBACK_CITIES.map(c => ({ name: c.name, stores: c.stores.slice() })),
     liveBackend: false,
-    storeSearch: "",
+    nearMeOn: false,
+    nearMeBusy: false,
+    nearMeNote: "",
+    userCoords: null,
     errors: {},
     submitting: false,
     submitError: "",
@@ -159,11 +142,9 @@
       city: state.cities.length ? state.cities[0].name : "София",
       anyStore: true,
       stores: [],
-      position: "insider",
+      position: "kitchen_worker",
       workload: "8h",
       shift: "any",
-      startWhen: "now",
-      startDate: "",
       experience: "none",
       experienceNote: "",
       referral: "",
@@ -298,17 +279,21 @@
     } catch (_) {}
   }
 
-  function matchesStoreQuery(store, query) {
-    if (!query) return true;
+  function calcDistanceKm(lat1, lon1, lat2, lon2) {
+    const rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad;
+    const dLon = (lon2 - lon1) * rad;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function getStoreDistanceKm(store) {
+    if (!state.userCoords) return null;
     const code = String(store.storeCode || "").padStart(2, "0");
-    const kw = SOFIA_KEYWORDS[code] || "";
-    const hay = (
-      String(store.label || "") + " " +
-      String(store.addr || "") + " " +
-      String(store.id || "") + " " +
-      kw
-    ).toLowerCase();
-    return query.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
+    const c = SOFIA_COORDS[code];
+    if (!c) return null;
+    return calcDistanceKm(state.userCoords[0], state.userCoords[1], c[0], c[1]);
   }
 
   function compressImageFile(file) {
@@ -376,9 +361,6 @@
       if (!f.anyStore && f.stores.length === 0) {
         errs.stores = "Избери поне един обект или отбележи „Няма значение“.";
       }
-      if (f.startWhen === "date" && !f.startDate) {
-        errs.startDate = "Избери ориентировъчна дата за старт.";
-      }
     }
     if (checkAll || stepNum === 4) {
       if (!f.gdpr) {
@@ -397,7 +379,6 @@
           const s = cityObj.stores.find(x => x.id === id);
           return s ? s.label : id;
         }).join(", "));
-    const st = f.startWhen === "date" ? (f.startDate || "Конкретна дата") : findLabel(OPTIONS.startOptions, f.startWhen);
     const files = [
       state.photoFile ? "Снимка (" + state.photoFile.name + ")" : "",
       state.cvFile ? "CV (" + state.cvFile.name + ")" : ""
@@ -406,10 +387,9 @@
     const rows = [
       ["Кандидат", (f.name.trim() || "—") + (f.age ? ", " + f.age + " г." : "")],
       ["Телефон", f.phone.trim() || "—"],
-      ["Позиция", findLabel(OPTIONS.positions, f.position)],
+      ["Позиция", "Работник кухня"],
       ["Локация", loc],
       ["График", findLabel(OPTIONS.workloads, f.workload) + " · " + findLabel(OPTIONS.shifts, f.shift)],
-      ["Старт", st],
       ["Опит", findLabel(OPTIONS.experiences, f.experience)],
       ["Файлове", files]
     ];
@@ -445,25 +425,12 @@
   }
 
   function renderBrandHero() {
-    const totalStores = state.cities.reduce((sum, c) => sum + c.stores.length, 0);
-    const locBadge = state.cities.length === 1
-      ? (totalStores + ' обекта в ' + state.cities[0].name + ' · под 2 мин.')
-      : (totalStores + ' обекта в ' + state.cities.length + ' града · под 2 мин.');
     return '' +
       '<section class="pl-brand-hero">' +
-        '<div class="pl-hero-eyebrow"><span class="pl-eyebrow-mark" aria-hidden="true"></span><span>' + esc(locBadge) + '</span></div>' +
         '<h1 class="pl-hero-title">Стани част от екипа на <span>PizzaLab</span></h1>' +
         '<p class="pl-hero-sub">Без нужен опит — попълни формата в 4 бързи стъпки от телефона и ще ти се обадим до 24–48 часа.</p>' +
         '<!-- PHOTO_SLOT: готов слот за нови реални снимки на екипа по-късно -->' +
         '<div class="pl-photo-slot" id="plPhotoSlot"></div>' +
-        '<div class="pl-perks-grid">' +
-          OPTIONS.perks.map(p =>
-            '<div class="pl-perk-chip">' +
-              '<span class="pl-perk-icon" aria-hidden="true">' + ICONS[p.icon] + '</span>' +
-              '<span class="pl-perk-txt">' + esc(p.label) + '</span>' +
-            '</div>'
-          ).join("") +
-        '</div>' +
       '</section>';
   }
 
@@ -493,8 +460,6 @@
   function renderStepCard() {
     const f = state.form;
     const e = state.errors;
-    const ageNum = Number(f.age);
-    const isMinor = f.age && Number.isFinite(ageNum) && ageNum >= 14 && ageNum < 18;
     const errBanner = state.submitError
       ? '<div class="api-error-banner" role="alert">' + esc(state.submitError) + '</div>'
       : '';
@@ -527,9 +492,6 @@
                 (e.age ? '<div class="field-err">' + esc(e.age) + '</div>' : '') +
               '</div>' +
             '</div>' +
-            '<div id="minorNoticeSlot">' +
-              (isMinor ? '<div class="minor-banner"><strong>За кандидати под 18 г.:</strong> Приемаме ученици на 4/6 ч. с писмено съгласие от родител и без смени след 22:00 ч.</div>' : '') +
-            '</div>' +
             '<div class="field">' +
               '<label class="field-label" for="inpEmail"><span>Имейл</span><span class="field-opt">по избор</span></label>' +
               '<input id="inpEmail" data-bind="email" type="email" autocomplete="email" class="input" placeholder="maria@example.com" value="' + esc(f.email) + '" />' +
@@ -546,17 +508,26 @@
       const cityObj = getCityObj(f.city);
       if (f.city !== cityObj.name) f.city = cityObj.name;
       const singleCity = state.cities.length === 1;
-      const q = state.storeSearch.trim().toLowerCase();
-      const filteredStores = cityObj.stores.filter(s => matchesStoreQuery(s, q));
+      let displayStores = cityObj.stores.slice();
+      if (state.nearMeOn && state.userCoords) {
+        displayStores.sort((a, b) => {
+          const da = getStoreDistanceKm(a);
+          const db = getStoreDistanceKm(b);
+          return (da == null ? 999 : da) - (db == null ? 999 : db);
+        });
+      }
 
       return '' +
         '<div class="form-card">' +
           '<div class="section-head">' +
             '<div class="section-kicker">Стъпка 2 от 4</div>' +
             '<h2 class="section-title">' + (singleCity ? ('Обект в ' + esc(f.city) + ' и смени') : 'Град, обект и смени') + '</h2>' +
-            '<p class="section-sub">Избери удобен обект, позиция и какъв график търсиш.</p>' +
+            '<p class="section-sub">Избери удобен обект и какъв график търсиш.</p>' +
           '</div>' +
           '<div class="field-stack">' +
+            '<div class="minor-banner" style="background:#FFF9E0;border-color:#FBCB31;color:#1A1A1A;">' +
+              '<strong>Позиция: Работник кухня</strong> — приготвяне на пици, обслужване и работа в екип.' +
+            '</div>' +
             (!singleCity
               ? '<div class="field">' +
                   '<span class="field-label"><span>Град<span class="req-star">*</span></span></span>' +
@@ -576,19 +547,23 @@
                   '<div><div class="store-item-name">Няма значение — най-удобният свободен обект</div><div class="store-item-addr">Екипът ще ти предложи най-близкия до теб в ' + esc(f.city) + '</div></div>' +
                   '<span class="store-check" aria-hidden="true">' + (f.anyStore ? '✓' : '') + '</span>' +
                 '</button>' +
-                (cityObj.stores.length > 5
-                  ? '<input type="search" id="inpStoreSearch" class="input" style="padding:10px 13px;font-size:13.5px;" placeholder="Търси обект или квартал (напр. Младост)…" value="' + esc(state.storeSearch) + '" />'
-                  : '') +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                  '<button type="button" class="chip' + (state.nearMeOn ? ' is-selected' : '') + '" data-near-me="1"' + (state.nearMeBusy ? ' disabled' : '') + '>' +
+                    (state.nearMeBusy ? '📍 Търся локация…' : (state.nearMeOn ? '📍 Подредени по близост ✓' : '📍 Най-близо до мен')) +
+                  '</button>' +
+                  (state.nearMeNote ? '<span class="field-opt">' + esc(state.nearMeNote) + '</span>' : '') +
+                '</div>' +
                 '<div class="store-list">' +
-                  filteredStores.map(s => {
+                  displayStores.map(s => {
                     const sel = !f.anyStore && f.stores.includes(s.id);
                     const tag = s.status === "opening" ? '<span class="store-opening-tag">Скоро отваря</span>' : '';
+                    const km = state.nearMeOn ? getStoreDistanceKm(s) : null;
+                    const distTxt = km != null ? (' · ~' + (km < 1 ? (Math.round(km * 1000) + ' м') : (km.toFixed(1) + ' км'))) : '';
                     return '<button type="button" class="store-item' + (sel ? ' is-selected' : '') + '" data-store="' + esc(s.id) + '">' +
-                      '<div><div class="store-item-name">' + esc(s.label) + tag + '</div><div class="store-item-addr">' + esc(s.addr || "") + '</div></div>' +
+                      '<div><div class="store-item-name">' + esc(s.label) + tag + '</div><div class="store-item-addr">' + esc(s.addr || "") + esc(distTxt) + '</div></div>' +
                       '<span class="store-check" aria-hidden="true">' + (sel ? '✓' : '') + '</span>' +
                     '</button>';
                   }).join("") +
-                  (!filteredStores.length ? '<div class="field-opt" style="padding:8px 4px;">Няма намерен обект за „' + esc(state.storeSearch) + '“.</div>' : '') +
                 '</div>' +
               '</div>' +
               (e.stores ? '<div class="field-err">' + esc(e.stores) + '</div>' : '') +
@@ -596,17 +571,6 @@
           '</div>' +
           '<div class="section-divider"></div>' +
           '<div class="field-stack">' +
-            '<div class="field">' +
-              '<span class="field-label"><span>За коя позиция кандидатстваш?</span></span>' +
-              '<div class="choice-grid is-single-col">' +
-                OPTIONS.positions.map(p =>
-                  '<button type="button" class="choice-card' + (f.position === p.id ? ' is-selected' : '') + '" data-pick="position" data-val="' + esc(p.id) + '">' +
-                    '<div class="choice-card-top"><span class="choice-card-title">' + esc(p.label) + '</span><span class="choice-check" aria-hidden="true">✓</span></div>' +
-                    '<span class="choice-card-sub">' + esc(p.sub) + '</span>' +
-                  '</button>'
-                ).join("") +
-              '</div>' +
-            '</div>' +
             '<div class="field">' +
               '<span class="field-label"><span>Желан договор / заетост<span class="req-star">*</span></span></span>' +
               '<div class="choice-grid">' +
@@ -628,20 +592,6 @@
                   '</button>'
                 ).join("") +
               '</div>' +
-            '</div>' +
-            '<div class="field">' +
-              '<span class="field-label"><span>Кога можеш да започнеш?<span class="req-star">*</span></span></span>' +
-              '<div class="chip-grid">' +
-                OPTIONS.startOptions.map(o =>
-                  '<button type="button" class="chip' + (f.startWhen === o.id ? ' is-selected' : '') + '" data-pick="startWhen" data-val="' + esc(o.id) + '">' +
-                    esc(o.label) +
-                  '</button>'
-                ).join("") +
-              '</div>' +
-              (f.startWhen === "date"
-                ? '<div style="margin-top:6px;"><input type="date" id="inpStartDate" data-bind="startDate" class="input" value="' + esc(f.startDate) + '" /></div>'
-                : '') +
-              (e.startDate ? '<div class="field-err">' + esc(e.startDate) + '</div>' : '') +
             '</div>' +
           '</div>' +
           '<div class="action-bar">' +
@@ -808,15 +758,6 @@
         state.form[key] = val;
         saveDraft();
         if (state.errors[key]) delete state.errors[key];
-        if (key === "age") {
-          const slot = document.getElementById("minorNoticeSlot");
-          if (slot) {
-            const a = Number(val);
-            slot.innerHTML = (val && Number.isFinite(a) && a >= 14 && a < 18)
-              ? '<div class="minor-banner"><strong>За кандидати под 18 г.:</strong> Приемаме ученици на 4/6 ч. с писмено съгласие от родител и без смени след 22:00 ч.</div>'
-              : '';
-          }
-        }
       });
     });
 
@@ -837,7 +778,6 @@
         const key = btn.getAttribute("data-pick");
         const val = btn.getAttribute("data-val");
         state.form[key] = val;
-        if (key === "startWhen" && val !== "date") delete state.errors.startDate;
         saveDraft();
         render();
       });
@@ -850,7 +790,6 @@
           state.form.city = city;
           state.form.stores = [];
           state.form.anyStore = true;
-          state.storeSearch = "";
           delete state.errors.stores;
         }
         saveDraft();
@@ -882,19 +821,45 @@
       });
     });
 
-    const searchEl = root.querySelector("#inpStoreSearch");
-    if (searchEl) {
-      searchEl.addEventListener("input", () => {
-        state.storeSearch = searchEl.value;
-        const pos = searchEl.selectionStart || searchEl.value.length;
-        render();
-        const nextEl = document.getElementById("inpStoreSearch");
-        if (nextEl) {
-          nextEl.focus();
-          nextEl.setSelectionRange(pos, pos);
+    root.querySelectorAll("[data-near-me]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.nearMeOn) {
+          state.nearMeOn = false;
+          state.nearMeNote = "";
+          render();
+          return;
         }
+        if (state.userCoords) {
+          state.nearMeOn = true;
+          state.nearMeNote = "";
+          render();
+          return;
+        }
+        if (!navigator.geolocation) {
+          state.nearMeNote = "Локацията не се поддържа от този браузър.";
+          render();
+          return;
+        }
+        state.nearMeBusy = true;
+        state.nearMeNote = "";
+        render();
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            state.userCoords = [pos.coords.latitude, pos.coords.longitude];
+            state.nearMeBusy = false;
+            state.nearMeOn = true;
+            state.nearMeNote = "";
+            render();
+          },
+          () => {
+            state.nearMeBusy = false;
+            state.nearMeNote = "Разреши локация, за да подредим обектите по близост.";
+            render();
+          },
+          { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+        );
       });
-    }
+    });
 
     root.querySelectorAll("[data-file]").forEach(input => {
       input.addEventListener("change", async () => {
@@ -1028,7 +993,7 @@
     state.errors = errs;
     if (Object.keys(errs).length) {
       if (errs.name || errs.phone || errs.age) state.step = 1;
-      else if (errs.city || errs.stores || errs.startDate) state.step = 2;
+      else if (errs.city || errs.stores) state.step = 2;
       else state.step = 4;
       render();
       const first = document.querySelector(".field-err");
@@ -1059,11 +1024,9 @@
     if (!f.anyStore) {
       f.stores.forEach(s => fd.append("stores[]", s));
     }
-    fd.append("position", f.position);
+    fd.append("position", "kitchen_worker");
     fd.append("workload", f.workload);
     fd.append("shift", f.shift);
-    fd.append("startWhen", f.startWhen);
-    fd.append("startDate", f.startWhen === "date" ? f.startDate : "");
     fd.append("experience", f.experience);
     fd.append("experienceNote", f.experienceNote.trim());
     fd.append("referral", f.referral.trim());

@@ -927,26 +927,17 @@
     ];
 
     const POSITIONS = [
-      { id: "insider", label: "Инсайдър (пицар / каса)", sub: "Пици, обслужване и работа в екип" },
-      { id: "manager", label: "Отговорник / Управител", sub: "За кандидати с ръководен опит" }
+      { id: "kitchen_worker", label: "Работник кухня", sub: "Приготвяне на пици, обслужване и работа в екип" }
     ];
     const WORKLOADS = [
       { id: "8h", label: "8 часа" },
       { id: "6h", label: "6 часа" },
-      { id: "4h", label: "4 часа" },
-      { id: "weekend", label: "Уикенди" },
-      { id: "flex", label: "Гъвкаво" }
+      { id: "4h", label: "4 часа" }
     ];
     const SHIFTS = [
       { id: "morning", label: "Сутрешни" },
       { id: "evening", label: "Вечерни" },
-      { id: "rotate", label: "Редуване" },
       { id: "any", label: "Без значение" }
-    ];
-    const STARTS = [
-      { id: "now", label: "Веднага" },
-      { id: "week", label: "До 1 седмица" },
-      { id: "month", label: "До 1 месец" }
     ];
     const EXPERIENCES = [
       { id: "none", label: "Без опит", sub: "Искам да се науча — има платено обучение" },
@@ -980,8 +971,8 @@
     function emptyForm() {
       return {
         name: "", phone: "", age: "", email: "",
-        anyStore: false, stores: [], storeSearch: "", nearMeOn: false,
-        position: "insider", workload: "8h", shift: "rotate", startWhen: "now",
+        anyStore: false, stores: [], nearMeOn: false,
+        position: "kitchen_worker", workload: "8h", shift: "any",
         experience: "none", photoName: "", cvName: "", note: "", referral: "",
         source: "Плакат в обект", trackingCode: "plakat", gdpr: false
       };
@@ -993,7 +984,7 @@
           id: "PL-4108", createdLabel: "преди 18 мин.", hoursAgo: 0.3, isFresh: false, inboxStatus: "new",
           name: "Мария Николова", phone: "0884 712 309", age: 21, email: "maria.n@mail.bg",
           anyStore: false, stores: ["Lab06-Мол България"],
-          positionLabel: "Инсайдър (пицар / каса)", workloadLabel: "6 часа", shiftLabel: "Вечерни", startLabel: "Веднага",
+          positionLabel: "Работник кухня", workloadLabel: "6 часа", shiftLabel: "Вечерни",
           experienceLabel: "Обслужване / Каса", note: "Студентка съм в УНСС, удобни са ми следобедни смени.",
           referral: "", source: "Плакат в обект", trackingCode: "plakat", photoName: "", cvName: "Maria_Nikolova_CV.pdf", warnings: [],
           routing: { mode: "direct", visibleToHrs: ["hr_sofia_west"], claimedBy: "hr_sofia_west", needsClaim: false, reason: "Директно към отговорния HR за Lab06-Мол България" }
@@ -1002,8 +993,8 @@
           id: "PL-4104", createdLabel: "преди 2 часа", hoursAgo: 2, isFresh: false, inboxStatus: "new",
           name: "Калоян Петров", phone: "0895 604 881", age: 26, email: "",
           anyStore: true, stores: [],
-          positionLabel: "Отговорник / Управител", workloadLabel: "8 часа", shiftLabel: "Редуване", startLabel: "До 1 седмица",
-          experienceLabel: "Ръководен опит", note: "3 години опит като отговорник смяна в бързо хранене.",
+          positionLabel: "Работник кухня", workloadLabel: "8 часа", shiftLabel: "Без значение",
+          experienceLabel: "Кухня / Пицария", note: "Имам опит в кухня и бързо хранене.",
           referral: "Иван от Графа", source: "Instagram / TikTok", trackingCode: "ig", photoName: "kaloyan_photo.jpg", cvName: "Kaloyan_Petrov_CV.pdf", warnings: [],
           routing: { mode: "shared", visibleToHrs: ["hr_sofia_west", "hr_sofia_east"], claimedBy: null, needsClaim: true, reason: "Избрал „Без значение“ в София — чака поемане от един от двамата HR" }
         },
@@ -1011,7 +1002,7 @@
           id: "PL-4097", createdLabel: "преди 27 часа", hoursAgo: 27, isFresh: false, inboxStatus: "new",
           name: "Даниел Стоев", phone: "0878 310 554", age: 20, email: "",
           anyStore: false, stores: ["Lab12-Бизнес Парк"],
-          positionLabel: "Инсайдър (пицар / каса)", workloadLabel: "8 часа", shiftLabel: "Сутрешни", startLabel: "Веднага",
+          positionLabel: "Работник кухня", workloadLabel: "8 часа", shiftLabel: "Сутрешни",
           experienceLabel: "Без опит", note: "Живея в Младост 4, мога да започна веднага.",
           referral: "", source: "Стикер кутия за пица", trackingCode: "kutiq", photoName: "", cvName: "", warnings: [],
           routing: { mode: "direct", visibleToHrs: ["hr_sofia_east"], claimedBy: "hr_sofia_east", needsClaim: false, reason: "Директно към отговорния HR за Lab12-Бизнес Парк" }
@@ -1024,7 +1015,7 @@
         {
           id: "INT-901", name: "Виктория Георгиева", site: "Lab01-Мол София", phone: "0888 111 001",
           status: "За интервю", scheduled: "", source: "Ръчно добавен",
-          notes: "Позиция: Инсайдър | Договор: 8 часа | Опит: Кухня / Пицария", isQr: false, isFresh: false
+          notes: "Позиция: Работник кухня | Договор: 8 часа | Опит: Кухня / Пицария", isQr: false, isFresh: false
         }
       ];
     }
@@ -1036,13 +1027,6 @@
       toast: null, stores: initialStores(), applications: initialApplications(), interviews: initialInterviews(),
       demoTimer: null
     };
-
-    function matchesStoreQuery(s, q) {
-      if (!q) return true;
-      const kw = SOFIA_KEYWORDS[s.code] || "";
-      const hay = (s.label + " " + s.addr + " " + s.id + " " + kw).toLowerCase();
-      return q.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
-    }
 
     function routeForForm(form) {
       if (form.anyStore || !form.stores.length) {
@@ -1181,14 +1165,7 @@
         if (state.step === 1) {
           html +=
             '<div class="pl-hero">' +
-              '<span class="pl-eyebrow">' + state.stores.length + ' ОБЕКТА В СОФИЯ · ПОД 2 МИН.</span>' +
               '<h2>Стани част от екипа на <mark>PizzaLab</mark></h2>' +
-              '<div class="pl-perks">' +
-                '<div class="pl-perk">🍕 Безплатна консумация</div>' +
-                '<div class="pl-perk">🕒 График 4 / 6 / 8 ч.</div>' +
-                '<div class="pl-perk">🎓 Платено обучение</div>' +
-                '<div class="pl-perk">📈 Бонуси и развитие</div>' +
-              '</div>' +
             '</div>';
         }
         html += '<div class="pl-stepper">';
@@ -1208,7 +1185,6 @@
         if (state.error) html += '<div class="pl-error">⚠ ' + esc(state.error) + '</div>';
 
         if (state.step === 1) {
-          const ageNum = Number(f.age || 0);
           html +=
             '<div class="pl-step-kicker">Стъпка 1 от 4</div>' +
             '<h3>За теб</h3>' +
@@ -1218,21 +1194,20 @@
               '<div class="pl-field"><label class="pl-label">Телефон*</label><input class="pl-input" data-field="phone" value="' + esc(f.phone) + '" placeholder="0888 123 456" /></div>' +
               '<div class="pl-field"><label class="pl-label">Възраст*</label><input class="pl-input" type="number" min="16" max="75" data-field="age" value="' + esc(f.age) + '" placeholder="22" /></div>' +
             '</div>' +
-            (ageNum > 0 && ageNum < 18 ? '<div class="pl-minor-banner">⚠️ При кандидати под 18 г. назначаването изисква писмено съгласие от родител и разрешение от Инспекция по труда.</div>' : '') +
             '<div class="pl-field"><label class="pl-label">Имейл <span>по избор</span></label><input class="pl-input" type="email" data-field="email" value="' + esc(f.email) + '" placeholder="ime@example.com" /></div>' +
             '<div class="pl-actions"><button type="button" class="pl-btn-primary" data-next="2">Продължи →</button></div>';
         } else if (state.step === 2) {
-          const q = (f.storeSearch || "").trim().toLowerCase();
-          let filtered = state.stores.filter(s => matchesStoreQuery(s, q));
+          let filtered = state.stores.slice();
           if (f.nearMeOn) {
-            filtered = filtered.slice().sort((a, b) => (a.distKm || 9) - (b.distKm || 9));
+            filtered.sort((a, b) => (a.distKm || 9) - (b.distKm || 9));
           } else {
-            filtered = filtered.slice().sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
+            filtered.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
           }
           html +=
             '<div class="pl-step-kicker">Стъпка 2 от 4</div>' +
             '<h3>Обект в София и смени</h3>' +
-            '<p class="pl-sub">Избери удобен обект (или търси по квартал: Младост, Лозенец, Люлин…).</p>' +
+            '<p class="pl-sub">Избери удобен обект в София и желан график.</p>' +
+            '<div class="pl-minor-banner" style="background:#FFF9E0;border-color:#FBCB31;color:#1A1A1A;"><strong>Позиция: Работник кухня</strong> — приготвяне на пици, обслужване и работа в екип.</div>' +
             '<div class="pl-field"><button type="button" class="pl-choice ' + (f.anyStore ? "is-selected" : "") + '" data-toggle-any="1">' +
               '<div><strong>Без значение — всеки обект в София</strong><div style="font-size:12px;color:#5C5C5A;">Ще ти предложим най-близкия свободен</div></div>' +
               '<span class="pl-check">' + (f.anyStore ? "✓" : "") + '</span></button></div>';
@@ -1240,8 +1215,7 @@
             html +=
               '<div class="pl-field">' +
                 '<div style="display:flex;gap:6px;margin-bottom:6px;">' +
-                  '<input class="pl-input" style="flex:1 1 auto;" data-field="storeSearch" value="' + esc(f.storeSearch) + '" placeholder="Квартал или мол (напр. Младост)…" />' +
-                  '<button type="button" class="pl-chip ' + (f.nearMeOn ? "is-selected" : "") + '" style="white-space:nowrap;flex:0 0 auto;" data-toggle-near="1" title="Подреди по разстояние">📍 Близо</button>' +
+                  '<button type="button" class="pl-chip ' + (f.nearMeOn ? "is-selected" : "") + '" style="white-space:nowrap;" data-toggle-near="1" title="Подреди по разстояние">' + (f.nearMeOn ? '📍 Подредени по близост ✓' : '📍 Най-близо до мен') + '</button>' +
                 '</div>' +
                 '<div class="pl-stores-box">';
             filtered.forEach(s => {
@@ -1257,17 +1231,11 @@
             html += '</div></div>';
           }
           html +=
-            '<div class="pl-field"><label class="pl-label">Позиция</label><div style="display:flex;flex-direction:column;gap:6px;">' +
-              POSITIONS.map(p => '<button type="button" class="pl-choice ' + (f.position === p.id ? "is-selected" : "") + '" data-pick="position:' + p.id + '"><div><strong>' + esc(p.label) + '</strong><div style="font-size:12px;color:#5C5C5A;">' + esc(p.sub) + '</div></div><span class="pl-check">' + (f.position === p.id ? "✓" : "") + '</span></button>').join("") +
-            '</div></div>' +
             '<div class="pl-field"><label class="pl-label">Заетост</label><div class="pl-chip-row">' +
               WORKLOADS.map(w => '<button type="button" class="pl-chip ' + (f.workload === w.id ? "is-selected" : "") + '" data-pick="workload:' + w.id + '">' + esc(w.label) + '</button>').join("") +
             '</div></div>' +
             '<div class="pl-field"><label class="pl-label">Смени</label><div class="pl-chip-row">' +
               SHIFTS.map(s => '<button type="button" class="pl-chip ' + (f.shift === s.id ? "is-selected" : "") + '" data-pick="shift:' + s.id + '">' + esc(s.label) + '</button>').join("") +
-            '</div></div>' +
-            '<div class="pl-field"><label class="pl-label">Кога можеш да започнеш?</label><div class="pl-chip-row">' +
-              STARTS.map(s => '<button type="button" class="pl-chip ' + (f.startWhen === s.id ? "is-selected" : "") + '" data-pick="startWhen:' + s.id + '">' + esc(s.label) + '</button>').join("") +
             '</div></div>' +
             '<div class="pl-actions"><button type="button" class="pl-btn-secondary" data-go="1">← Назад</button><button type="button" class="pl-btn-primary" data-next="3">Продължи →</button></div>';
         } else if (state.step === 3) {
@@ -1286,10 +1254,8 @@
             '<div class="pl-field"><label class="pl-label">Имаш ли приятел в PizzaLab? <span>по избор</span></label><input class="pl-input" data-field="referral" value="' + esc(f.referral) + '" placeholder="Име на колегата" /></div>' +
             '<div class="pl-actions"><button type="button" class="pl-btn-secondary" data-go="2">← Назад</button><button type="button" class="pl-btn-primary" data-next="4">Към преглед →</button></div>';
         } else {
-          const posL = (POSITIONS.find(x => x.id === f.position) || POSITIONS[0]).label;
           const wlL = (WORKLOADS.find(x => x.id === f.workload) || WORKLOADS[0]).label;
           const shL = (SHIFTS.find(x => x.id === f.shift) || SHIFTS[0]).label;
-          const stL = (STARTS.find(x => x.id === f.startWhen) || STARTS[0]).label;
           const exL = (EXPERIENCES.find(x => x.id === f.experience) || EXPERIENCES[0]).label;
           html +=
             '<div class="pl-step-kicker">Стъпка 4 от 4</div>' +
@@ -1299,8 +1265,8 @@
               '<div><strong>Име:</strong> ' + esc(f.name) + ' (' + esc(f.age) + ' г.)</div>' +
               '<div><strong>Телефон:</strong> ' + esc(f.phone) + '</div>' +
               '<div><strong>Обект (София):</strong> ' + esc(f.anyStore ? "Без значение — всеки обект" : f.stores.join(", ")) + '</div>' +
-              '<div><strong>Позиция:</strong> ' + esc(posL) + '</div>' +
-              '<div><strong>График:</strong> ' + esc(wlL + " · " + shL + " · " + stL) + '</div>' +
+              '<div><strong>Позиция:</strong> Работник кухня</div>' +
+              '<div><strong>График:</strong> ' + esc(wlL + " · " + shL) + '</div>' +
               '<div><strong>Опит:</strong> ' + esc(exL) + '</div>' +
               (f.photoName || f.cvName ? '<div><strong>Файлове:</strong> ' + esc([f.photoName, f.cvName].filter(Boolean).join(", ")) + '</div>' : '') +
             '</div>' +
@@ -1314,16 +1280,6 @@
             '<div class="pl-actions"><button type="button" class="pl-btn-secondary" data-go="3">← Назад</button><button type="button" class="pl-btn-submit" data-action="submit">Изпрати кандидатурата →</button></div>';
         }
         html += '</div>';
-
-        // Collapsible FAQ preview under Step 1
-        if (state.step === 1) {
-          html +=
-            '<div class="pl-faq">' +
-              '<details><summary>Трябва ли ми предишен опит?</summary><p>Не — обучаваме те от нулата на място с ментор и обучението е платено.</p></details>' +
-              '<details><summary>Мога ли да работя, докато уча?</summary><p>Да, предлагаме смени по 4, 6 или 8 часа, както и само уикенди.</p></details>' +
-              '<details><summary>Кога ще ми се обадите?</summary><p>HR екипът се свързва с теб по телефон или Viber до 24–48 часа.</p></details>' +
-            '</div>';
-        }
       }
 
       html += '<div class="pl-footer">📞 <strong>0700 42 888</strong> &nbsp;·&nbsp; ✉️ <strong>help@pizzalab.bg</strong></div>';
@@ -1387,7 +1343,6 @@
           '<span class="hr-pill">🏪 ' + esc(app.anyStore ? "Всеки обект (София)" : app.stores.join(", ")) + '</span>' +
           '<span class="hr-pill">🍕 ' + esc(app.positionLabel) + '</span>' +
           '<span class="hr-pill">🕒 ' + esc(app.workloadLabel + " · " + app.shiftLabel) + '</span>' +
-          '<span class="hr-pill">🚀 Старт: ' + esc(app.startLabel) + '</span>' +
           '<span class="hr-pill">💼 ' + esc(app.experienceLabel) + '</span>' +
           (app.referral ? '<span class="hr-pill hr-pill-ok">🤝 Препоръка: ' + esc(app.referral) + '</span>' : '') +
         '</div>';
@@ -1669,10 +1624,8 @@
       const err = validateStep(4);
       if (err) { state.error = err; renderPhone(); return; }
       const f = state.form;
-      const posL = (POSITIONS.find(x => x.id === f.position) || POSITIONS[0]).label;
       const wlL = (WORKLOADS.find(x => x.id === f.workload) || WORKLOADS[0]).label;
       const shL = (SHIFTS.find(x => x.id === f.shift) || SHIFTS[0]).label;
-      const stL = (STARTS.find(x => x.id === f.startWhen) || STARTS[0]).label;
       const exL = (EXPERIENCES.find(x => x.id === f.experience) || EXPERIENCES[0]).label;
       const routing = routeForForm(f);
       const warnings = computeWarnings(f);
@@ -1683,7 +1636,7 @@
         id: newId, createdLabel: "току-що", hoursAgo: 0, isFresh: true, inboxStatus: "new",
         name: f.name.trim(), phone: f.phone.trim(), age: Number(f.age), email: f.email.trim(),
         anyStore: !!f.anyStore, stores: f.anyStore ? [] : f.stores.slice(),
-        positionLabel: posL, workloadLabel: wlL, shiftLabel: shL, startLabel: stL, experienceLabel: exL,
+        positionLabel: "Работник кухня", workloadLabel: wlL, shiftLabel: shL, experienceLabel: exL,
         note: f.note.trim(), referral: f.referral.trim(), source: f.source || "Плакат в обект", trackingCode: f.trackingCode || "plakat",
         photoName: f.photoName, cvName: f.cvName, warnings, routing
       };
@@ -1725,21 +1678,21 @@
       if (kind === "normal") {
         preset = {
           name: "Елена Иванова", phone: "0888 452 190", age: "22", email: "elena@mail.bg",
-          anyStore: false, stores: ["Lab11-Парадайс"], position: "insider", workload: "8h", shift: "morning", startWhen: "now",
+          anyStore: false, stores: ["Lab11-Парадайс"], position: "kitchen_worker", workload: "8h", shift: "morning",
           experience: "none", photoName: "elena_portrait.jpg", cvName: "Elena_Ivanova_CV.pdf",
           note: "Мотивирана съм и живея на 5 минути от Парадайс.", referral: "", source: "Instagram / TikTok", trackingCode: "ig", gdpr: true
         };
       } else if (kind === "shared") {
         preset = {
           name: "Виктор Тодоров", phone: "0897 221 310", age: "24", email: "",
-          anyStore: true, stores: [], position: "insider", workload: "6h", shift: "evening", startWhen: "week",
+          anyStore: true, stores: [], position: "kitchen_worker", workload: "6h", shift: "evening",
           experience: "kitchen", photoName: "", cvName: "Viktor_Todorov_CV.pdf",
           note: "Имам опит в кухня и мога да пътувам с метро навсякъде в София.", referral: "", source: "Плакат в обект", trackingCode: "plakat", gdpr: true
         };
       } else {
         preset = {
           name: "Георги Димитров", phone: "0888 111 222", age: "17", email: "",
-          anyStore: false, stores: ["Lab01-Мол София"], position: "insider", workload: "4h", shift: "evening", startWhen: "now",
+          anyStore: false, stores: ["Lab01-Мол София"], position: "kitchen_worker", workload: "4h", shift: "evening",
           experience: "none", photoName: "", cvName: "",
           note: "Търся почасова работа след училище.", referral: "", source: "Флаер / реклама", trackingCode: "flaer", gdpr: true
         };
@@ -1753,7 +1706,7 @@
       renderAll();
 
       state.demoTimer = setTimeout(() => {
-        Object.assign(state.form, { anyStore: preset.anyStore, stores: preset.stores, position: preset.position, workload: preset.workload, shift: preset.shift, startWhen: preset.startWhen });
+        Object.assign(state.form, { anyStore: preset.anyStore, stores: preset.stores, position: preset.position, workload: preset.workload, shift: preset.shift });
         state.step = 2;
         renderPhone();
         state.demoTimer = setTimeout(() => {
@@ -1824,12 +1777,6 @@
       let val = e.target.value;
       if (f === "phone") { val = formatPhone(val); if (e.target.value !== val) e.target.value = val; }
       state.form[f] = val;
-      if (f === "age" || f === "storeSearch") {
-        const pos = e.target.selectionStart;
-        renderPhone();
-        const el = document.querySelector('#phoneRoot [data-field="' + f + '"]');
-        if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
-      }
     });
     document.getElementById("phoneRoot").addEventListener("change", e => {
       const chk = e.target.getAttribute("data-check");
@@ -1951,7 +1898,7 @@
           state.interviews.unshift({
             id: "INT-" + (902 + state.interviews.length), name: app.name, site: primarySite, phone: app.phone,
             status: "За интервю", scheduled: "", source: "QR · " + app.source,
-            notes: "Позиция: " + app.positionLabel + " | Договор: " + app.workloadLabel + " | Смени: " + app.shiftLabel + " | Старт: " + app.startLabel,
+            notes: "Позиция: " + app.positionLabel + " | Договор: " + app.workloadLabel + " | Смени: " + app.shiftLabel,
             isQr: true, isFresh: true
           });
           showToast("✅ „" + app.name + "“ е прехвърлен в „Хора за интервю“!", "Отвори Интервюта →", "goto-interviews");
