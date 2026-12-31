@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Симулация: Кандидат (/karieri/) → Pizza Lab HR (Кандидатури)</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #060a14;
+      color: #f1f5f9;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .sim-wrap {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sim-header {
+      background: #0e1526;
+      border: 1px solid #1e293b;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sim-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sim-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .sim-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(251, 203, 49, 0.16);
+      color: #fbcb31;
+      border: 1px solid rgba(251, 203, 49, 0.42);
+    }
+    .sim-h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .sim-desc {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    .sim-top-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sim-link {
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #131c31;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .sim-link:hover { background: #1e293b; }
+    .sim-demo-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid #1e293b;
+    }
+    .sim-demo-btn {
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sim-demo-green { background: #059669; color: #ffffff; }
+    .sim-demo-green:hover { background: #10b981; }
+    .sim-demo-amber { background: #f59e0b; color: #0f172a; }
+    .sim-demo-amber:hover { background: #fbbf24; }
+    .sim-demo-red { background: #dc2626; color: #ffffff; }
+    .sim-demo-red:hover { background: #ef4444; }
+    .sim-demo-reset {
+      margin-left: auto;
+      background: #111827;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+    .sim-mobile-switch {
+      display: none;
+      gap: 6px;
+      background: #070b14;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      width: 100%;
+    }
+    .sim-switch-btn {
+      flex: 1 1 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .sim-switch-btn.is-active {
+      background: #fbcb31;
+      color: #111827;
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 406px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pane-head code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-transform: none;
+      color: #fbcb31;
+    }
+    @media (max-width: 1023px) {
+      .sim-mobile-switch { display: flex; }
+      .sim-grid { grid-template-columns: 1fr; }
+      .pane-hidden-mobile { display: none !important; }
+      .sim-demo-reset { margin-left: 0; }
+    }
+
+    /* ---- Phone /karieri/ authentic styles ---- */
+    .phone-frame {
+      width: 100%;
+      max-width: 396px;
+      margin: 0 auto;
+      border-radius: 30px;
+      padding: 10px;
+      background: #181a20;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .phone-notch {
+      width: 96px;
+      height: 18px;
+      margin: 0 auto 8px;
+      border-radius: 999px;
+      background: #0b0d12;
+    }
+    .phone-screen {
+      background:
+        radial-gradient(620px 260px at 8% -4%, rgba(251, 203, 49, 0.2), transparent 62%),
+        radial-gradient(480px 240px at 96% 2%, rgba(204, 28, 34, 0.08), transparent 62%),
+        #F7F7F5;
+      color: #1A1A1A;
+      border-radius: 22px;
+      overflow: hidden;
+      min-height: 660px;
+      display: flex;
+      flex-direction: column;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .pl-topbar {
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid rgba(24, 24, 22, 0.08);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pl-pill-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1A1A1A;
+      background: #F4F3EF;
+      border: 1px solid rgba(24, 24, 22, 0.08);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .pl-pill-live i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #1A9E52;
+      display: inline-block;
+    }
+    .pl-pill-step {
+      font-size: 12px;
+      font-weight: 800;
+      background: #FBCB31;
+      color: #1A1A1A;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .pl-hero { padding: 14px 16px 6px; text-align: center; }
+    .pl-eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #CC1C22;
+      background: rgba(204, 28, 34, 0.08);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .pl-hero h2 {
+      margin: 0 0 6px;
+      font-family: 'Montserrat', 'Manrope', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.22;
+      color: #1A1A1A;
+    }
+    .pl-hero h2 mark {
+      background: linear-gradient(180deg, transparent 58%, rgba(251, 203, 49, 0.72) 58%);
+      color: inherit;
+      padding: 0 3px;
+    }
+    .pl-perks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0 4px;
+      text-align: left;
+    }
+    .pl-perk {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid rgba(24, 24, 22, 0.08);
+      border-radius: 11px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #262626;
+    }
+    .pl-stepper {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 10px 14px 12px;
+      gap: 2px;
+    }
+    .pl-step-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: default;
+      width: 68px;
+      flex: 0 0 auto;
+      font-family: inherit;
+    }
+    .pl-step-node.is-done { cursor: pointer; }
+    .pl-step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.8px solid #D9B7B8;
+      background: #FFFFFF;
+      color: #CC1C22;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+    .pl-step-node.is-active .pl-step-circle {
+      background: #FBCB31;
+      border-color: #CC1C22;
+      color: #1A1A1A;
+      box-shadow: 0 0 0 4px rgba(251, 203, 49, 0.34);
+    }
+    .pl-step-node.is-done .pl-step-circle {
+      background: #CC1C22;
+      border-color: #CC1C22;
+      color: #FFFFFF;
+    }
+    .pl-step-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #7A7A7A;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .pl-step-node.is-active .pl-step-label,
+    .pl-step-node.is-done .pl-step-label { color: #1A1A1A; }
+    .pl-step-line {
+      flex: 1 1 auto;
+      height: 2px;
+      background: #E5C8C9;
+      margin-top: 17px;
+      border-radius: 2px;
+    }
+    .pl-step-line.is-done { background: #CC1C22; }
+    .pl-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(24, 24, 22, 0.08);
+      border-radius: 20px;
+      margin: 0 12px 12px;
+      padding: 15px 14px;
+      box-shadow: 0 10px 28px rgba(24, 24, 22, 0.06);
+      flex: 1 1 auto;
+    }
+    .pl-step-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      color: #CC1C22;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .pl-card h3 {
+      margin: 0 0 4px;
+      font-family: 'Montserrat', 'Manrope', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: #1A1A1A;
+    }
+    .pl-sub { margin: 0 0 12px; font-size: 12.5px; color: #5C5C5A; }
+    .pl-field { margin-bottom: 10px; }
+    .pl-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #242422;
+      margin-bottom: 4px;
+    }
+    .pl-label span { color: #7A7A76; font-weight: 600; font-size: 12px; }
+    .pl-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1.5px solid #E3E1DB;
+      background: #FAFAF8;
+      color: #1A1A1A;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .pl-input:focus {
+      border-color: #CC1C22;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(204, 28, 34, 0.12);
+    }
+    .pl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pl-choice {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid #E5E3DD;
+      background: #FFFFFF;
+      color: #1A1A1A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .pl-choice.is-selected { border-color: #CC1C22; background: #FFF9E4; }
+    .pl-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #CFCBC2;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .pl-choice.is-selected .pl-check { background: #CC1C22; border-color: #CC1C22; }
+    .pl-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pl-chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #E4E2DC;
+      background: #FFFFFF;
+      color: #242422;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pl-chip.is-selected { border-color: #CC1C22; background: #FFF6D3; color: #1A1A1A; }
+    .pl-stores-box {
+      max-height: 168px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+      margin-top: 6px;
+    }
+    .pl-btn-primary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 0;
+      background: #FBCB31;
+      color: #1A1A1A;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(251, 203, 49, 0.34);
+    }
+    .pl-btn-primary:hover { background: #F5C018; }
+    .pl-btn-submit {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 0;
+      background: #CC1C22;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(204, 28, 34, 0.28);
+    }
+    .pl-btn-submit:hover { background: #B1161C; }
+    .pl-btn-secondary {
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 1.5px solid #DEDCD5;
+      background: #FFFFFF;
+      color: #2B2B29;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pl-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .pl-actions .pl-btn-primary,
+    .pl-actions .pl-btn-submit { flex: 1 1 auto; }
+    .pl-minor-banner {
+      background: #FFF7D6;
+      border: 1.5px solid #F0B429;
+      color: #7A4B00;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .pl-error {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .pl-upload {
+      border: 1.5px dashed #D6D3CB;
+      border-radius: 13px;
+      padding: 10px 8px;
+      background: #FAFAF8;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .pl-upload.is-attached { border-color: #1A9E52; background: #F0FDF4; }
+    .pl-footer {
+      border-top: 3px solid transparent;
+      border-image: linear-gradient(90deg, #FBCB31 0%, #CC1C22 100%) 1;
+      background: #FFFFFF;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #5C5C5A;
+    }
+
+    /* ---- Authentic Pizza Lab HR dark replica ---- */
+    .hr-shell {
+      background: #070b14;
+      color: #f1f5f9;
+      border-radius: 22px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      display: flex;
+      min-height: 680px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.35);
+      font-size: 13.5px;
+    }
+    .hr-sidebar {
+      width: 214px;
+      flex: 0 0 214px;
+      background: #0d1323;
+      border-right: 1px solid #1e293b;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    @media (max-width: 720px) {
+      .hr-shell { flex-direction: column; }
+      .hr-sidebar {
+        width: 100%;
+        flex: none;
+        border-right: 0;
+        border-bottom: 1px solid #1e293b;
+        padding: 10px;
+      }
+      .hr-nav-list {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 2px;
+      }
+      .hr-nav-grp, .hr-nav-sep, .hr-nav-minor { display: none !important; }
+      .hr-nav-btn { flex: 0 0 auto; width: auto !important; }
+    }
+    .hr-nav-grp {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #64748b;
+      padding: 8px 8px 2px;
+    }
+    .hr-nav-sep { height: 1px; background: rgba(148, 163, 184, 0.14); margin: 6px 4px; }
+    .hr-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: rgba(30, 41, 59, 0.42);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .hr-nav-btn:hover { background: rgba(51, 65, 85, 0.65); color: #ffffff; }
+    .hr-nav-btn.nav-kand {
+      background: rgba(204, 28, 34, 0.2);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+    .hr-nav-btn.nav-kand.is-active {
+      background: linear-gradient(135deg, rgba(204, 28, 34, 0.85), rgba(234, 88, 12, 0.72));
+      border-color: rgba(251, 203, 49, 0.65);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(204, 28, 34, 0.28);
+    }
+    .hr-nav-btn.nav-int {
+      background: rgba(13, 148, 136, 0.22);
+      border-color: rgba(45, 212, 191, 0.35);
+      color: #99f6e4;
+    }
+    .hr-nav-btn.nav-int.is-active {
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.82), rgba(14, 116, 144, 0.82));
+      border-color: rgba(94, 234, 212, 0.7);
+      color: #ffffff;
+    }
+    .hr-nav-btn.is-muted { opacity: 0.62; cursor: default; }
+    .hr-badge-red {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hr-badge-teal {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.26);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #ccfbf1;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hr-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: radial-gradient(700px 260px at 85% 0%, rgba(59, 130, 246, 0.08), transparent 60%), #080d18;
+    }
+    .hr-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hr-card.is-fresh {
+      border-color: #fbcb31;
+      box-shadow: 0 0 0 2px rgba(251, 203, 49, 0.28), 0 12px 28px rgba(0, 0, 0, 0.35);
+      animation: hrPulse 1.4s ease-out 1;
+    }
+    @keyframes hrPulse {
+      0% { transform: scale(0.985); box-shadow: 0 0 0 6px rgba(251, 203, 49, 0.55); }
+      100% { transform: scale(1); box-shadow: 0 0 0 2px rgba(251, 203, 49, 0.28); }
+    }
+    .hr-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.72);
+      color: #e2e8f0;
+    }
+    .hr-pill-warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .hr-pill-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+    .hr-pill-info { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    .hr-pill-ok { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.48); color: #a7f3d0; }
+    .hr-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f1f5f9;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hr-btn:hover { background: #293548; }
+    .hr-btn-claim {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fbbf24;
+      color: #111827;
+      font-weight: 800;
+    }
+    .hr-btn-move {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      color: #022c22;
+      font-weight: 800;
+    }
+    .hr-btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+    }
+    .hr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .hr-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      padding: 8px 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .hr-table td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+      vertical-align: middle;
+    }
+    .hr-select {
+      background: #111827;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .sim-toast {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #d1fae5;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .sim-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .sim-modal-backdrop[hidden] { display: none !important; }
+    .sim-modal-box {
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="sim-wrap">
+    <header class="sim-header">
+      <div class="sim-header-top">
+        <div>
+          <div class="sim-title-row">
+            <span class="sim-tag">Симулация на живо · София</span>
+            <h1 class="sim-h1">Как кандидатства човекът → как излиза в HR „Кандидатури“</h1>
+          </div>
+          <p class="sim-desc">
+            Попълни формата отляво (или пусни готов сценарий) и гледай как кандидатурата влиза веднага в Pizza Lab HR отдясно, разпределя се по отговорен HR профил и се прехвърля с 1 клик в „Хора за интервю“.
+          </p>
+        </div>
+        <div class="sim-top-links">
+          <a class="sim-link" href="../karieri/">Чиста форма (/karieri/)</a>
+          <a class="sim-link" href="../">Студио</a>
+        </div>
+      </div>
+
+      <div class="sim-mobile-switch">
+        <button type="button" id="paneBtnCandidate" class="sim-switch-btn is-active">1. Кандидат (/karieri/)</button>
+        <button type="button" id="paneBtnHr" class="sim-switch-btn">
+          <span>2. HR „Кандидатури“</span>
+          <span id="mobilePaneBadge" class="hr-badge-red">2</span>
+        </button>
+      </div>
+
+      <div class="sim-demo-bar">
+        <span style="font-size:12px;font-weight:700;color:#94a3b8;">Бърза симулация:</span>
+        <button type="button" data-demo="normal" class="sim-demo-btn sim-demo-green">▶ 1. Кандидат за Парадайс (директен HR)</button>
+        <button type="button" data-demo="shared" class="sim-demo-btn sim-demo-amber">▶ 2. „Без значение“ в София (споделена → Поеми)</button>
+        <button type="button" data-demo="flagged" class="sim-demo-btn sim-demo-red">▶ 3. Рисков кандидат (17 г. + Отхвърлен преди)</button>
+        <button type="button" id="resetSimBtn" class="sim-demo-btn sim-demo-reset">↺ Нулирай</button>
+      </div>
+    </header>
+
+    <div class="sim-grid">
+      <section id="paneCandidate" aria-label="Екран на кандидата">
+        <div class="pane-head">
+          <span>Екран 1 · Телефон на кандидата (<code>/karieri/</code>)</span>
+          <span id="demoStatusTag" style="color:#fbcb31;" hidden>Авто-попълване…</span>
+        </div>
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-screen" id="phoneRoot"></div>
+        </div>
+      </section>
+
+      <section id="paneHr" class="pane-hidden-mobile" aria-label="Екран на Pizza Lab HR">
+        <div class="pane-head">
+          <span>Екран 2 · Pizza Lab HR (<code>hr.php</code> → секция „Кандидатури“)</span>
+          <span style="text-transform:none;font-weight:600;">Смени профила вътре за филтър по обекти</span>
+        </div>
+        <div class="hr-shell" id="hrRoot"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="filePreviewModal" class="sim-modal-backdrop" hidden>
+    <div class="sim-modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h3 id="fileModalTitle" style="margin:0;font-size:15px;font-weight:800;">Защитен файл</h3>
+        <button type="button" id="closeFileModalBtn" class="hr-btn" style="padding:4px 9px;">✕</button>
+      </div>
+      <div id="fileModalBody" style="font-size:12.5px;color:#cbd5e1;"></div>
+      <div style="font-size:12px;color:#a7f3d0;background:rgba(6,78,59,0.45);border:1px solid rgba(16,185,129,0.4);border-radius:11px;padding:9px 11px;">
+        🔒 Файлът стои в защитена папка <code>hr_uploads/qr_apply/</code> и се отваря само през логната HR / Admin сесия (<code>api.php?qr_file=...</code>).
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const HR_PROFILES = [
+      { username: "admin", fullName: "Мартин Денев", shortLabel: "Админ · Мартин Денев (всички)", role: "admin" },
+      { username: "hr_sofia_west", fullName: "HR София – Запад и Център", shortLabel: "HR София – Запад и Център (11 обекта)", role: "hr" },
+      { username: "hr_sofia_east", fullName: "HR София – Изток и Юг", shortLabel: "HR София – Изток и Юг (7 обекта)", role: "hr" }
+    ];
+
+    const SOFIA_STORES = [
+      { id: "Lab01-Мол София", label: "Мол София", addr: "бул. Ал. Стамболийски 101", hr: "hr_sofia_west" },
+      { id: "Lab02-Дъ Мол", label: "The Mall", addr: "бул. Цариградско шосе 115з", hr: "hr_sofia_east" },
+      { id: "Lab03-Ринг Мол", label: "Ринг Мол", addr: "Околовръстен път 214", hr: "hr_sofia_east" },
+      { id: "Lab05-Графа", label: "Графа", addr: "ул. Граф Игнатиев", hr: "hr_sofia_west" },
+      { id: "Lab06-Мол България", label: "Мол България", addr: "бул. България 69", hr: "hr_sofia_west" },
+      { id: "Lab11-Парадайс", label: "Парадайс Център", addr: "бул. Черни връх 100", hr: "hr_sofia_east" },
+      { id: "Lab12-Бизнес Парк", label: "Бизнес Парк", addr: "ж.к. Младост 4", hr: "hr_sofia_east" },
+      { id: "Lab13-Парк Център", label: "Парк Център", addr: "бул. Арсеналски 2", hr: "hr_sofia_west" },
+      { id: "Lab14-Кауфланд Бъкстон", label: "Кауфланд Бъкстон", addr: "ул. Тодор Каблешков 3", hr: "hr_sofia_west" },
+      { id: "Lab15-Кауфланд Люлин 3", label: "Кауфланд Люлин 3", addr: "бул. Царица Йоанна 97", hr: "hr_sofia_west" },
+      { id: "Lab16-Студентски Град", label: "Студентски град", addr: "Студентски град", hr: "hr_sofia_east" },
+      { id: "Lab17-Централни Хали", label: "Централни хали", addr: "бул. Мария Луиза 25", hr: "hr_sofia_west" },
+      { id: "Lab18-Уест Мол", label: "Уест Мол", addr: "бул. Царица Йоанна 15", hr: "hr_sofia_west" },
+      { id: "Lab21-Кауфланд Изгрев", label: "Кауфланд Изгрев", addr: "ул. Д-р Любен Русев 2", hr: "hr_sofia_east" },
+      { id: "Lab23-Витошка", label: "Витошка", addr: "бул. Витоша 14", hr: "hr_sofia_west" },
+      { id: "Lab24-Холидей Парк", label: "Холидей Парк", addr: "бул. Никола Мушанов 149", hr: "hr_sofia_west" },
+      { id: "Lab25-Хаджи Димитър", label: "Хаджи Димитър", addr: "ж.к. Хаджи Димитър", hr: "hr_sofia_east" },
+      { id: "Lab26-Овча купел", label: "Овча купел", addr: "ул. Любляна 46", hr: "hr_sofia_west" }
+    ];
+
+    const PRIOR_HR_RECORDS = [
+      { phone: "0888111222", kind: "rejected", label: "Отбелязан „Неподходящ“ преди", detail: "Lab11-Парадайс (18.11.2026): Не се яви на интервю два пъти" },
+      { phone: "0899333444", kind: "former", label: "Бивш служител", detail: "Lab02-Дъ Мол (01.08.2026): Напуснал по взаимно съгласие (работил 8 мес.)" },
+      { phone: "0877555666", kind: "active", label: "Настоящ служител", detail: "Действащ служител в обект Lab05-Графа" }
+    ];
+
+    const POSITIONS = [
+      { id: "insider", label: "Инсайдър (пицар / каса)", sub: "Пици, обслужване и работа в екип" },
+      { id: "manager", label: "Отговорник / Управител", sub: "За кандидати с ръководен опит" }
+    ];
+    const WORKLOADS = [
+      { id: "8h", label: "8 часа" },
+      { id: "6h", label: "6 часа" },
+      { id: "4h", label: "4 часа" },
+      { id: "weekend", label: "Уикенди" },
+      { id: "flex", label: "Гъвкаво" }
+    ];
+    const SHIFTS = [
+      { id: "morning", label: "Сутрешни" },
+      { id: "evening", label: "Вечерни" },
+      { id: "rotate", label: "Редуване" },
+      { id: "any", label: "Без значение" }
+    ];
+    const STARTS = [
+      { id: "now", label: "Веднага" },
+      { id: "week", label: "До 1 седмица" },
+      { id: "month", label: "До 1 месец" }
+    ];
+    const EXPERIENCES = [
+      { id: "none", label: "Без опит", sub: "Искам да се науча — има платено обучение" },
+      { id: "service", label: "Обслужване / Каса", sub: "Търговия, кафе, ресторант" },
+      { id: "kitchen", label: "Кухня / Пицария", sub: "Опит с храна, заготовка или пици" },
+      { id: "lead", label: "Ръководен опит", sub: "Отговорник смяна или управител" }
+    ];
+    const SOURCES = ["Плакат в обект", "Instagram / TikTok", "Facebook", "Приятел / колега", "Флаер / реклама"];
+
+    function normPhone(p) {
+      let d = String(p || "").replace(/\D/g, "");
+      if (d.startsWith("00359")) d = "0" + d.slice(5);
+      else if (d.startsWith("359") && d.length >= 11) d = "0" + d.slice(3);
+      return d;
+    }
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function hrName(username) {
+      const p = HR_PROFILES.find(x => x.username === username);
+      return p ? p.fullName : username;
+    }
+
+    function emptyForm() {
+      return {
+        name: "", phone: "", age: "", email: "",
+        anyStore: false, stores: [], storeSearch: "",
+        position: "insider", workload: "8h", shift: "rotate", startWhen: "now",
+        experience: "none", photoName: "", cvName: "", note: "", referral: "",
+        source: "Плакат в обект", gdpr: false
+      };
+    }
+
+    function initialApplications() {
+      return [
+        {
+          id: "PL-4108", createdLabel: "преди 18 мин.", isFresh: false, inboxStatus: "new",
+          name: "Мария Николова", phone: "0884 712 309", age: 21, email: "maria.n@mail.bg",
+          anyStore: false, stores: ["Lab06-Мол България"],
+          positionLabel: "Инсайдър (пицар / каса)", workloadLabel: "6 часа", shiftLabel: "Вечерни", startLabel: "Веднага",
+          experienceLabel: "Обслужване / Каса", note: "Студентка съм в УНСС, удобни са ми следобедни смени.",
+          referral: "", source: "Плакат в обект", photoName: "", cvName: "Maria_Nikolova_CV.pdf", warnings: [],
+          routing: { mode: "direct", visibleToHrs: ["hr_sofia_west"], claimedBy: "hr_sofia_west", needsClaim: false, reason: "Директно към отговорния HR за Lab06-Мол България" }
+        },
+        {
+          id: "PL-4104", createdLabel: "преди 1 час", isFresh: false, inboxStatus: "new",
+          name: "Калоян Петров", phone: "0895 604 881", age: 26, email: "",
+          anyStore: true, stores: [],
+          positionLabel: "Отговорник / Управител", workloadLabel: "8 часа", shiftLabel: "Редуване", startLabel: "До 1 седмица",
+          experienceLabel: "Ръководен опит", note: "3 години опит като отговорник смяна в бързо хранене.",
+          referral: "Иван от Графа", source: "Instagram / TikTok", photoName: "kaloyan_photo.jpg", cvName: "Kaloyan_Petrov_CV.pdf", warnings: [],
+          routing: { mode: "shared", visibleToHrs: ["hr_sofia_west", "hr_sofia_east"], claimedBy: null, needsClaim: true, reason: "Избрал „Без значение“ в София — вижда се при двамата HR с бутон „Поеми“, за да не звънят двама души" }
+        }
+      ];
+    }
+
+    function initialInterviews() {
+      return [
+        {
+          id: "INT-901", name: "Виктория Георгиева", site: "Lab01-Мол София", phone: "0888 111 001",
+          status: "За интервю", source: "Ръчно добавен",
+          notes: "Позиция: Инсайдър | Договор: 8 часа | Опит: Кухня / Пицария", isQr: false, isFresh: false
+        }
+      ];
+    }
+
+    let state = {
+      step: 1, form: emptyForm(), error: "", submittedApp: null,
+      mobilePane: "candidate", hrView: "kandidaturi", hrProfile: "admin",
+      hrFilter: "new", hrSearch: "", rejectingId: null, reassigningId: null,
+      toast: null, applications: initialApplications(), interviews: initialInterviews(), demoTimer: null
+    };
+
+    function routeForForm(form) {
+      if (form.anyStore || !form.stores.length) {
+        return {
+          mode: "shared", visibleToHrs: ["hr_sofia_west", "hr_sofia_east"], claimedBy: null, needsClaim: true,
+          reason: "Избрал „Без значение“ в София — вижда се при двамата HR с бутон „Поеми“, за да не звънят двама души"
+        };
+      }
+      const hrSet = new Set();
+      form.stores.forEach(id => {
+        const st = SOFIA_STORES.find(x => x.id === id);
+        if (st && st.hr) hrSet.add(st.hr);
+      });
+      const hrs = Array.from(hrSet);
+      if (hrs.length === 1) {
+        return {
+          mode: "direct", visibleToHrs: hrs, claimedBy: hrs[0], needsClaim: false,
+          reason: "Директно към отговорния HR за " + form.stores.join(", ")
+        };
+      }
+      return {
+        mode: "shared", visibleToHrs: hrs, claimedBy: null, needsClaim: true,
+        reason: "Избраните обекти попадат при " + hrs.length + " HR профила — чака поемане"
+      };
+    }
+
+    function computeWarnings(form) {
+      const warnings = [];
+      const np = normPhone(form.phone);
+      const ageNum = Number(form.age || 0);
+      if (ageNum > 0 && ageNum < 18) {
+        warnings.push({ level: "warn", label: "Непълнолетен (" + ageNum + " г.)", detail: "Изисква писмено съгласие от родител и разрешение от Инспекция по труда." });
+      }
+      PRIOR_HR_RECORDS.forEach(r => {
+        if (normPhone(r.phone) === np) {
+          warnings.push({ level: r.kind === "rejected" ? "danger" : (r.kind === "active" ? "info" : "warn"), label: r.label, detail: r.detail });
+        }
+      });
+      const dup = state.applications.find(a => normPhone(a.phone) === np);
+      if (dup) {
+        warnings.push({ level: "warn", label: "Повторна заявка (дубликат)", detail: "Вече има кандидатура с този телефон (" + dup.id + " · " + dup.name + ")." });
+      }
+      return warnings;
+    }
+
+    function isVisibleToProfile(app, profile) {
+      if (profile === "admin") return true;
+      if (app.routing.claimedBy === profile) return true;
+      if (app.routing.visibleToHrs.includes(profile)) return true;
+      return false;
+    }
+
+    function showToast(msg, actionLabel, actionType) {
+      state.toast = { msg, actionLabel: actionLabel || "", actionType: actionType || "" };
+    }
+
+    function setMobilePane(pane) {
+      state.mobilePane = pane;
+      const pCand = document.getElementById("paneCandidate");
+      const pHr = document.getElementById("paneHr");
+      const bCand = document.getElementById("paneBtnCandidate");
+      const bHr = document.getElementById("paneBtnHr");
+      if (pane === "candidate") {
+        pCand.classList.remove("pane-hidden-mobile");
+        pHr.classList.add("pane-hidden-mobile");
+        bCand.classList.add("is-active");
+        bHr.classList.remove("is-active");
+      } else {
+        pCand.classList.add("pane-hidden-mobile");
+        pHr.classList.remove("pane-hidden-mobile");
+        bHr.classList.add("is-active");
+        bCand.classList.remove("is-active");
+      }
+    }
+
+    function pizzaLogoSvg() {
+      return '<svg width="88" height="24" viewBox="0 0 118 32" aria-label="PizzaLab">' +
+        '<circle cx="16" cy="16" r="13.5" fill="none" stroke="#FBCB31" stroke-width="2.6"/>' +
+        '<circle cx="16" cy="16" r="9.5" fill="none" stroke="#CC1C22" stroke-width="1.6"/>' +
+        '<text x="34" y="21" font-family="Montserrat,system-ui,sans-serif" font-size="14" font-weight="900" fill="#1A1A1A">PIZZA</text>' +
+        '<text x="79" y="21" font-family="Montserrat,system-ui,sans-serif" font-size="14" font-weight="800" fill="#CC1C22">LAB</text>' +
+        '</svg>';
+    }
+
+    function stepIconSvg(idx, done) {
+      if (done) return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>';
+      if (idx === 1) return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>';
+      if (idx === 2) return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+      if (idx === 3) return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>';
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+    }
+
+    function renderPhone() {
+      const root = document.getElementById("phoneRoot");
+      const f = state.form;
+      const stepLabels = ["ЗА ТЕБ", "ОБЕКТ", "ОПИТ И CV", "ИЗПРАТИ"];
+
+      let html =
+        '<div class="pl-topbar">' +
+          pizzaLogoSvg() +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<span class="pl-pill-live"><i></i>Кариери</span>' +
+            '<span class="pl-pill-step">' + (state.submittedApp ? "Готово" : (state.step + " / 4")) + '</span>' +
+          '</div>' +
+        '</div>';
+
+      if (state.submittedApp) {
+        const a = state.submittedApp;
+        html +=
+          '<div class="pl-card" style="margin-top:14px;text-align:center;">' +
+            '<div style="width:52px;height:52px;margin:6px auto 10px;border-radius:50%;background:#E6F7EE;color:#1A9E52;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;">✓</div>' +
+            '<div class="pl-step-kicker" style="color:#1A9E52;">Кандидатурата е изпратена</div>' +
+            '<h3>Благодарим ти, ' + esc(a.name.split(" ")[0]) + '!</h3>' +
+            '<p class="pl-sub">Заявка <strong>' + esc(a.id) + '</strong> вече влезе в Pizza Lab HR. Ще се свържем с теб по телефон до 1–2 работни дни.</p>' +
+            '<div style="text-align:left;background:#F7F7F5;border:1px solid #E5E3DD;border-radius:14px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;">' +
+              '<div><strong>Обект:</strong> ' + esc(a.anyStore ? "Без значение (София)" : a.stores.join(", ")) + '</div>' +
+              '<div><strong>Позиция:</strong> ' + esc(a.positionLabel) + '</div>' +
+              '<div><strong>График:</strong> ' + esc(a.workloadLabel + " · " + a.shiftLabel) + '</div>' +
+            '</div>' +
+            '<div class="pl-actions" style="flex-direction:column;">' +
+              '<button type="button" class="pl-btn-submit" data-action="jump-hr">Виж как се появи в HR „Кандидатури“ →</button>' +
+              '<button type="button" class="pl-btn-secondary" data-action="new-apply">+ Пусни нова тестова кандидатура</button>' +
+            '</div>' +
+          '</div>';
+      } else {
+        if (state.step === 1) {
+          html +=
+            '<div class="pl-hero">' +
+              '<span class="pl-eyebrow">18 ОБЕКТА В СОФИЯ · ПОД 2 МИН.</span>' +
+              '<h2>Стани част от екипа на <mark>PizzaLab</mark></h2>' +
+              '<div class="pl-perks">' +
+                '<div class="pl-perk">🍕 Безплатна консумация</div>' +
+                '<div class="pl-perk">🕒 График 4 / 6 / 8 ч.</div>' +
+                '<div class="pl-perk">🎓 Платено обучение</div>' +
+                '<div class="pl-perk">📈 Бонуси и развитие</div>' +
+              '</div>' +
+            '</div>';
+        }
+        html += '<div class="pl-stepper">';
+        for (let i = 1; i <= 4; i++) {
+          const isDone = i < state.step;
+          const isAct = i === state.step;
+          html +=
+            '<button type="button" class="pl-step-node ' + (isDone ? "is-done" : (isAct ? "is-active" : "")) + '" ' + (isDone ? ('data-go="' + i + '"') : 'disabled') + '>' +
+              '<span class="pl-step-circle">' + stepIconSvg(i, isDone) + '</span>' +
+              '<span class="pl-step-label">' + stepLabels[i - 1] + '</span>' +
+            '</button>';
+          if (i < 4) html += '<span class="pl-step-line ' + (i < state.step ? "is-done" : "") + '"></span>';
+        }
+        html += '</div>';
+
+        html += '<div class="pl-card">';
+        if (state.error) html += '<div class="pl-error">⚠ ' + esc(state.error) + '</div>';
+
+        if (state.step === 1) {
+          const ageNum = Number(f.age || 0);
+          html +=
+            '<div class="pl-step-kicker">Стъпка 1 от 4</div>' +
+            '<h3>За теб</h3>' +
+            '<p class="pl-sub">Попълни кратки данни, за да се свържем с теб.</p>' +
+            '<div class="pl-field"><label class="pl-label">Име и фамилия*</label><input class="pl-input" data-field="name" value="' + esc(f.name) + '" placeholder="напр. Елена Иванова" /></div>' +
+            '<div class="pl-grid-2">' +
+              '<div class="pl-field"><label class="pl-label">Телефон*</label><input class="pl-input" data-field="phone" value="' + esc(f.phone) + '" placeholder="0888 123 456" /></div>' +
+              '<div class="pl-field"><label class="pl-label">Възраст*</label><input class="pl-input" type="number" min="16" max="75" data-field="age" value="' + esc(f.age) + '" placeholder="22" /></div>' +
+            '</div>' +
+            (ageNum > 0 && ageNum < 18 ? '<div class="pl-minor-banner">⚠️ При кандидати под 18 г. назначаването изисква писмено съгласие от родител и разрешение от Инспекция по труда.</div>' : '') +
+            '<div class="pl-field"><label class="pl-label">Имейл <span>по избор</span></label><input class="pl-input" type="email" data-field="email" value="' + esc(f.email) + '" placeholder="ime@example.com" /></div>' +
+            '<div class="pl-actions"><button type="button" class="pl-btn-primary" data-next="2">Продължи →</button></div>';
+        } else if (state.step === 2) {
+          const q = (f.storeSearch || "").trim().toLowerCase();
+          const filtered = SOFIA_STORES.filter(s => !q || s.label.toLowerCase().includes(q) || s.addr.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+          html +=
+            '<div class="pl-step-kicker">Стъпка 2 от 4</div>' +
+            '<h3>Обект в София и смени</h3>' +
+            '<p class="pl-sub">Избери удобен обект в София (или остави „Без значение“).</p>' +
+            '<div class="pl-field"><button type="button" class="pl-choice ' + (f.anyStore ? "is-selected" : "") + '" data-toggle-any="1">' +
+              '<div><strong>Без значение — всеки обект в София</strong><div style="font-size:12px;color:#5C5C5A;">Ще ти предложим най-близкия свободен</div></div>' +
+              '<span class="pl-check">' + (f.anyStore ? "✓" : "") + '</span></button></div>';
+          if (!f.anyStore) {
+            html += '<div class="pl-field"><input class="pl-input" data-field="storeSearch" value="' + esc(f.storeSearch) + '" placeholder="Търси обект (напр. Парадайс)…" /><div class="pl-stores-box">';
+            filtered.forEach(s => {
+              const sel = f.stores.includes(s.id);
+              html += '<button type="button" class="pl-choice ' + (sel ? "is-selected" : "") + '" data-store="' + esc(s.id) + '">' +
+                '<div><strong>' + esc(s.label) + '</strong><div style="font-size:12px;color:#5C5C5A;">' + esc(s.addr) + '</div></div>' +
+                '<span class="pl-check">' + (sel ? "✓" : "") + '</span></button>';
+            });
+            html += '</div></div>';
+          }
+          html +=
+            '<div class="pl-field"><label class="pl-label">Позиция</label><div style="display:flex;flex-direction:column;gap:6px;">' +
+              POSITIONS.map(p => '<button type="button" class="pl-choice ' + (f.position === p.id ? "is-selected" : "") + '" data-pick="position:' + p.id + '"><div><strong>' + esc(p.label) + '</strong><div style="font-size:12px;color:#5C5C5A;">' + esc(p.sub) + '</div></div><span class="pl-check">' + (f.position === p.id ? "✓" : "") + '</span></button>').join("") +
+            '</div></div>' +
+            '<div class="pl-field"><label class="pl-label">Заетост</label><div class="pl-chip-row">' +
+              WORKLOADS.map(w => '<button type="button" class="pl-chip ' + (f.workload === w.id ? "is-selected" : "") + '" data-pick="workload:' + w.id + '">' + esc(w.label) + '</button>').join("") +
+            '</div></div>' +
+            '<div class="pl-field"><label class="pl-label">Смени</label><div class="pl-chip-row">' +
+              SHIFTS.map(s => '<button type="button" class="pl-chip ' + (f.shift === s.id ? "is-selected" : "") + '" data-pick="shift:' + s.id + '">' + esc(s.label) + '</button>').join("") +
+            '</div></div>' +
+            '<div class="pl-field"><label class="pl-label">Кога можеш да започнеш?</label><div class="pl-chip-row">' +
+              STARTS.map(s => '<button type="button" class="pl-chip ' + (f.startWhen === s.id ? "is-selected" : "") + '" data-pick="startWhen:' + s.id + '">' + esc(s.label) + '</button>').join("") +
+            '</div></div>' +
+            '<div class="pl-actions"><button type="button" class="pl-btn-secondary" data-go="1">← Назад</button><button type="button" class="pl-btn-primary" data-next="3">Продължи →</button></div>';
+        } else if (state.step === 3) {
+          html +=
+            '<div class="pl-step-kicker">Стъпка 3 от 4</div>' +
+            '<h3>Опит, снимка и CV</h3>' +
+            '<p class="pl-sub">Не е нужен предишен опит — фирменото обучение се заплаща.</p>' +
+            '<div class="pl-field"><label class="pl-label">Предишен опит</label><div style="display:flex;flex-direction:column;gap:6px;">' +
+              EXPERIENCES.map(ex => '<button type="button" class="pl-choice ' + (f.experience === ex.id ? "is-selected" : "") + '" data-pick="experience:' + ex.id + '"><div><strong>' + esc(ex.label) + '</strong><div style="font-size:12px;color:#5C5C5A;">' + esc(ex.sub) + '</div></div><span class="pl-check">' + (f.experience === ex.id ? "✓" : "") + '</span></button>').join("") +
+            '</div></div>' +
+            '<div class="pl-field"><label class="pl-label">Снимка и/или CV <span>по избор, до 5 MB</span></label><div class="pl-grid-2">' +
+              '<button type="button" class="pl-upload ' + (f.photoName ? "is-attached" : "") + '" data-attach="photo"><span style="font-size:18px;">📷</span><strong style="font-size:12.5px;">' + (f.photoName ? esc(f.photoName) : "Качи снимка") + '</strong><span style="font-size:12px;color:#5C5C5A;">' + (f.photoName ? "Прикачена ✓" : "Кликни за тест") + '</span></button>' +
+              '<button type="button" class="pl-upload ' + (f.cvName ? "is-attached" : "") + '" data-attach="cv"><span style="font-size:18px;">📄</span><strong style="font-size:12.5px;">' + (f.cvName ? esc(f.cvName) : "Качи CV") + '</strong><span style="font-size:12px;color:#5C5C5A;">' + (f.cvName ? "Прикачено ✓" : "Кликни за тест") + '</span></button>' +
+            '</div></div>' +
+            '<div class="pl-field"><label class="pl-label">Разкажи ни накратко <span>по избор</span></label><textarea class="pl-input" rows="2" data-field="note" placeholder="Напр. свободен съм следобед и уикендите…">' + esc(f.note) + '</textarea></div>' +
+            '<div class="pl-field"><label class="pl-label">Имаш ли приятел в PizzaLab? <span>по избор</span></label><input class="pl-input" data-field="referral" value="' + esc(f.referral) + '" placeholder="Име на колегата" /></div>' +
+            '<div class="pl-actions"><button type="button" class="pl-btn-secondary" data-go="2">← Назад</button><button type="button" class="pl-btn-primary" data-next="4">Към преглед →</button></div>';
+        } else {
+          const posL = (POSITIONS.find(x => x.id === f.position) || POSITIONS[0]).label;
+          const wlL = (WORKLOADS.find(x => x.id === f.workload) || WORKLOADS[0]).label;
+          const shL = (SHIFTS.find(x => x.id === f.shift) || SHIFTS[0]).label;
+          const stL = (STARTS.find(x => x.id === f.startWhen) || STARTS[0]).label;
+          const exL = (EXPERIENCES.find(x => x.id === f.experience) || EXPERIENCES[0]).label;
+          html +=
+            '<div class="pl-step-kicker">Стъпка 4 от 4</div>' +
+            '<h3>Провери и изпрати</h3>' +
+            '<p class="pl-sub">Погледни данните и изпрати кандидатурата си.</p>' +
+            '<div style="background:#F7F7F5;border:1px solid #E5E3DD;border-radius:14px;padding:11px 12px;font-size:12.5px;display:flex;flex-direction:column;gap:4px;margin-bottom:10px;">' +
+              '<div><strong>Име:</strong> ' + esc(f.name) + ' (' + esc(f.age) + ' г.)</div>' +
+              '<div><strong>Телефон:</strong> ' + esc(f.phone) + '</div>' +
+              '<div><strong>Обект (София):</strong> ' + esc(f.anyStore ? "Без значение — всеки обект" : f.stores.join(", ")) + '</div>' +
+              '<div><strong>Позиция:</strong> ' + esc(posL) + '</div>' +
+              '<div><strong>График:</strong> ' + esc(wlL + " · " + shL + " · " + stL) + '</div>' +
+              '<div><strong>Опит:</strong> ' + esc(exL) + '</div>' +
+              (f.photoName || f.cvName ? '<div><strong>Файлове:</strong> ' + esc([f.photoName, f.cvName].filter(Boolean).join(", ")) + '</div>' : '') +
+            '</div>' +
+            '<div class="pl-field"><label class="pl-label">Откъде разбра за нас?</label><select class="pl-input" data-field="source">' +
+              SOURCES.map(s => '<option value="' + esc(s) + '"' + (f.source === s ? " selected" : "") + '>' + esc(s) + '</option>').join("") +
+            '</select></div>' +
+            '<label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#333;cursor:pointer;margin-bottom:8px;">' +
+              '<input type="checkbox" data-check="gdpr"' + (f.gdpr ? " checked" : "") + ' style="margin-top:2px;width:16px;height:16px;accent-color:#CC1C22;" />' +
+              '<span>Съгласен/на съм личните ми данни да бъдат обработвани от „Фили Вайб“ АД за целите на подбора (GDPR).</span>' +
+            '</label>' +
+            '<div class="pl-actions"><button type="button" class="pl-btn-secondary" data-go="3">← Назад</button><button type="button" class="pl-btn-submit" data-action="submit">Изпрати кандидатурата →</button></div>';
+        }
+        html += '</div>';
+      }
+
+      html += '<div class="pl-footer">📞 <strong>0700 42 888</strong> &nbsp;·&nbsp; ✉️ <strong>help@pizzalab.bg</strong></div>';
+      root.innerHTML = html;
+    }
+
+    function filterBtn(key, label) {
+      const active = state.hrFilter === key;
+      return '<button type="button" data-hr-filter="' + key + '" class="hr-btn" style="' +
+        (active ? 'background:#FBCB31;color:#111827;border-color:#FBCB31;font-weight:800;' : 'background:#0f172a;color:#cbd5e1;') +
+        '">' + esc(label) + '</button>';
+    }
+
+    function renderAppCard(app) {
+      const statusBadge =
+        app.inboxStatus === "moved"
+          ? '<span class="hr-pill hr-pill-ok">✓ Прехвърлен в Интервюта</span>'
+          : (app.inboxStatus === "rejected"
+            ? '<span class="hr-pill hr-pill-danger">✕ Отхвърлен' + (app.rejectReason ? (": " + esc(app.rejectReason)) : "") + '</span>'
+            : (app.routing.needsClaim && !app.routing.claimedBy
+              ? '<span class="hr-pill hr-pill-warn">⏳ Чака поемане</span>'
+              : '<span class="hr-pill hr-pill-info">● Нова</span>'));
+
+      const ownerLine = app.routing.claimedBy
+        ? ('👤 Отговорен HR: <strong style="color:#fff;">' + esc(hrName(app.routing.claimedBy)) + '</strong>')
+        : ('👥 Споделена между: <strong style="color:#fde68a;">' + app.routing.visibleToHrs.map(hrName).map(esc).join(" и ") + '</strong>');
+
+      let html =
+        '<article class="hr-card ' + (app.isFresh ? "is-fresh" : "") + '" data-app-id="' + esc(app.id) + '">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+            '<div>' +
+              '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+                '<strong style="font-size:15.5px;color:#fff;">' + esc(app.name) + '</strong>' +
+                '<span class="hr-pill">' + esc(app.age) + ' г.</span>' +
+                '<span style="font-size:12px;color:#38bdf8;font-weight:700;">' + esc(app.phone) + '</span>' +
+                (app.isFresh ? '<span class="hr-pill" style="background:#FBCB31;color:#111827;border-color:#FBCB31;font-weight:800;">НОВА · ТОКУ-ЩО</span>' : '') +
+              '</div>' +
+              '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + esc(app.id) + ' · ' + esc(app.createdLabel) + ' · Източник: QR (' + esc(app.source) + ')</div>' +
+            '</div>' + statusBadge +
+          '</div>';
+
+      if (app.warnings && app.warnings.length) {
+        html += '<div style="display:flex;flex-direction:column;gap:5px;margin-bottom:9px;">';
+        app.warnings.forEach(w => {
+          const cls = w.level === "danger" ? "hr-pill-danger" : (w.level === "info" ? "hr-pill-info" : "hr-pill-warn");
+          const ico = w.level === "danger" ? "🔴" : (w.level === "info" ? "🔵" : "⚠️");
+          html += '<div class="hr-pill ' + cls + '" style="border-radius:10px;padding:6px 10px;display:flex;align-items:flex-start;gap:6px;line-height:1.35;">' +
+            '<span>' + ico + '</span><span><strong>' + esc(w.label) + ':</strong> ' + esc(w.detail) + '</span></div>';
+        });
+        html += '</div>';
+      }
+
+      html +=
+        '<div style="background:rgba(30,41,59,0.65);border:1px solid #334155;border-radius:11px;padding:7px 10px;font-size:12px;color:#cbd5e1;margin-bottom:9px;">' +
+          '<div>' + ownerLine + '</div>' +
+          '<div style="color:#94a3b8;margin-top:2px;">' + esc(app.routing.reason) + '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">' +
+          '<span class="hr-pill">🏪 ' + esc(app.anyStore ? "Всеки обект (София)" : app.stores.join(", ")) + '</span>' +
+          '<span class="hr-pill">🍕 ' + esc(app.positionLabel) + '</span>' +
+          '<span class="hr-pill">🕒 ' + esc(app.workloadLabel + " · " + app.shiftLabel) + '</span>' +
+          '<span class="hr-pill">🚀 Старт: ' + esc(app.startLabel) + '</span>' +
+          '<span class="hr-pill">💼 ' + esc(app.experienceLabel) + '</span>' +
+          (app.referral ? '<span class="hr-pill hr-pill-ok">🤝 Препоръка: ' + esc(app.referral) + '</span>' : '') +
+        '</div>';
+
+      if (app.note) {
+        html += '<div style="font-size:12.5px;color:#cbd5e1;background:rgba(15,23,42,0.85);border-left:3px solid #FBCB31;padding:6px 10px;border-radius:0 8px 8px 0;margin-bottom:9px;">„' + esc(app.note) + '“</div>';
+      }
+
+      if (app.photoName || app.cvName) {
+        html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">';
+        if (app.photoName) html += '<button type="button" class="hr-btn" data-open-file="photo:' + esc(app.id) + '">📷 Снимка: ' + esc(app.photoName) + '</button>';
+        if (app.cvName) html += '<button type="button" class="hr-btn" data-open-file="cv:' + esc(app.id) + '">📄 CV: ' + esc(app.cvName) + '</button>';
+        html += '</div>';
+      }
+
+      if (app.inboxStatus === "new") {
+        html += '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid #1e293b;">';
+        if (app.routing.needsClaim && !app.routing.claimedBy) {
+          html += '<button type="button" class="hr-btn hr-btn-claim" data-hr-claim="' + esc(app.id) + '">✋ Поеми кандидата</button>';
+        }
+        html += '<button type="button" class="hr-btn hr-btn-move" data-hr-move="' + esc(app.id) + '">→ В Хора за интервю</button>';
+        html += '<button type="button" class="hr-btn" data-hr-call="' + esc(app.id) + '">📞 Обади се</button>';
+        html += '<button type="button" class="hr-btn" data-hr-viber="' + esc(app.id) + '">💬 Viber</button>';
+        html += '<button type="button" class="hr-btn" data-hr-reassign-toggle="' + esc(app.id) + '">↪ Пренасочи</button>';
+        html += '<button type="button" class="hr-btn hr-btn-danger" data-hr-reject-toggle="' + esc(app.id) + '">✕ Отхвърли</button>';
+        html += '</div>';
+
+        if (state.reassigningId === app.id) {
+          html += '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#111827;border:1px solid #334155;display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><span style="font-size:12px;color:#94a3b8;font-weight:700;">Пренасочи към:</span>' +
+            HR_PROFILES.filter(p => p.role === "hr").map(p => '<button type="button" class="hr-btn" data-hr-reassign-to="' + esc(app.id) + ':' + p.username + '">' + esc(p.fullName) + '</button>').join("") + '</div>';
+        }
+        if (state.rejectingId === app.id) {
+          html += '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(127,29,29,0.25);border:1px solid rgba(248,113,113,0.4);display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><span style="font-size:12px;color:#fecaca;font-weight:700;">Причина за отказ:</span>' +
+            ["Неподходящ", "Няма свободна позиция", "Не вдига"].map(r => '<button type="button" class="hr-btn hr-btn-danger" data-hr-reject-confirm="' + esc(app.id) + ':' + esc(r) + '">' + esc(r) + '</button>').join("") + '</div>';
+        }
+      }
+      html += '</article>';
+      return html;
+    }
+
+    function renderHr() {
+      const root = document.getElementById("hrRoot");
+      const activeUser = HR_PROFILES.find(p => p.username === state.hrProfile) || HR_PROFILES[0];
+      const visibleApps = state.applications.filter(a => isVisibleToProfile(a, state.hrProfile));
+      const newCount = visibleApps.filter(a => a.inboxStatus === "new").length;
+      const unclaimedCount = visibleApps.filter(a => a.inboxStatus === "new" && a.routing.needsClaim && !a.routing.claimedBy).length;
+      const movedCount = visibleApps.filter(a => a.inboxStatus === "moved").length;
+      const rejectedCount = visibleApps.filter(a => a.inboxStatus === "rejected").length;
+
+      const mBadge = document.getElementById("mobilePaneBadge");
+      if (mBadge) mBadge.textContent = String(newCount);
+
+      let sidebar =
+        '<aside class="hr-sidebar">' +
+          '<div style="display:flex;align-items:center;gap:9px;padding:4px 6px 10px;">' +
+            '<div style="width:32px;height:32px;border-radius:10px;background:#111827;border:1.5px solid #FBCB31;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#FBCB31;">PL</div>' +
+            '<div style="min-width:0;">' +
+              '<div style="font-weight:800;font-size:14px;color:#fff;line-height:1.2;">Pizza Lab HR</div>' +
+              '<div style="font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(activeUser.fullName) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hr-nav-list">' +
+            '<div class="hr-nav-grp">Денят ми</div>' +
+            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>☀️ Днес</span></button>' +
+            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>📅 Календар</span></button>' +
+            '<div class="hr-nav-sep"></div>' +
+            '<div class="hr-nav-grp">Пътят на човека</div>' +
+            '<button type="button" class="hr-nav-btn nav-kand ' + (state.hrView === "kandidaturi" ? "is-active" : "") + '" data-hr-view="kandidaturi">' +
+              '<span>📥 Кандидатури</span>' +
+              (newCount > 0 ? '<span class="hr-badge-red" id="hrSidebarKandBadge">' + newCount + '</span>' : '') +
+            '</button>' +
+            '<button type="button" class="hr-nav-btn nav-int ' + (state.hrView === "interviews" ? "is-active" : "") + '" data-hr-view="interviews">' +
+              '<span>📋 Интервюта</span>' +
+              '<span class="hr-badge-teal" id="hrSidebarIntBadge">' + state.interviews.length + '</span>' +
+            '</button>' +
+            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>👤 За назначаване</span></button>' +
+            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>🎓 Обучения</span></button>' +
+            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>🏪 Обекти</span></button>' +
+            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>✅ Тестове</span></button>' +
+            '<div class="hr-nav-sep"></div>' +
+            '<div class="hr-nav-grp">Инструменти</div>' +
+            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>📄 Документи</span></button>' +
+            '<button type="button" class="hr-nav-btn is-muted hr-nav-minor"><span>📊 Справка</span></button>' +
+          '</div>' +
+        '</aside>';
+
+      let main = '<div class="hr-main">' +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #1e293b;">' +
+          '<div>' +
+            '<h2 style="margin:0;font-size:18px;font-weight:800;color:#fff;">' + (state.hrView === "kandidaturi" ? "Кандидатури" : "Интервюта · Хора за интервю") + '</h2>' +
+            '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">' +
+              (state.hrView === "kandidaturi"
+                ? "Нови онлайн заявки от /karieri/, разпределени автоматично по обекти от MasterHub"
+                : "Кандидатите, прехвърлени с 1 клик от „Кандидатури“, се появяват директно тук") +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+            '<label style="font-size:12px;color:#94a3b8;font-weight:700;" for="hrProfileSel">Профил:</label>' +
+            '<select id="hrProfileSel" class="hr-select">' +
+              HR_PROFILES.map(p => '<option value="' + p.username + '"' + (p.username === state.hrProfile ? " selected" : "") + '>' + esc(p.shortLabel) + '</option>').join("") +
+            '</select>' +
+          '</div>' +
+        '</div>';
+
+      if (state.toast) {
+        main +=
+          '<div class="sim-toast">' +
+            '<span>' + esc(state.toast.msg) + '</span>' +
+            '<div style="display:flex;align-items:center;gap:6px;">' +
+              (state.toast.actionLabel ? '<button type="button" class="hr-btn hr-btn-move" style="padding:4px 9px;font-size:12px;" data-toast-action="' + esc(state.toast.actionType) + '">' + esc(state.toast.actionLabel) + '</button>' : '') +
+              '<button type="button" class="hr-btn" style="padding:3px 7px;font-size:12px;" data-toast-close="1">✕</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (state.hrView === "kandidaturi") {
+        main +=
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+            filterBtn("new", "Нови (" + newCount + ")") +
+            filterBtn("unclaimed", "Чакат поемане (" + unclaimedCount + ")") +
+            filterBtn("moved", "В Интервюта (" + movedCount + ")") +
+            filterBtn("rejected", "Отхвърлени (" + rejectedCount + ")") +
+            filterBtn("all", "Всички (" + visibleApps.length + ")") +
+            '<input id="hrSearchInput" class="hr-select" style="margin-left:auto;min-width:170px;font-weight:500;" placeholder="Търси име / обект…" value="' + esc(state.hrSearch) + '" />' +
+          '</div>';
+
+        const q = (state.hrSearch || "").trim().toLowerCase();
+        const filtered = visibleApps.filter(a => {
+          if (state.hrFilter === "new" && a.inboxStatus !== "new") return false;
+          if (state.hrFilter === "unclaimed" && !(a.inboxStatus === "new" && a.routing.needsClaim && !a.routing.claimedBy)) return false;
+          if (state.hrFilter === "moved" && a.inboxStatus !== "moved") return false;
+          if (state.hrFilter === "rejected" && a.inboxStatus !== "rejected") return false;
+          if (q) {
+            const hay = (a.name + " " + a.phone + " " + a.stores.join(" ") + " " + a.positionLabel + " " + a.id).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          main += '<div class="hr-card" style="text-align:center;padding:28px 16px;color:#94a3b8;"><div style="font-size:22px;margin-bottom:6px;">📭</div><div style="font-weight:700;color:#e2e8f0;margin-bottom:4px;">Няма кандидатури в този филтър за профил „' + esc(activeUser.fullName) + '“</div><div style="font-size:12px;">Пусни кандидатура от телефона отляво или смени HR профила горе.</div></div>';
+        } else {
+          filtered.forEach(app => { main += renderAppCard(app); });
+        }
+      } else {
+        main +=
+          '<div class="hr-card" style="padding:0;overflow:hidden;">' +
+            '<div style="padding:12px 14px;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between;">' +
+              '<strong style="font-size:15px;color:#fff;">Хора за интервю</strong>' +
+              '<span style="font-size:12px;color:#94a3b8;">' + state.interviews.length + ' ' + (state.interviews.length === 1 ? "кандидат" : "кандидати") + '</span>' +
+            '</div>' +
+            '<div style="overflow-x:auto;"><table class="hr-table"><thead><tr><th>Кандидат</th><th>Обект / Тел.</th><th>Статус</th><th>Действия</th></tr></thead><tbody>' +
+              state.interviews.map(c =>
+                '<tr style="' + (c.isFresh ? "background:rgba(16,185,129,0.12);" : "") + '">' +
+                  '<td><div style="font-weight:800;color:#fff;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + esc(c.name) +
+                    (c.isQr ? '<span class="hr-pill hr-pill-warn" style="padding:1px 7px;">QR</span>' : '') +
+                    (c.isFresh ? '<span class="hr-pill hr-pill-ok" style="padding:1px 7px;">НОВ</span>' : '') +
+                  '</div><div style="font-size:12px;color:#94a3b8;margin-top:2px;">' + esc(c.notes) + '</div></td>' +
+                  '<td><div style="font-weight:700;color:#e2e8f0;">' + esc(c.site) + '</div><div style="font-size:12px;color:#38bdf8;font-weight:700;">' + esc(c.phone) + '</div></td>' +
+                  '<td><span class="hr-pill hr-pill-ok">' + esc(c.status) + '</span></td>' +
+                  '<td><button type="button" class="hr-btn hr-btn-move" data-call-int="' + esc(c.id) + '">Извикай</button></td>' +
+                '</tr>'
+              ).join("") +
+            '</tbody></table></div></div>';
+      }
+
+      main += '</div>';
+      root.innerHTML = sidebar + main;
+    }
+
+    function validateStep(step) {
+      const f = state.form;
+      if (step === 1) {
+        if (!f.name.trim() || f.name.trim().length < 2) return "Въведи име и фамилия.";
+        if (normPhone(f.phone).length < 9) return "Въведи валиден телефон (напр. 0888 123 456).";
+        const age = Number(f.age);
+        if (!age || age < 16 || age > 75) return "Въведи възраст между 16 и 75 години.";
+      }
+      if (step === 2 && !f.anyStore && !f.stores.length) return "Избери поне 1 обект в София или натисни „Без значение“.";
+      if (step === 4 && !f.gdpr) return "Отметни съгласието за обработка на лични данни (GDPR).";
+      return "";
+    }
+
+    function submitApplication() {
+      const err = validateStep(4);
+      if (err) { state.error = err; renderPhone(); return; }
+      const f = state.form;
+      const posL = (POSITIONS.find(x => x.id === f.position) || POSITIONS[0]).label;
+      const wlL = (WORKLOADS.find(x => x.id === f.workload) || WORKLOADS[0]).label;
+      const shL = (SHIFTS.find(x => x.id === f.shift) || SHIFTS[0]).label;
+      const stL = (STARTS.find(x => x.id === f.startWhen) || STARTS[0]).label;
+      const exL = (EXPERIENCES.find(x => x.id === f.experience) || EXPERIENCES[0]).label;
+      const routing = routeForForm(f);
+      const warnings = computeWarnings(f);
+      const newId = "PL-" + (4110 + state.applications.length);
+
+      state.applications.forEach(a => { a.isFresh = false; });
+      const app = {
+        id: newId, createdLabel: "току-що", isFresh: true, inboxStatus: "new",
+        name: f.name.trim(), phone: f.phone.trim(), age: Number(f.age), email: f.email.trim(),
+        anyStore: !!f.anyStore, stores: f.anyStore ? [] : f.stores.slice(),
+        positionLabel: posL, workloadLabel: wlL, shiftLabel: shL, startLabel: stL, experienceLabel: exL,
+        note: f.note.trim(), referral: f.referral.trim(), source: f.source || "Плакат в обект",
+        photoName: f.photoName, cvName: f.cvName, warnings, routing
+      };
+
+      state.applications.unshift(app);
+      state.submittedApp = app;
+      state.error = "";
+      state.hrView = "kandidaturi";
+      state.hrFilter = "new";
+      const targetLabel = routing.claimedBy ? hrName(routing.claimedBy) : "двамата HR за София (чака поемане)";
+      showToast("🔔 Нова кандидатура " + newId + ": " + app.name + " → " + targetLabel);
+      renderAll();
+    }
+
+    function runDemoScenario(kind) {
+      if (state.demoTimer) { clearTimeout(state.demoTimer); state.demoTimer = null; }
+      const tag = document.getElementById("demoStatusTag");
+      if (tag) tag.hidden = false;
+
+      let preset;
+      if (kind === "normal") {
+        preset = {
+          name: "Елена Иванова", phone: "0888 452 190", age: "22", email: "elena@mail.bg",
+          anyStore: false, stores: ["Lab11-Парадайс"], position: "insider", workload: "8h", shift: "morning", startWhen: "now",
+          experience: "none", photoName: "elena_portrait.jpg", cvName: "Elena_Ivanova_CV.pdf",
+          note: "Мотивирана съм и живея на 5 минути от Парадайс.", referral: "", source: "Плакат в обект", gdpr: true
+        };
+      } else if (kind === "shared") {
+        preset = {
+          name: "Виктор Тодоров", phone: "0897 221 310", age: "24", email: "",
+          anyStore: true, stores: [], position: "insider", workload: "6h", shift: "evening", startWhen: "week",
+          experience: "kitchen", photoName: "", cvName: "Viktor_Todorov_CV.pdf",
+          note: "Имам опит в кухня и мога да пътувам с метро навсякъде в София.", referral: "", source: "Instagram / TikTok", gdpr: true
+        };
+      } else {
+        preset = {
+          name: "Георги Димитров", phone: "0888 111 222", age: "17", email: "",
+          anyStore: false, stores: ["Lab01-Мол София"], position: "insider", workload: "4h", shift: "evening", startWhen: "now",
+          experience: "none", photoName: "", cvName: "",
+          note: "Търся почасова работа след училище.", referral: "", source: "Флаер / реклама", gdpr: true
+        };
+      }
+
+      state.submittedApp = null;
+      state.error = "";
+      state.form = Object.assign(emptyForm(), { name: preset.name, phone: preset.phone, age: preset.age, email: preset.email });
+      state.step = 1;
+      setMobilePane("candidate");
+      renderAll();
+
+      state.demoTimer = setTimeout(() => {
+        Object.assign(state.form, { anyStore: preset.anyStore, stores: preset.stores, position: preset.position, workload: preset.workload, shift: preset.shift, startWhen: preset.startWhen });
+        state.step = 2;
+        renderPhone();
+        state.demoTimer = setTimeout(() => {
+          Object.assign(state.form, { experience: preset.experience, photoName: preset.photoName, cvName: preset.cvName, note: preset.note, referral: preset.referral });
+          state.step = 3;
+          renderPhone();
+          state.demoTimer = setTimeout(() => {
+            Object.assign(state.form, { source: preset.source, gdpr: true });
+            state.step = 4;
+            renderPhone();
+            state.demoTimer = setTimeout(() => {
+              if (tag) tag.hidden = true;
+              submitApplication();
+            }, 550);
+          }, 550);
+        }, 550);
+      }, 550);
+    }
+
+    function renderAll() { renderPhone(); renderHr(); }
+
+    document.getElementById("phoneRoot").addEventListener("input", e => {
+      const f = e.target.getAttribute("data-field");
+      if (!f) return;
+      state.form[f] = e.target.value;
+      if (f === "age" || f === "storeSearch") {
+        const pos = e.target.selectionStart;
+        renderPhone();
+        const el = document.querySelector('#phoneRoot [data-field="' + f + '"]');
+        if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
+      }
+    });
+    document.getElementById("phoneRoot").addEventListener("change", e => {
+      const chk = e.target.getAttribute("data-check");
+      if (chk) { state.form[chk] = e.target.checked; return; }
+      const f = e.target.getAttribute("data-field");
+      if (f) state.form[f] = e.target.value;
+    });
+    document.getElementById("phoneRoot").addEventListener("click", e => {
+      const nextBtn = e.target.closest("[data-next]");
+      if (nextBtn) {
+        const err = validateStep(state.step);
+        if (err) { state.error = err; renderPhone(); return; }
+        state.error = "";
+        state.step = Number(nextBtn.getAttribute("data-next"));
+        renderPhone();
+        return;
+      }
+      const goBtn = e.target.closest("[data-go]");
+      if (goBtn) { state.error = ""; state.step = Number(goBtn.getAttribute("data-go")); renderPhone(); return; }
+      if (e.target.closest("[data-toggle-any]")) {
+        state.form.anyStore = !state.form.anyStore;
+        if (state.form.anyStore) state.form.stores = [];
+        renderPhone();
+        return;
+      }
+      const stBtn = e.target.closest("[data-store]");
+      if (stBtn) {
+        const id = stBtn.getAttribute("data-store");
+        state.form.anyStore = false;
+        const idx = state.form.stores.indexOf(id);
+        if (idx === -1) state.form.stores.push(id);
+        else state.form.stores.splice(idx, 1);
+        renderPhone();
+        return;
+      }
+      const pickBtn = e.target.closest("[data-pick]");
+      if (pickBtn) { const [k, v] = pickBtn.getAttribute("data-pick").split(":"); state.form[k] = v; renderPhone(); return; }
+      const attBtn = e.target.closest("[data-attach]");
+      if (attBtn) {
+        const kind = attBtn.getAttribute("data-attach");
+        if (kind === "photo") state.form.photoName = state.form.photoName ? "" : "kandidat_selfie.jpg";
+        else state.form.cvName = state.form.cvName ? "" : "Kandidat_CV.pdf";
+        renderPhone();
+        return;
+      }
+      const actBtn = e.target.closest("[data-action]");
+      if (actBtn) {
+        const act = actBtn.getAttribute("data-action");
+        if (act === "submit") submitApplication();
+        else if (act === "new-apply") { state.form = emptyForm(); state.step = 1; state.submittedApp = null; state.error = ""; renderPhone(); }
+        else if (act === "jump-hr") { state.hrView = "kandidaturi"; setMobilePane("hr"); renderHr(); }
+      }
+    });
+
+    document.getElementById("hrRoot").addEventListener("change", e => {
+      if (e.target.id === "hrProfileSel") { state.hrProfile = e.target.value; renderHr(); }
+    });
+    document.getElementById("hrRoot").addEventListener("input", e => {
+      if (e.target.id === "hrSearchInput") {
+        const pos = e.target.selectionStart;
+        state.hrSearch = e.target.value;
+        renderHr();
+        const el = document.getElementById("hrSearchInput");
+        if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
+      }
+    });
+    document.getElementById("hrRoot").addEventListener("click", e => {
+      const viewBtn = e.target.closest("[data-hr-view]");
+      if (viewBtn) { state.hrView = viewBtn.getAttribute("data-hr-view"); renderHr(); return; }
+      const fBtn = e.target.closest("[data-hr-filter]");
+      if (fBtn) { state.hrFilter = fBtn.getAttribute("data-hr-filter"); renderHr(); return; }
+      const claimBtn = e.target.closest("[data-hr-claim]");
+      if (claimBtn) {
+        const app = state.applications.find(a => a.id === claimBtn.getAttribute("data-hr-claim"));
+        if (app) {
+          const claimer = state.hrProfile === "admin" ? "hr_sofia_west" : state.hrProfile;
+          app.routing.claimedBy = claimer;
+          app.routing.needsClaim = false;
+          app.routing.reason = "Заключен след „Поеми кандидата“ — другият HR вече вижда, че е поет";
+          showToast("✋ „" + app.name + "“ е поет от " + hrName(claimer) + " (заключено против двойно обаждане).");
+          renderHr();
+        }
+        return;
+      }
+      const moveBtn = e.target.closest("[data-hr-move]");
+      if (moveBtn) {
+        const app = state.applications.find(a => a.id === moveBtn.getAttribute("data-hr-move"));
+        if (app) {
+          app.inboxStatus = "moved";
+          app.isFresh = false;
+          state.interviews.forEach(c => { c.isFresh = false; });
+          const primarySite = app.anyStore || !app.stores.length ? "Всеки обект (София)" : app.stores[0];
+          state.interviews.unshift({
+            id: "INT-" + (902 + state.interviews.length), name: app.name, site: primarySite, phone: app.phone,
+            status: "За интервю", source: "QR · " + app.source,
+            notes: "Позиция: " + app.positionLabel + " | Договор: " + app.workloadLabel + " | Смени: " + app.shiftLabel + " | Старт: " + app.startLabel,
+            isQr: true, isFresh: true
+          });
+          showToast("✅ „" + app.name + "“ е прехвърлен в „Хора за интервю“!", "Отвори Интервюта →", "goto-interviews");
+          renderHr();
+        }
+        return;
+      }
+      const callBtn = e.target.closest("[data-hr-call]");
+      if (callBtn) { const app = state.applications.find(a => a.id === callBtn.getAttribute("data-hr-call")); if (app) { showToast("📞 Набиране към " + app.name + ": " + app.phone); renderHr(); } return; }
+      const viberBtn = e.target.closest("[data-hr-viber]");
+      if (viberBtn) { const app = state.applications.find(a => a.id === viberBtn.getAttribute("data-hr-viber")); if (app) { showToast("💬 Отваряне на Viber чат с " + app.name + " (" + app.phone + ")"); renderHr(); } return; }
+      const rTog = e.target.closest("[data-hr-reassign-toggle]");
+      if (rTog) { const id = rTog.getAttribute("data-hr-reassign-toggle"); state.reassigningId = state.reassigningId === id ? null : id; state.rejectingId = null; renderHr(); return; }
+      const rTo = e.target.closest("[data-hr-reassign-to]");
+      if (rTo) {
+        const [id, targetHr] = rTo.getAttribute("data-hr-reassign-to").split(":");
+        const app = state.applications.find(a => a.id === id);
+        if (app) {
+          app.routing.claimedBy = targetHr; app.routing.visibleToHrs = [targetHr]; app.routing.needsClaim = false;
+          app.routing.reason = "Пренасочена ръчно към " + hrName(targetHr);
+          state.reassigningId = null;
+          showToast("↪ Кандидатурата на " + app.name + " е пренасочена към " + hrName(targetHr) + ".");
+          renderHr();
+        }
+        return;
+      }
+      const rejTog = e.target.closest("[data-hr-reject-toggle]");
+      if (rejTog) { const id = rejTog.getAttribute("data-hr-reject-toggle"); state.rejectingId = state.rejectingId === id ? null : id; state.reassigningId = null; renderHr(); return; }
+      const rejConf = e.target.closest("[data-hr-reject-confirm]");
+      if (rejConf) {
+        const parts = rejConf.getAttribute("data-hr-reject-confirm").split(":");
+        const app = state.applications.find(a => a.id === parts[0]);
+        if (app) {
+          app.inboxStatus = "rejected"; app.rejectReason = parts.slice(1).join(":"); app.isFresh = false;
+          state.rejectingId = null;
+          showToast("✕ „" + app.name + "“ е маркиран като отхвърлен (" + app.rejectReason + ").");
+          renderHr();
+        }
+        return;
+      }
+      const fileBtn = e.target.closest("[data-open-file]");
+      if (fileBtn) {
+        const [kind, id] = fileBtn.getAttribute("data-open-file").split(":");
+        const app = state.applications.find(a => a.id === id);
+        if (app) {
+          const modal = document.getElementById("filePreviewModal");
+          const title = document.getElementById("fileModalTitle");
+          const body = document.getElementById("fileModalBody");
+          if (kind === "photo") {
+            title.textContent = "📷 Снимка — " + app.name;
+            body.innerHTML = '<div style="border-radius:12px;background:#1e293b;border:1px solid #334155;padding:22px;text-align:center;"><div style="font-size:32px;margin-bottom:6px;">🙂</div><div style="font-weight:800;color:#fff;">' + esc(app.photoName) + '</div><div style="color:#94a3b8;margin-top:4px;">Примерен преглед на качената снимка на кандидата</div></div>';
+          } else {
+            title.textContent = "📄 CV — " + app.name;
+            body.innerHTML = '<div style="border-radius:12px;background:#1e293b;border:1px solid #334155;padding:14px;display:flex;flex-direction:column;gap:5px;"><div style="font-weight:800;color:#fff;font-size:14px;">' + esc(app.cvName) + '</div><div><strong>Кандидат:</strong> ' + esc(app.name) + ' (' + esc(app.age) + ' г.)</div><div><strong>Телефон:</strong> ' + esc(app.phone) + '</div><div><strong>Опит:</strong> ' + esc(app.experienceLabel) + '</div>' + (app.note ? '<div><strong>Бележка:</strong> ' + esc(app.note) + '</div>' : '') + '</div>';
+          }
+          modal.hidden = false;
+        }
+        return;
+      }
+      const toastAct = e.target.closest("[data-toast-action]");
+      if (toastAct && toastAct.getAttribute("data-toast-action") === "goto-interviews") { state.hrView = "interviews"; state.toast = null; renderHr(); return; }
+      if (e.target.closest("[data-toast-close]")) { state.toast = null; renderHr(); return; }
+      const callInt = e.target.closest("[data-call-int]");
+      if (callInt) { const c = state.interviews.find(x => x.id === callInt.getAttribute("data-call-int")); if (c) { showToast("📅 Отваряне на график за насрочване на интервю за " + c.name + " (" + c.site + ")"); renderHr(); } }
+    });
+
+    document.querySelectorAll("[data-demo]").forEach(btn => btn.addEventListener("click", () => runDemoScenario(btn.getAttribute("data-demo"))));
+    document.getElementById("resetSimBtn").addEventListener("click", () => {
+      if (state.demoTimer) { clearTimeout(state.demoTimer); state.demoTimer = null; }
+      const tag = document.getElementById("demoStatusTag");
+      if (tag) tag.hidden = true;
+      state = {
+        step: 1, form: emptyForm(), error: "", submittedApp: null,
+        mobilePane: "candidate", hrView: "kandidaturi", hrProfile: "admin",
+        hrFilter: "new", hrSearch: "", rejectingId: null, reassigningId: null,
+        toast: null, applications: initialApplications(), interviews: initialInterviews(), demoTimer: null
+      };
+      renderAll();
+    });
+    document.getElementById("paneBtnCandidate").addEventListener("click", () => setMobilePane("candidate"));
+    document.getElementById("paneBtnHr").addEventListener("click", () => setMobilePane("hr"));
+    document.getElementById("closeFileModalBtn").addEventListener("click", () => { document.getElementById("filePreviewModal").hidden = true; });
+    document.getElementById("filePreviewModal").addEventListener("click", e => { if (e.target.id === "filePreviewModal") e.target.hidden = true; });
+
+    renderAll();
+  })();
+  </script>
+</body>
+</html>

@@ -4,7 +4,8 @@
 
 ## Жив преглед (GitHub Pages)
 - **Чиста финална страница за кандидат (`karieri/` — 4 стъпки · София):** https://marticasha-lgtm.github.io/pizza-lab-apply/karieri/
-- **Студио с 3-те оформления + HR симулатор + QR генератор:** https://marticasha-lgtm.github.io/pizza-lab-apply/
+- **Симулация на живо: Кандидат → Pizza Lab HR („Кандидатури“):** https://marticasha-lgtm.github.io/pizza-lab-apply/simulacia/
+- **Студио с 3-те оформления + HR преглед + QR генератор:** https://marticasha-lgtm.github.io/pizza-lab-apply/
 - Алтернативни варианти в студиото:
   - **2 · Сглоби си пица (интерактивен):** https://marticasha-lgtm.github.io/pizza-lab-apply/?v=pizza&clean=1
   - **3 · 1 страница със скрол:** https://marticasha-lgtm.github.io/pizza-lab-apply/?v=dark&clean=1
@@ -17,6 +18,7 @@
 
 ## Структура на репото
 - `karieri/` — **готовият продукционен пакет** за директно копиране в основния проект (`index.html`, `apply.css`, `apply.js`, `apply_api.php`, `.htaccess`, `assets/`)
+- `simulacia/` — **интерактивна симулация Кандидат → Pizza Lab HR (секция „Кандидатури“)**
 - `INTEGRATION_CHECKLIST.md` — точни стъпки за вграждане в `api.php` и `hr.php`
 - `index.html`, `styles.css`, `app.js`, `data.js`, `routing.js`, `qr.js` — интерактивно студио с 3-те варианта, QR генератор и HR симулатор
 - `backend/` — алтернативен сървърен мост с HMAC-SHA256 (`public_bridge.php`, `hr_receiver_spec.php`) за бъдещо изнасяне на отделен домейн
