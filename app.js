@@ -5,12 +5,16 @@
   const ROUTING = window.PL_ROUTING;
 
   const state = {
-    variant: "dialog", // "dialog" | "craft" | "dark"
+    variant: "dialog", // "dialog" (Pizza Builder) | "craft" | "dark"
     clean: false,
     cleanFromUrl: false,
     frame: "phone",   // "phone" | "wide"
     craftStep: 1,     // 1..4
-    dialogStep: 1,    // 1..6
+    dialogStep: 1,    // 1..4 (Тесто -> Сос -> Топинги -> В пещта)
+    pizzaMaxLayer: 1,
+    pizzaFreshLayer: 1,
+    pizzaPulse: false,
+    pizzaShowExtras: false,
     submittedRef: null,
     submittedEntry: null,
     storeSearch: "",
@@ -495,18 +499,21 @@
 
   function renderSuccessView() {
     const f = state.form;
+    const isPizza = state.variant === "dialog";
     return '' +
       renderPlHeader("ГОТОВО ✓") +
       '<div class="pl-container pl-main-pad">' +
         '<div class="success-card">' +
-          '<div class="success-ring" aria-hidden="true">✓</div>' +
-          '<h1 class="success-title">Кандидатурата е изпратена!</h1>' +
+          (isPizza
+            ? '<div class="success-pizza-badge">' + renderStudioPizzaSvg(4, true) + '<span class="success-check-dot" aria-hidden="true">✓</span></div>'
+            : '<div class="success-ring" aria-hidden="true">✓</div>') +
+          '<h1 class="success-title">' + (isPizza ? 'Твоята PizzaLab рецепта е приета!' : 'Кандидатурата е изпратена!') + '</h1>' +
           '<p class="success-sub">Благодарим ти, <strong>' + esc(f.name.trim()) + '</strong>! Екипът Човешки ресурси на PizzaLab ще прегледа кандидатурата ти и ще ти се обади до 24–48 часа.</p>' +
-          '<div class="success-ref">Номер на заявка: ' + esc(state.submittedRef) + '</div>' +
+          '<div class="success-ref">' + (isPizza ? 'Поръчка #' : 'Номер на заявка: ') + esc(state.submittedRef) + '</div>' +
           summaryRowsHtml() +
           '<div class="success-actions">' +
             (!state.cleanFromUrl ? '<button type="button" class="btn-primary" data-action="open-hr-preview">Виж в HR кутията (разпределение)</button>' : '') +
-            '<button type="button" class="btn-secondary" data-action="reset-form">Пусни нова тестова кандидатура</button>' +
+            '<button type="button" class="btn-secondary" data-action="reset-form">' + (isPizza ? 'Сглоби нова тестова кандидатура' : 'Пусни нова тестова кандидатура') + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -649,182 +656,350 @@
   }
 
   /* ========================================================================
-     VARIANT 1 (DEFAULT) — PizzaLab Бърз диалог (чист модерен стил без снимки)
+     VARIANT 1 (DEFAULT) — PizzaLab „Сглоби си работата като пица“ (v6)
      ======================================================================== */
-  function renderDialogVariant() {
+  function renderStudioPizzaSvg(layerCount, isDone) {
+    const f = state.form;
+    const fresh = isDone ? 0 : state.pizzaFreshLayer;
+    const popCls = !isDone && state.pizzaPulse ? " is-pop" : "";
+    const isManager = f.position === "manager";
+    const hasExtra = Boolean(f.photoMeta || f.cvMeta);
+
+    const doughLayer = '' +
+      '<g class="pz-layer' + (fresh === 1 ? ' is-fresh' : '') + '">' +
+        '<circle cx="90" cy="90" r="72" fill="#E8A938" />' +
+        '<circle cx="90" cy="90" r="65" fill="#F8CD62" />' +
+        '<circle cx="90" cy="90" r="59" fill="#FCE7AE" />' +
+        '<circle cx="48" cy="39" r="3.2" fill="#D99124" opacity="0.55" />' +
+        '<circle cx="136" cy="46" r="2.6" fill="#D99124" opacity="0.5" />' +
+        '<circle cx="147" cy="108" r="3.4" fill="#D99124" opacity="0.55" />' +
+        '<circle cx="52" cy="141" r="2.8" fill="#D99124" opacity="0.5" />' +
+        '<circle cx="29" cy="84" r="2.4" fill="#D99124" opacity="0.45" />' +
+      '</g>';
+
+    const sauceLayer = layerCount >= 2 ? ('' +
+      '<g class="pz-layer' + (fresh === 2 ? ' is-fresh' : '') + '">' +
+        '<circle cx="90" cy="90" r="55" fill="#CC1C22" />' +
+        '<circle cx="90" cy="90" r="50" fill="#D9262C" />' +
+        '<path d="M55 62 A42 42 0 0 1 114 52" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.22" />' +
+        '<circle cx="72" cy="70" r="2" fill="#991B1B" opacity="0.45" />' +
+        '<circle cx="110" cy="84" r="2.2" fill="#991B1B" opacity="0.45" />' +
+        '<circle cx="84" cy="116" r="2" fill="#991B1B" opacity="0.45" />' +
+      '</g>') : '';
+
+    const toppingsLayer = layerCount >= 3 ? ('' +
+      '<g class="pz-layer' + (fresh === 3 ? ' is-fresh' : '') + '">' +
+        '<path d="M90 42 C108 42 121 49 129 61 C138 73 139 90 133 105 C127 121 113 134 96 137 C78 140 60 132 50 118 C40 103 40 83 48 67 C56 51 72 42 90 42 Z" fill="#FFF7D6" />' +
+        '<circle cx="67" cy="65" r="14" fill="#FFFBEF" opacity="0.85" />' +
+        '<circle cx="112" cy="70" r="13" fill="#FFFBEF" opacity="0.85" />' +
+        '<circle cx="109" cy="111" r="14" fill="#FFFBEF" opacity="0.85" />' +
+        '<circle cx="69" cy="109" r="12" fill="#FFFBEF" opacity="0.85" />' +
+        '<circle cx="68" cy="66" r="9.5" fill="#CC1C22" />' +
+        '<circle cx="65" cy="63" r="1.8" fill="#F8A3A6" />' +
+        '<circle cx="114" cy="72" r="9.5" fill="#CC1C22" />' +
+        '<circle cx="111" cy="69" r="1.8" fill="#F8A3A6" />' +
+        '<circle cx="108" cy="114" r="9.5" fill="#CC1C22" />' +
+        '<circle cx="105" cy="111" r="1.8" fill="#F8A3A6" />' +
+        '<circle cx="65" cy="108" r="9.5" fill="#CC1C22" />' +
+        '<circle cx="62" cy="105" r="1.8" fill="#F8A3A6" />' +
+        '<circle cx="90" cy="90" r="9" fill="' + (isManager ? '#FBCB31' : '#CC1C22') + '" />' +
+        (isManager
+          ? '<path d="M90 83 L92.1 87.6 L97 88.2 L93.4 91.5 L94.3 96.4 L90 94 L85.7 96.4 L86.6 91.5 L83 88.2 L87.9 87.6 Z" fill="#141414" />'
+          : '<circle cx="87.5" cy="87.5" r="1.7" fill="#F8A3A6" />') +
+        '<path d="M92 52 C100 50 105 56 101 64 C94 65 89 59 92 52 Z" fill="#16A34A" />' +
+        '<path d="M51 86 C56 80 64 82 64 90 C57 94 50 92 51 86 Z" fill="#16A34A" />' +
+        '<path d="M123 94 C130 92 134 99 128 106 C121 106 118 99 123 94 Z" fill="#16A34A" />' +
+        '<path d="M84 121 C91 118 97 123 93 131 C86 132 81 127 84 121 Z" fill="#16A34A" />' +
+        '<circle cx="82" cy="61" r="2.6" fill="#FBCB31" />' +
+        '<circle cx="117" cy="92" r="2.6" fill="#FBCB31" />' +
+        '<circle cx="77" cy="119" r="2.6" fill="#FBCB31" />' +
+        (hasExtra ? '<circle cx="101" cy="79" r="3" fill="#16A34A" /><circle cx="79" cy="99" r="3" fill="#FBCB31" />' : '') +
+      '</g>') : '';
+
+    const ovenLayer = layerCount >= 4 ? ('' +
+      '<g class="pz-layer' + (fresh === 4 ? ' is-fresh' : '') + '">' +
+        '<g stroke="#78350F" stroke-width="1.2" opacity="0.22" stroke-linecap="round">' +
+          '<line x1="90" y1="22" x2="90" y2="158" />' +
+          '<line x1="31" y1="56" x2="149" y2="124" />' +
+          '<line x1="149" y1="56" x2="31" y2="124" />' +
+        '</g>' +
+        '<path class="pz-steam" d="M68 18 C64 11 72 8 68 2" fill="none" stroke="#E5A92A" stroke-width="2.4" stroke-linecap="round" />' +
+        '<path class="pz-steam pz-steam-2" d="M90 14 C86 7 94 4 90 -2" fill="none" stroke="#CC1C22" stroke-width="2.4" stroke-linecap="round" />' +
+        '<path class="pz-steam pz-steam-3" d="M112 18 C108 11 116 8 112 2" fill="none" stroke="#E5A92A" stroke-width="2.4" stroke-linecap="round" />' +
+      '</g>') : '';
+
+    return '' +
+      '<svg class="pizza-svg' + popCls + '" viewBox="0 0 180 180" role="img" aria-label="Сглобена PizzaLab рецепта — слой ' + layerCount + ' от 4">' +
+        '<circle cx="90" cy="94" r="73" fill="rgba(20, 20, 20, 0.06)" />' +
+        '<circle cx="90" cy="90" r="75" fill="none" stroke="#E5DEC9" stroke-width="1.5" stroke-dasharray="5 5" />' +
+        doughLayer +
+        sauceLayer +
+        toppingsLayer +
+        ovenLayer +
+      '</svg>';
+  }
+
+  function getStudioLocationShort() {
+    const f = state.form;
+    const cityObj = getCityObj(f.city);
+    if (f.anyStore || !f.stores.length) return f.city + " · Всеки обект";
+    if (f.stores.length === 1) {
+      const st = cityObj.stores.find(x => x.id === f.stores[0]);
+      return f.city + " · " + (st ? st.label : f.stores[0]);
+    }
+    return f.city + " · " + f.stores.length + " обекта";
+  }
+
+  function getStudioPersonShort() {
+    const f = state.form;
+    const nm = f.name.trim();
+    if (!nm && !f.age) return "";
+    return (nm || "Кандидат") + (f.age ? ", " + f.age + " г." : "");
+  }
+
+  function renderStudioPizzaBoard() {
     const f = state.form;
     const step = state.dialogStep;
+    const wlObj = DATA.workloads.find(x => x.id === f.workload) || DATA.workloads[0];
+    const wlShort = wlObj.label.replace(" часа", " ч.");
+    const shLabel = (DATA.shifts.find(x => x.id === f.shift) || DATA.shifts[0]).label;
+    const posShort = f.position === "manager" ? "Управител" : "Инсайдър";
+    const expLabel = (DATA.experiences.find(x => x.id === f.experience) || DATA.experiences[0]).label;
+    const personTxt = getStudioPersonShort();
+    const pct = Math.min(100, Math.round((state.pizzaMaxLayer / 4) * 100));
 
-    const crumbs = [];
-    if (step > 1 && f.name.trim()) {
-      crumbs.push({ s: 1, txt: f.name.trim() + (f.age ? ", " + f.age + " г." : "") });
-    }
-    if (step > 2 && f.city) {
-      const storeLabel = f.anyStore || !f.stores.length
-        ? "всеки обект"
-        : (f.stores.length === 1 ? (getCityObj(f.city).stores.find(x => x.id === f.stores[0]) || {}).label || f.stores[0] : f.stores.length + " обекта");
-      crumbs.push({ s: 2, txt: f.city + " · " + storeLabel });
-    }
-    if (step > 3) {
-      const wl = (DATA.workloads.find(x => x.id === f.workload) || {}).label || "";
-      const sh = (DATA.shifts.find(x => x.id === f.shift) || {}).label || "";
-      crumbs.push({ s: 3, txt: wl + " · " + sh });
-    }
-    if (step > 4) {
-      const ex = (DATA.experiences.find(x => x.id === f.experience) || {}).label || "";
-      crumbs.push({ s: 4, txt: ex });
-    }
-    if (step > 5) {
-      const files = [f.photoMeta ? "Снимка ✓" : "", f.cvMeta ? "CV ✓" : ""].filter(Boolean).join(", ") || "Без файлове";
-      crumbs.push({ s: 5, txt: files });
-    }
+    const l1Val = getStudioLocationShort();
+    const l2Val = state.pizzaMaxLayer >= 2 ? (wlShort + " · " + shLabel) : "";
+    const l3Val = state.pizzaMaxLayer >= 3 ? (posShort + " · " + expLabel) : "";
+    const layers = [
+      { n: 1, name: "Тесто" },
+      { n: 2, name: "Сос" },
+      { n: 3, name: "Топинги" },
+      { n: 4, name: "Изпечи" }
+    ];
 
-    const historyHtml = crumbs.length
-      ? '<div class="dialog-history">' +
-          crumbs.map(c =>
-            '<button type="button" class="dialog-crumb" data-dialog-go="' + c.s + '">' +
-              '<span class="dialog-crumb-txt">' + esc(c.txt) + '</span>' +
-              '<span class="dialog-crumb-edit" aria-hidden="true">✎</span>' +
-            '</button>'
-          ).join("") +
-        '</div>'
-      : '';
-
-    const cardProgress = label => '' +
-      '<div class="dialog-progress" aria-label="Стъпка ' + step + ' от 6">' +
-        '<div class="dialog-progress-head">' +
-          '<span>' + esc(label) + '</span>' +
-          '<span>Стъпка ' + step + ' / 6</span>' +
+    return '' +
+      '<section class="pizza-stage" aria-label="Твоята PizzaLab рецепта">' +
+        '<div class="pizza-stage-top">' +
+          '<div class="pizza-plate-wrap">' +
+            renderStudioPizzaSvg(state.pizzaMaxLayer, false) +
+            '<span class="pizza-pct-pill">' + pct + '% готова</span>' +
+          '</div>' +
+          '<div class="recipe-ticket">' +
+            '<div class="recipe-kicker"><span>Твоята рецепта</span><span>' + step + ' / 4</span></div>' +
+            '<button type="button" class="recipe-line' + (step === 1 ? ' is-active' : '') + '" data-dialog-go="1">' +
+              '<span class="recipe-dot is-l1"></span>' +
+              '<span class="recipe-k">Тесто:</span>' +
+              '<span class="recipe-v">' + esc(l1Val) + '</span>' +
+            '</button>' +
+            '<button type="button" class="recipe-line' + (step === 2 ? ' is-active' : '') + '" data-dialog-go="2">' +
+              '<span class="recipe-dot' + (state.pizzaMaxLayer >= 2 ? ' is-l2' : '') + '"></span>' +
+              '<span class="recipe-k">Сос:</span>' +
+              '<span class="recipe-v' + (l2Val ? '' : ' is-empty') + '">' + esc(l2Val || "Избери график…") + '</span>' +
+            '</button>' +
+            '<button type="button" class="recipe-line' + (step === 3 ? ' is-active' : '') + '" data-dialog-go="3">' +
+              '<span class="recipe-dot' + (state.pizzaMaxLayer >= 3 ? ' is-l3' : '') + '"></span>' +
+              '<span class="recipe-k">Топинг:</span>' +
+              '<span class="recipe-v' + (l3Val ? '' : ' is-empty') + '">' + esc(l3Val || "Избери позиция…") + '</span>' +
+            '</button>' +
+            '<button type="button" class="recipe-line' + (step === 4 ? ' is-active' : '') + '" data-dialog-go="4">' +
+              '<span id="recipePersonDot" class="recipe-dot' + (personTxt ? ' is-l4' : '') + '"></span>' +
+              '<span class="recipe-k">За:</span>' +
+              '<span id="recipePersonVal" class="recipe-v' + (personTxt ? '' : ' is-empty') + '">' + esc(personTxt || "Твоето име…") + '</span>' +
+            '</button>' +
+          '</div>' +
         '</div>' +
-        '<div class="dialog-progress-track">' +
-          [1, 2, 3, 4, 5, 6].map(n => {
-            const cls = n < step ? " is-done" : (n === step ? " is-active" : "");
-            return '<span class="dialog-progress-seg' + cls + '"></span>';
+        '<div class="pizza-layers-nav" role="tablist" aria-label="Слоеве на кандидатурата">' +
+          layers.map(l => {
+            const cls = l.n === step ? " is-active" : (l.n < step || l.n <= state.pizzaMaxLayer ? " is-done" : "");
+            const mark = (l.n < step || (l.n <= state.pizzaMaxLayer && l.n !== step)) ? "✓" : (l.n + ".");
+            return '<button type="button" class="layer-tab' + cls + '" data-dialog-go="' + l.n + '">' +
+              '<span class="layer-tab-num">' + mark + '</span><span>' + esc(l.name) + '</span>' +
+            '</button>';
           }).join("") +
         '</div>' +
-      '</div>';
+      '</section>';
+  }
+
+  function renderDialogVariant() {
+    const f = state.form;
+    const e = state.errors;
+    const step = state.dialogStep;
+    const totalStores = getTotalStoreCount();
+    const totalCities = getCities().length;
+    const iconMap = { pizza: "meal", clock: "clock", learn: "learn", trend: "trend" };
+
+    const heroHtml = step === 1 ? ('' +
+      '<section class="pl-brand-hero">' +
+        '<div class="pl-hero-eyebrow"><span class="pl-eyebrow-mark" aria-hidden="true"></span><span>' + totalStores + ' обекта в ' + totalCities + ' града · под 60 сек.</span></div>' +
+        '<h1 class="pl-hero-title">Сглоби си работата <span>като пица</span></h1>' +
+        '<p class="craft-hero-sub" style="margin-bottom:0;">Избери съставките си с няколко клика — без скучни анкети и без нужен опит.</p>' +
+      '</section>') : '';
+
+    const perksBelowHtml = step === 1 ? ('' +
+      '<div class="pl-perks-grid" style="margin-top:12px;">' +
+        DATA.perks.map(p =>
+          '<div class="pl-perk-chip">' +
+            '<span class="pl-perk-icon" aria-hidden="true">' + (STUDIO_ICONS[iconMap[p.icon]] || STUDIO_ICONS.meal) + '</span>' +
+            '<span class="pl-perk-txt">' + esc(p.title) + '</span>' +
+          '</div>'
+        ).join("") +
+      '</div>') : '';
 
     let cardHtml = "";
     if (step === 1) {
-      cardHtml = renderModernBrandHero("Без нужен опит — попълни 6 кратки въпроса от телефона и ще ти се обадим до 24–48 часа.") +
-        '<div class="dialog-card">' +
-          cardProgress("Въпрос 1 · Контакт") +
-          '<h2 class="dialog-title">Как се казваш и къде да ти звъннем?</h2>' +
-          '<p class="dialog-hint">Остави актуален телефон за кратко интервю.</p>' +
-          renderPersonalFields() +
-          '<div class="action-bar">' +
-            '<button type="button" class="btn-primary" data-dialog-next="2">Продължи →</button>' +
-          '</div>' +
-        '</div>';
-    } else if (step === 2) {
       cardHtml = '' +
-        '<div class="dialog-card">' +
-          cardProgress("Въпрос 2 · Локация") +
-          '<h2 class="dialog-title">В кой град и обект искаш да работиш?</h2>' +
-          '<p class="dialog-hint">Можеш да избереш един, няколко или „Няма значение“.</p>' +
+        '<div class="builder-card">' +
+          '<div class="layer-head"><span class="layer-badge">Слой 1 · Тестото</span></div>' +
+          '<h2 class="layer-title">Къде да разточим тестото?</h2>' +
+          '<p class="layer-hint">Избери град и удобен обект (или остави „Няма значение“).</p>' +
           renderLocationFields() +
           '<div class="action-bar">' +
+            '<button type="button" class="btn-primary" data-dialog-next="2">Добави соса →</button>' +
+          '</div>' +
+        '</div>' +
+        perksBelowHtml;
+    } else if (step === 2) {
+      cardHtml = '' +
+        '<div class="builder-card">' +
+          '<div class="layer-head"><span class="layer-badge is-sauce">Слой 2 · Сосът</span></div>' +
+          '<h2 class="layer-title">Какъв ритъм и смени ти пасват?</h2>' +
+          '<p class="layer-hint">Съобразяваме графика с лекции, училище и свободно време.</p>' +
+          '<div class="field-stack">' +
+            '<div class="field">' +
+              '<span class="field-label"><span>Заетост</span></span>' +
+              '<div class="chip-grid">' +
+                DATA.workloads.map(w =>
+                  '<button type="button" class="chip' + (f.workload === w.id ? ' is-selected' : '') + '" data-pick="workload" data-val="' + esc(w.id) + '">' +
+                    esc(w.label) +
+                  '</button>'
+                ).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="field">' +
+              '<span class="field-label"><span>Предпочитана смяна</span></span>' +
+              '<div class="choice-grid">' +
+                DATA.shifts.map(s =>
+                  '<button type="button" class="choice-card' + (f.shift === s.id ? ' is-selected' : '') + '" data-pick="shift" data-val="' + esc(s.id) + '">' +
+                    '<div class="choice-card-top"><span class="choice-card-title">' + esc(s.label) + '</span><span class="choice-check" aria-hidden="true">✓</span></div>' +
+                    '<span class="choice-card-sub">' + esc(s.sub) + '</span>' +
+                  '</button>'
+                ).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="field">' +
+              '<span class="field-label"><span>Кога можеш да започнеш?</span></span>' +
+              '<div class="chip-grid">' +
+                DATA.startOptions.map(o =>
+                  '<button type="button" class="chip' + (f.startWhen === o.id ? ' is-selected' : '') + '" data-pick="startWhen" data-val="' + esc(o.id) + '">' +
+                    esc(o.label) +
+                  '</button>'
+                ).join("") +
+              '</div>' +
+              (f.startWhen === "date"
+                ? '<div style="margin-top:6px;"><input type="date" id="inpStartDate" data-bind="startDate" class="input" value="' + esc(f.startDate) + '" /></div>'
+                : '') +
+              (e.startDate ? '<div class="field-err">' + esc(e.startDate) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="action-bar">' +
             '<button type="button" class="btn-secondary" data-dialog-go="1">←</button>' +
-            '<button type="button" class="btn-primary" data-dialog-next="3">Напред към смените →</button>' +
+            '<button type="button" class="btn-primary" data-dialog-next="3">Сложи топингите →</button>' +
           '</div>' +
         '</div>';
     } else if (step === 3) {
+      const extrasOpen = state.pizzaShowExtras || Boolean(f.experienceNote.trim() || f.referral.trim());
       cardHtml = '' +
-        '<div class="dialog-card">' +
-          cardProgress("Въпрос 3 · График") +
-          '<h2 class="dialog-title">Каква позиция, график и старт ти пасват?</h2>' +
-          '<p class="dialog-hint">Съобразяваме смените с лекции, училище и свободно време.</p>' +
-          renderScheduleFields() +
+        '<div class="builder-card">' +
+          '<div class="layer-head"><span class="layer-badge is-toppings">Слой 3 · Топингите</span></div>' +
+          '<h2 class="layer-title">Каква роля и опит добавяш?</h2>' +
+          '<p class="layer-hint">Не е нужен опит — обучаваме те от нулата и обучението се заплаща.</p>' +
+          '<div class="field-stack">' +
+            '<div class="field">' +
+              '<span class="field-label"><span>Позиция</span></span>' +
+              '<div class="choice-grid is-single-col">' +
+                DATA.positions.map(p =>
+                  '<button type="button" class="choice-card' + (f.position === p.id ? ' is-selected' : '') + '" data-pick="position" data-val="' + esc(p.id) + '">' +
+                    '<div class="choice-card-top"><span class="choice-card-title">' + esc(p.label) + '</span><span class="choice-check" aria-hidden="true">✓</span></div>' +
+                    '<span class="choice-card-sub">' + esc(p.sub) + '</span>' +
+                  '</button>'
+                ).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="field">' +
+              '<span class="field-label"><span>Предишен опит</span></span>' +
+              '<div class="choice-grid">' +
+                DATA.experiences.map(ex =>
+                  '<button type="button" class="choice-card' + (f.experience === ex.id ? ' is-selected' : '') + '" data-pick="experience" data-val="' + esc(ex.id) + '">' +
+                    '<div class="choice-card-top"><span class="choice-card-title">' + esc(ex.label) + '</span><span class="choice-check" aria-hidden="true">✓</span></div>' +
+                    '<span class="choice-card-sub">' + esc(ex.sub) + '</span>' +
+                  '</button>'
+                ).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="field">' +
+              '<span class="field-label"><span>Екстра топинги: снимка / CV</span><span class="field-opt">по избор</span></span>' +
+              '<div class="upload-grid">' +
+                '<div class="upload-zone">' +
+                  (f.photoMeta
+                    ? '<img class="upload-preview-thumb" src="' + esc(f.photoMeta.dataUrl) + '" alt="Снимка" />' +
+                      '<div class="upload-file-badge">' + esc(f.photoMeta.name) + '</div>' +
+                      '<button type="button" class="upload-remove" data-clear-file="photo">Премахни</button>'
+                    : '<input type="file" accept="image/*" id="inpPhoto" data-file="photo" aria-label="Качи снимка" />' +
+                      '<span class="upload-icon" aria-hidden="true">' + STUDIO_ICONS.camera + '</span>' +
+                      '<div class="upload-title">Снимка</div>' +
+                      '<div class="upload-sub">Камера / галерия</div>') +
+                '</div>' +
+                '<div class="upload-zone">' +
+                  (f.cvMeta
+                    ? '<span class="upload-icon" aria-hidden="true">' + STUDIO_ICONS.file + '</span>' +
+                      '<div class="upload-file-badge">' + esc(f.cvMeta.name) + '</div>' +
+                      '<div class="upload-sub">' + esc(formatBytes(f.cvMeta.size)) + '</div>' +
+                      '<button type="button" class="upload-remove" data-clear-file="cv">Премахни</button>'
+                    : '<input type="file" accept=".pdf,.doc,.docx,image/*" id="inpCv" data-file="cv" aria-label="Качи CV" />' +
+                      '<span class="upload-icon" aria-hidden="true">' + STUDIO_ICONS.file + '</span>' +
+                      '<div class="upload-title">CV файл</div>' +
+                      '<div class="upload-sub">PDF / Word / снимка</div>') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            (extrasOpen
+              ? '<div class="field">' +
+                  '<label class="field-label" for="inpExpNote"><span>Няколко думи за теб</span><span class="field-opt">по избор</span></label>' +
+                  '<textarea id="inpExpNote" data-bind="experienceNote" class="textarea" placeholder="Къде си работил или какво търсиш?">' + esc(f.experienceNote) + '</textarea>' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="field-label" for="inpReferral"><span>Приятел в PizzaLab?</span><span class="field-opt">по избор</span></label>' +
+                  '<input id="inpReferral" data-bind="referral" type="text" class="input" placeholder="Име на колегата" value="' + esc(f.referral) + '" />' +
+                '</div>'
+              : '<button type="button" class="extras-toggle" data-toggle-extras="1"><span>+ Бележка или приятел в PizzaLab</span><span class="field-opt">по избор</span></button>') +
+          '</div>' +
           '<div class="action-bar">' +
             '<button type="button" class="btn-secondary" data-dialog-go="2">←</button>' +
-            '<button type="button" class="btn-primary" data-dialog-next="4">Напред към опита →</button>' +
-          '</div>' +
-        '</div>';
-    } else if (step === 4) {
-      cardHtml = '' +
-        '<div class="dialog-card">' +
-          cardProgress("Въпрос 4 · Опит") +
-          '<h2 class="dialog-title">Имаш ли предишен опит?</h2>' +
-          '<p class="dialog-hint">Никакъв проблем, ако нямаш — обучаваме те от нулата и обучението е платено.</p>' +
-          '<div class="field-stack">' +
-            '<div class="choice-grid is-single-col">' +
-              DATA.experiences.map(ex =>
-                '<button type="button" class="choice-card' + (f.experience === ex.id ? ' is-selected' : '') + '" data-pick="experience" data-val="' + esc(ex.id) + '">' +
-                  '<span class="choice-card-title">' + esc(ex.label) + '</span>' +
-                  '<span class="choice-card-sub">' + esc(ex.sub) + '</span>' +
-                '</button>'
-              ).join("") +
-            '</div>' +
-            '<div class="field">' +
-              '<label class="field-label" for="inpExpNote"><span>Няколко думи за теб</span><span class="field-opt">по избор</span></label>' +
-              '<textarea id="inpExpNote" data-bind="experienceNote" class="textarea" placeholder="Къде си работил или какво търсиш?">' + esc(f.experienceNote) + '</textarea>' +
-            '</div>' +
-          '</div>' +
-          '<div class="action-bar">' +
-            '<button type="button" class="btn-secondary" data-dialog-go="3">←</button>' +
-            '<button type="button" class="btn-primary" data-dialog-next="5">Снимка и CV →</button>' +
-          '</div>' +
-        '</div>';
-    } else if (step === 5) {
-      cardHtml = '' +
-        '<div class="dialog-card">' +
-          cardProgress("Въпрос 5 · Файлове") +
-          '<h2 class="dialog-title">Искаш ли да прикачиш снимка или CV?</h2>' +
-          '<p class="dialog-hint">По избор е (до 5 MB) — ако нямаш CV под ръка, просто продължи.</p>' +
-          '<div class="field-stack">' +
-            '<div class="upload-grid">' +
-              '<div class="upload-zone">' +
-                (f.photoMeta
-                  ? '<img class="upload-preview-thumb" src="' + esc(f.photoMeta.dataUrl) + '" alt="Снимка" />' +
-                    '<div class="upload-file-badge">' + esc(f.photoMeta.name) + '</div>' +
-                    '<button type="button" class="upload-remove" data-clear-file="photo">Премахни</button>'
-                  : '<input type="file" accept="image/*" id="inpPhoto" data-file="photo" aria-label="Качи снимка" />' +
-                    '<span class="upload-icon" aria-hidden="true">' + STUDIO_ICONS.camera + '</span>' +
-                    '<div class="upload-title">Снимка</div>' +
-                    '<div class="upload-sub">Камера или галерия</div>') +
-              '</div>' +
-              '<div class="upload-zone">' +
-                (f.cvMeta
-                  ? '<span class="upload-icon" aria-hidden="true">' + STUDIO_ICONS.file + '</span>' +
-                    '<div class="upload-file-badge">' + esc(f.cvMeta.name) + '</div>' +
-                    '<div class="upload-sub">' + esc(formatBytes(f.cvMeta.size)) + '</div>' +
-                    '<button type="button" class="upload-remove" data-clear-file="cv">Премахни</button>'
-                  : '<input type="file" accept=".pdf,.doc,.docx,image/*" id="inpCv" data-file="cv" aria-label="Качи CV" />' +
-                    '<span class="upload-icon" aria-hidden="true">' + STUDIO_ICONS.file + '</span>' +
-                    '<div class="upload-title">CV файл</div>' +
-                    '<div class="upload-sub">PDF, Word или снимка</div>') +
-              '</div>' +
-            '</div>' +
-            '<div class="field">' +
-              '<label class="field-label" for="inpReferral"><span>Препоръчан от приятел в PizzaLab?</span><span class="field-opt">по избор</span></label>' +
-              '<input id="inpReferral" data-bind="referral" type="text" class="input" placeholder="Име на колегата" value="' + esc(f.referral) + '" />' +
-            '</div>' +
-          '</div>' +
-          '<div class="action-bar">' +
-            '<button type="button" class="btn-secondary" data-dialog-go="4">←</button>' +
-            '<button type="button" class="btn-primary" data-dialog-next="6">Финална стъпка →</button>' +
+            '<button type="button" class="btn-primary" data-dialog-next="4">Сложи в пещта →</button>' +
           '</div>' +
         '</div>';
     } else {
       cardHtml = '' +
-        '<div class="dialog-card">' +
-          cardProgress("Финал · Преглед") +
-          '<h2 class="dialog-title">Супер! Провери и изпрати</h2>' +
-          '<p class="dialog-hint">Натисни върху някое от балончетата горе, ако искаш да поправиш отговор.</p>' +
-          summaryRowsHtml() +
+        '<div class="builder-card">' +
+          '<div class="layer-head"><span class="layer-badge is-oven">Слой 4 · В пещта!</span></div>' +
+          '<h2 class="layer-title">Още 10 секунди и рецептата е готова!</h2>' +
+          '<p class="layer-hint">Остави контакт, за да ти се обадим до 24–48 часа за кратко интервю.</p>' +
+          renderPersonalFields() +
           '<div style="height:14px;"></div>' +
           renderSourceAndConsent() +
           '<div class="action-bar">' +
-            '<button type="button" class="btn-secondary" data-dialog-go="5">←</button>' +
-            '<button type="button" class="btn-primary" data-action="submit">Изпрати кандидатура</button>' +
+            '<button type="button" class="btn-secondary" data-dialog-go="3">←</button>' +
+            '<button type="button" class="btn-primary" data-action="submit">Изпечи и изпрати →</button>' +
           '</div>' +
         '</div>';
     }
 
     return '' +
-      renderPlHeader(step + " / 6") +
+      renderPlHeader("СЛОЙ " + step + " / 4") +
       '<div class="pl-container dialog-wrap">' +
-        historyHtml +
+        heroHtml +
+        renderStudioPizzaBoard() +
         cardHtml +
       '</div>' +
       renderPlFooter();
@@ -846,6 +1021,8 @@
       shell.innerHTML = renderCraftVariant();
     }
 
+    state.pizzaFreshLayer = 0;
+    state.pizzaPulse = false;
     bindShellEvents(shell);
     syncStudioBar();
   }
@@ -856,6 +1033,17 @@
     const f = document.getElementById("darkPctFill");
     if (t) t.textContent = pct + "%";
     if (f) f.style.width = pct + "%";
+
+    const rEl = document.getElementById("recipePersonVal");
+    const rDot = document.getElementById("recipePersonDot");
+    const txt = getStudioPersonShort();
+    if (rEl) {
+      rEl.textContent = txt || "Твоето име…";
+      rEl.className = "recipe-v" + (txt ? "" : " is-empty");
+    }
+    if (rDot) {
+      rDot.className = "recipe-dot" + (txt ? " is-l4" : "");
+    }
 
     const slot = document.getElementById("minorNoticeSlot");
     if (slot) {
@@ -912,8 +1100,9 @@
           state.form.stores = [];
           state.storeSearch = "";
           delete state.errors.stores;
-          render();
         }
+        state.pizzaPulse = true;
+        render();
       });
     });
 
@@ -922,6 +1111,7 @@
         state.form.anyStore = true;
         state.form.stores = [];
         delete state.errors.stores;
+        state.pizzaPulse = true;
         render();
       });
     });
@@ -935,6 +1125,7 @@
         else state.form.stores.splice(idx, 1);
         if (!state.form.stores.length) state.form.anyStore = true;
         delete state.errors.stores;
+        state.pizzaPulse = true;
         render();
       });
     });
@@ -962,6 +1153,14 @@
           state.form.startDate = "";
           delete state.errors.startDate;
         }
+        state.pizzaPulse = true;
+        render();
+      });
+    });
+
+    shell.querySelectorAll("[data-toggle-extras]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.pizzaShowExtras = true;
         render();
       });
     });
@@ -975,11 +1174,13 @@
           const reader = new FileReader();
           reader.onload = () => {
             state.form.photoMeta = { name: file.name, size: file.size, dataUrl: String(reader.result || "") };
+            state.pizzaPulse = true;
             render();
           };
           reader.readAsDataURL(file);
         } else {
           state.form.cvMeta = { name: file.name, size: file.size };
+          state.pizzaPulse = true;
           render();
         }
       });
@@ -1031,13 +1232,16 @@
     shell.querySelectorAll("[data-dialog-next]").forEach(btn => {
       btn.addEventListener("click", () => {
         const next = Number(btn.getAttribute("data-dialog-next"));
-        const keys = state.dialogStep === 1 ? ["name", "phone", "age"]
-          : state.dialogStep === 2 ? ["city", "stores"]
-          : state.dialogStep === 3 ? ["startDate"]
+        const keys = state.dialogStep === 1 ? ["city", "stores"]
+          : state.dialogStep === 2 ? ["startDate"]
           : [];
         const errs = validateFields(keys);
         state.errors = errs;
         if (Object.keys(errs).length) { render(); return; }
+        if (next > state.pizzaMaxLayer) {
+          state.pizzaMaxLayer = next;
+          state.pizzaFreshLayer = next;
+        }
         state.dialogStep = next;
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1046,8 +1250,25 @@
 
     shell.querySelectorAll("[data-dialog-go]").forEach(btn => {
       btn.addEventListener("click", () => {
+        const target = Number(btn.getAttribute("data-dialog-go"));
+        if (target === state.dialogStep) return;
+        if (target > state.dialogStep) {
+          const keys = state.dialogStep === 1 ? ["city", "stores"]
+            : state.dialogStep === 2 ? ["startDate"]
+            : [];
+          const errs = validateFields(keys);
+          if (Object.keys(errs).length) {
+            state.errors = errs;
+            render();
+            return;
+          }
+          if (target > state.pizzaMaxLayer) {
+            state.pizzaMaxLayer = target;
+            state.pizzaFreshLayer = target;
+          }
+        }
         state.errors = {};
-        state.dialogStep = Number(btn.getAttribute("data-dialog-go"));
+        state.dialogStep = target;
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -1064,6 +1285,9 @@
         state.submittedEntry = null;
         state.craftStep = 1;
         state.dialogStep = 1;
+        state.pizzaMaxLayer = 1;
+        state.pizzaFreshLayer = 1;
+        state.pizzaShowExtras = false;
         state.formOpenedAt = Date.now();
         state.honeypot = "";
         render();
@@ -1090,9 +1314,9 @@
         if (errs.name || errs.phone || errs.age) state.craftStep = 1;
         else if (errs.city || errs.stores || errs.startDate) state.craftStep = 2;
       } else if (state.variant === "dialog") {
-        if (errs.name || errs.phone || errs.age) state.dialogStep = 1;
-        else if (errs.city || errs.stores) state.dialogStep = 2;
-        else if (errs.startDate) state.dialogStep = 3;
+        if (errs.city || errs.stores) state.dialogStep = 1;
+        else if (errs.startDate) state.dialogStep = 2;
+        else state.dialogStep = 4;
       }
       render();
       const firstErr = document.querySelector(".field-err");
@@ -1361,7 +1585,7 @@
     const params = new URLSearchParams(window.location.search);
     const v = (params.get("v") || "").toLowerCase();
     if (v === "2" || v === "dark") state.variant = "dark";
-    else if (v === "3" || v === "dialog") state.variant = "dialog";
+    else if (v === "3" || v === "dialog" || v === "pizza") state.variant = "dialog";
     else if (v === "1" || v === "craft") state.variant = "craft";
     if (params.get("clean") === "1") {
       state.clean = true;
